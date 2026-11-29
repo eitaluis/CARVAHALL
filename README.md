@@ -10,6 +10,7 @@ Reconstrução 3D explorável de Carvahall, no vale Palancar, baseada no mundo d
 > - Skill operacional: [`SKILL.md`](SKILL.md)
 > - Documento de reinício: [`docs/ALAGAESIA-CARVAHALL-RESET.md`](docs/ALAGAESIA-CARVAHALL-RESET.md)
 > - Prancha de pesquisa visual e técnica: [`docs/ALAGAESIA-VISUAL-RESEARCH-BOARD.md`](docs/ALAGAESIA-VISUAL-RESEARCH-BOARD.md)
+> - Proposta de implantação aérea: [`docs/ALAGAESIA-CARVAHALL-LAYOUT-PROPOSAL.md`](docs/ALAGAESIA-CARVAHALL-LAYOUT-PROPOSAL.md)
 >
 > O trabalho novo ocorre na branch `alagaesia/carvahall-rebuild`. A versão anterior está preservada em `archive/pre-alagaesia-reset-20261128`. A branch `main` não foi alterada.
 >
