@@ -1,8 +1,8 @@
-name: Carvahall browser smoke test
+name: ALAGAESIA Carvahall browser smoke test
 
 on:
   push:
-    branches: [main]
+    branches: [main, "alagaesia/carvahall-rebuild"]
     paths-ignore:
       - "docs/**"
       - "README.md"
@@ -34,7 +34,7 @@ jobs:
       - name: Install headless Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Render and inspect Carvahall
+      - name: Render and inspect Carvahall prototype
         run: node tests/smoke-test.mjs
 
       - name: Upload browser captures
