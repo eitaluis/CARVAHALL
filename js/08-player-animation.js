@@ -30,10 +30,19 @@ startEl.addEventListener('click',()=>{
     if(window.CARVAHALL_ERAGON_SOURCE==='error'&&!eragonLoading){
       setCharacterState('Tentando gerar Eragon novamente…');
       prepareEragon();
-    }else{
+    }else if(window.CARVAHALL_ERAGON_SOURCE==='loading'){
       setCharacterState('Aguarde o carregamento do modelo real de Eragon…');
+      return;
+    }else{
+      // A falha do serviço externo não pode bloquear a vila inteira.
+      // Permite explorar em primeira pessoa, sem fingir que o modelo foi carregado.
+      cameraMode='first-person';
+      window.CARVAHALL_CAMERA_MODE=cameraMode;
+      eragonRoot.visible=false;
+      document.body.classList.add('first-person');
+      const tp=document.getElementById('tp');
+      if(tp)tp.textContent='Exploração em primeira pessoa · modelo de Eragon indisponível';
     }
-    return;
   }
   started=true;startEl.style.display='none';requestLock();
 });
@@ -159,7 +168,8 @@ async function prepareEragon(){
     window.CARVAHALL_ERAGON_INPUT=specification;
     const detail=window.matchMedia&&window.matchMedia('(max-width: 720px)').matches?'medium':'high';
     window.CARVAHALL_ERAGON_DETAIL=detail;
-    const hero=await window.CARVAHALL_CREATE_CHARACTER(specification,{
+    const hero=await Promise.race([
+      window.CARVAHALL_CREATE_CHARACTER(specification,{
       animations:['idle','walk','run','jump'],
       detail,
       rootMotion:false,
@@ -167,7 +177,9 @@ async function prepareEragon(){
         const percent=Number.isFinite(fraction)?' '+Math.round(fraction*100)+'%':'';
         setCharacterState('Preparando Eragon · '+label+percent);
       }
-    });
+      }),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('A geração de Eragon excedeu 45 segundos. A vila poderá ser explorada em primeira pessoa enquanto o modelo é corrigido.')), 45000))
+    ]);
     generatedHero=hero;
     if(!hero?.scene||typeof hero.locomotion!=='function'){
       throw new Error('Ara 3D não retornou a malha humana e o controlador de locomoção.');
