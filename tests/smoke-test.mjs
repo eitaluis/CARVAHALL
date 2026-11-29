@@ -59,13 +59,14 @@ try {
 
   await desktop.locator("#enter").click();
   await desktop.waitForFunction(() => window.CARVAHALL_API && window.CARVAHALL_API.getPlayer().started);
+  await desktop.locator("#scene").focus();
   const beforeMove = await desktop.evaluate(() => window.CARVAHALL_API.getPlayer());
   await desktop.keyboard.down("w");
   await sleep(650);
   await desktop.keyboard.up("w");
   const afterMove = await desktop.evaluate(() => window.CARVAHALL_API.getPlayer());
   if (Math.hypot(afterMove.x - beforeMove.x, afterMove.z - beforeMove.z) < 1) {
-    throw new Error("Desktop: WASD não moveu o jogador.");
+    throw new Error("Desktop: WASD não moveu o jogador: " + JSON.stringify({ beforeMove, afterMove }));
   }
 
   await desktop.keyboard.press("Space");
