@@ -2,111 +2,528 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Carvahall — Eragon · Palancar Valley</title>
-<meta name="carvahall-build" content="20261118-09">
-<link rel="stylesheet" href="./css/style.css?v=20261118-09">
-
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#a89b82">
+<title>Carvahall — ALAGAESIA · Protótipo 01</title>
+<style>
+:root{color-scheme:dark;--ink:#f1eadc;--muted:#c9c0b0;--panel:rgba(24,27,24,.82);--line:rgba(239,226,198,.22);--gold:#d0b98e}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8e958e;font-family:Georgia,"Times New Roman",serif;color:var(--ink);touch-action:none}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
+#grain{position:absolute;inset:0;pointer-events:none;opacity:.075;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.4'/%3E%3C/svg%3E")}
+#topbar{position:absolute;left:22px;top:18px;z-index:5;pointer-events:none;text-shadow:0 2px 12px #141714}
+.kicker{font:600 10px/1.2 Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#e4d6bb}
+#topbar h1{font-size:clamp(18px,2vw,26px);font-weight:500;letter-spacing:.08em;margin:5px 0 2px}
+#topbar p{font:11px/1.4 Arial,sans-serif;letter-spacing:.05em;color:#f0e8d9;margin:0}
+#hud{position:absolute;right:20px;top:18px;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font:11px/1.55 Arial,sans-serif;color:#e8e0d1;backdrop-filter:blur(14px);max-width:270px}
+#hud b{color:#fff1d4;letter-spacing:.08em}
+#mapBox{position:absolute;right:20px;bottom:20px;z-index:5;width:190px;height:190px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(24,28,25,.72);backdrop-filter:blur(12px)}
+#map{display:block;width:100%;height:100%}
+#mapCaption{position:absolute;left:8px;top:7px;font:9px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#eee1c8;text-shadow:0 1px 4px #111}
+#prompt{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:5;font:11px Arial,sans-serif;letter-spacing:.04em;color:#f6eddd;background:rgba(25,27,24,.64);border:1px solid rgba(255,255,255,.18);border-radius:24px;padding:9px 15px;backdrop-filter:blur(12px);white-space:nowrap}
+#crosshair{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:rgba(255,245,220,.8);box-shadow:0 0 0 1px rgba(30,30,25,.25);z-index:4;display:none}
+#intro{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(90deg,rgba(19,23,20,.35),rgba(19,23,20,.03) 65%),linear-gradient(0deg,rgba(15,20,18,.42),transparent 45%);transition:opacity .65s ease}
+#intro.hide{opacity:0;pointer-events:none}
+#introCard{width:min(600px,92vw);margin-left:min(0px,3vw);padding:clamp(22px,4vw,42px);border:1px solid rgba(237,221,190,.38);border-radius:4px;background:linear-gradient(135deg,rgba(24,29,25,.88),rgba(32,34,29,.7));box-shadow:0 22px 70px rgba(0,0,0,.32);backdrop-filter:blur(12px)}
+#introCard .eyebrow{font:600 10px Arial,sans-serif;letter-spacing:.25em;text-transform:uppercase;color:#d7c19a}
+#introCard h2{font-size:clamp(40px,7vw,66px);font-weight:400;letter-spacing:.07em;margin:10px 0 6px}
+#introCard .subtitle{font:italic 18px Georgia,serif;color:#d6c7ab;margin:0 0 20px}
+#introCard p{font:14px/1.65 Arial,sans-serif;color:#e1dbcf;max-width:490px;margin:0 0 24px}
+#introCard .meta{font:10px/1.6 Arial,sans-serif;color:#bcb5a8;letter-spacing:.06em;margin-top:15px}
+button{font:600 12px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;border:1px solid rgba(230,210,174,.48);color:#f7efdf;background:rgba(160,123,73,.28);padding:13px 19px;cursor:pointer;border-radius:2px}
+button:active{transform:translateY(1px)}
+button.primary{background:#b18a55;color:#1f211e;border-color:#d9bc8d}
+#mobileControls{display:none;position:absolute;inset:0;z-index:6;pointer-events:none}
+#joyBase{position:absolute;left:22px;bottom:26px;width:128px;height:128px;border-radius:50%;border:1px solid rgba(250,239,212,.36);background:rgba(28,31,27,.22);pointer-events:auto}
+#joyKnob{position:absolute;left:38px;top:38px;width:50px;height:50px;border-radius:50%;background:rgba(227,211,178,.35);border:1px solid rgba(255,245,220,.45)}
+#jumpBtn{position:absolute;right:26px;bottom:36px;width:68px;height:68px;border-radius:50%;padding:0;background:rgba(28,31,27,.4);border:1px solid rgba(255,245,220,.4);pointer-events:auto}
+#lookHint{position:absolute;right:25px;bottom:122px;font:9px Arial,sans-serif;letter-spacing:.1em;color:rgba(255,245,220,.75);text-shadow:0 1px 4px #333}
+#mobileRotate{display:none;position:absolute;inset:0;z-index:12;background:#242923;align-items:center;justify-content:center;text-align:center;padding:30px;font:13px/1.5 Arial,sans-serif}
+#status{position:absolute;left:20px;bottom:20px;z-index:5;font:10px Arial,sans-serif;color:rgba(250,239,215,.72);letter-spacing:.1em;text-shadow:0 1px 4px #222;pointer-events:none}
+#toast{position:absolute;left:50%;top:22%;transform:translate(-50%,-10px);z-index:8;opacity:0;transition:.25s;font:12px Arial,sans-serif;color:#fff0d4;background:rgba(26,29,25,.82);border:1px solid var(--line);padding:10px 16px;border-radius:20px;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#mapBox.hidden{display:none}
+@media(max-width:800px){
+ #topbar{left:12px;top:10px}#topbar h1{font-size:17px}#topbar p{font-size:9px}
+ #hud{display:none}#mapBox{width:116px;height:116px;right:10px;top:10px;bottom:auto;border-radius:9px}
+ #mapCaption{font-size:7px}#prompt{bottom:12px;font-size:9px;padding:7px 11px;max-width:78vw;overflow:hidden;text-overflow:ellipsis}
+ #status{left:12px;bottom:14px;font-size:8px}
+ #mobileControls{display:block}
+ #introCard{margin:0;width:min(530px,94vw)}#introCard h2{font-size:42px}#introCard p{font-size:12px}
+}
+@media(orientation:portrait) and (max-width:800px){
+ #mobileRotate{display:flex}
+}
+</style>
 </head>
 <body>
-<div id="phase">CARVAHALL · ERAGON · VILA AO ANOITECER</div>
-<div id="hud">
-  <b>CARVAHALL — PALANCAR VALLEY</b><br>
-  WASD mover · Mouse olhar · Shift correr · Espaço pular<br>
-  <b>H</b> centro · <b>J</b> forja de Horst · <b>G</b> rio Anora · <b>F</b> cataratas<br>
-  <b>T</b> mercado de inverno dos mercadores<br>
-  <b>M/N</b> próximo/anterior ponto · <b>TAB</b> minimapa · roda do mouse no mapa: zoom
-</div>
-<div id="help">
-  <b>EXPLORAÇÃO</b><br>
-  Clique para capturar o mouse. ESC libera o cursor.<br><br>
-  <b>PONTOS</b><br>
-  H — núcleo da vila<br>
-  J — oficina de Horst<br>
-  G — margem do Anora<br>
-  F — cataratas de Igualda<br><br>
-  <b>T</b> mercado de inverno e acampamento dos mercadores<br>
-  <span style="color:#b89b70">O arranjo dos edifícios é interpretativo; as relações geográficas principais seguem os livros.</span>
-</div>
-<div id="coords">—</div>
-<div id="tp">Exploração livre</div>
+<canvas id="scene" aria-label="Reconstrução 3D explorável de Carvahall"></canvas>
+<div id="grain"></div>
+<div id="topbar"><div class="kicker">Alagaësia · Palancar Valley</div><h1>CARVAHALL</h1><p>Um povoado no limite norte do vale</p></div>
+<div id="hud"><b>EXPLORAÇÃO</b><br>W A S D · caminhar<br>Mouse · olhar · Shift · correr<br>Espaço · pular · Esc · liberar cursor<br><b>H</b> vila · <b>J</b> forja · <b>G</b> Anora · <b>F</b> cataratas<br><b>M / N</b> pontos de interesse · <b>Tab</b> minimapa</div>
+<div id="mapBox"><div id="mapCaption">Palancar · norte ↑</div><canvas id="map" width="320" height="320"></canvas></div>
+<div id="prompt">Clique em “Entrar na vila” para começar a explorar</div>
 <div id="crosshair"></div>
-<div id="map-legend"><span>Norte ↑ · Sul ↓ · Leste → · Oeste ←</span><span id="map-scale">visão geral</span></div>
-<div id="map-wrap"><canvas id="map" width="220" height="220"></canvas></div>
-<div id="layout-note">Cena-base: Carvahall em Eragon · T ativa o mercado de inverno · posições internas interpretativas quando não fixadas no texto</div>
-<div id="start"><div class="card">
-  <h1>CARVAHALL</h1>
-  <div class="sub">um vilarejo no vale Palancar</div>
-  <p>Casas robustas de troncos, telhados baixos de palha ou tábuas, varandas largas, fumaça de lenha e janelas acesas no crepúsculo. Ao redor, campos de terra clara e capim seco; mais ao norte, as cataratas de Igualda e a Espinha.</p>
-  <div class="keyline">WASD · mouse · Shift · Espaço · H vila · J forja · G Anora · F cataratas · T mercado de inverno · M/N pontos · TAB mapa</div>
-  <span class="warning">Clique para entrar. T ativa a visita de inverno dos mercadores, também descrita em Eragon. A posição exata de várias casas não é determinada pelo texto.</span>
+<div id="status">PROTÓTIPO 01 · BLOCKOUT NAVEGÁVEL · DIREÇÃO A+B</div>
+<div id="toast"></div>
+<div id="intro"><div id="introCard">
+ <div class="eyebrow">Uma reconstrução de Alagaësia</div>
+ <h2>CARVAHALL</h2>
+ <div class="subtitle">Onde o vale encontra o Anora.</div>
+ <p>Um povoado pequeno e isolado, de casas robustas de madeira, telhados baixos e varandas largas. Ao norte, as cataratas de Igualda. A oeste, o rio Anora. Entre eles, o vale aberto, a terra clara e o capim movido pelo vento.</p>
+ <button class="primary" id="enter">Entrar na vila</button>
+ <div class="meta">PROTÓTIPO DE IMPLANTAÇÃO · CÂMERA PANORÂMICA + EXPLORAÇÃO EM PRIMEIRA PESSOA<br>Vire o dispositivo na horizontal para jogar.</div>
 </div></div>
-<div id="resume"><div class="card">Clique para retomar a exploração</div></div>
-
-<script>
-(() => {
-  window.CARVAHALL_RUNTIME_ERRORS = [];
-  const showSceneError = message => {
-    window.CARVAHALL_RUNTIME_ERRORS.push(message);
-    const phase = document.getElementById("phase");
-    if (!phase) return;
-    phase.textContent = "ERRO NA CENA · " + message;
-    phase.style.maxWidth = "min(70vw, 760px)";
-    phase.style.whiteSpace = "normal";
-    phase.style.color = "#ffd1b5";
-    console.error("Carvahall runtime:", message);
-  };
-  window.addEventListener("error", event => {
-    const where = event.filename ? " · " + event.filename.split("/").pop() + ":" + event.lineno : "";
-    showSceneError((event.message || "erro de execução") + where);
-  });
-  window.addEventListener("unhandledrejection", event => {
-    const reason = event.reason && event.reason.message ? event.reason.message : String(event.reason);
-    showSceneError(reason);
-  });
-})();
-</script>
-
+<div id="mobileControls">
+ <div id="joyBase"><div id="joyKnob"></div></div>
+ <div id="lookHint">DESLIZE PARA OLHAR</div>
+ <button id="jumpBtn">PULAR</button>
+</div>
+<div id="mobileRotate">Gire o celular para a horizontal para explorar Carvahall.</div>
 <script type="module">
-import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
-window.THREE = THREE;
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js";
 
-const scripts = [
-  "./js/00-scene-core.js?v=20261118-09",
-  "./js/01-procedural-materials.js?v=20261118-09",
-  "./js/02-valley-terrain.js?v=20261118-09",
-  "./js/03-river-roads-falls.js?v=20261118-09",
-  "./js/04-forest-ground-cover.js?v=20261118-09",
-  "./js/05-rural-architecture.js?v=20261118-09",
-  "./js/06-winter-market.js?v=20261118-09",
-  "./js/07-points-minimap-shortcuts.js?v=20261118-09",
-  "./js/08-player-animation.js?v=20261118-09"
-];
+(() => {
+"use strict";
+window.CARVAHALL_RUNTIME_ERRORS=[];
+window.CARVAHALL_LOADED_MODULES=["single-file-prototype"];
+window.CARVAHALL_READY=false;
+window.CARVAHALL_RENDERED_FRAMES=0;
+window.CARVAHALL_RENDER_STATS=null;
+const canvas=document.getElementById("scene");
+const intro=document.getElementById("intro");
+const enter=document.getElementById("enter");
+const prompt=document.getElementById("prompt");
+const mapBox=document.getElementById("mapBox");
+const mapCanvas=document.getElementById("map");
+const mapCtx=mapCanvas.getContext("2d");
+const toast=document.getElementById("toast");
+const crosshair=document.getElementById("crosshair");
+let toastTimer=null;
+function notify(message){toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),1800)}
+function reportError(error){const message=error&&error.message?error.message:String(error);window.CARVAHALL_RUNTIME_ERRORS.push(message);console.error("ALAGAESIA / Carvahall:",message);notify("Falha ao carregar a cena 3D: "+message)}
 
-const phase = document.getElementById("phase");
-window.CARVAHALL_LOADED_MODULES = [];
-try {
-  for (const src of scripts) {
-    await new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = src;
-      script.onload = () => {
-        window.CARVAHALL_LOADED_MODULES.push(src);
-        resolve();
-      };
-      script.onerror = () => reject(new Error("Falha ao carregar " + src));
-      document.body.appendChild(script);
-    });
-  }
-  window.CARVAHALL_READY = true;
-  phase.textContent = "CARVAHALL · PALANCAR VALLEY · BUILD 20261118-09";
-} catch (error) {
-  console.error(error);
-  phase.textContent = "FALHA AO CARREGAR · " + error.message;
-  phase.style.maxWidth = "min(70vw, 760px)";
-  phase.style.whiteSpace = "normal";
-  phase.style.color = "#ffd1b5";
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xb6b8ad);
+scene.fog=new THREE.FogExp2(0xc6c1b1,0.00142);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1800);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"high-performance"});
+const isMobile=matchMedia("(max-width: 800px)").matches;
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,isMobile?1.35:1.7));
+renderer.setSize(innerWidth,innerHeight,false);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.18;
+
+const hemi=new THREE.HemisphereLight(0xe0e2d4,0x665b46,2.05);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffe4bf,2.55);
+sun.position.set(-170,210,150);sun.castShadow=true;
+sun.shadow.mapSize.set(isMobile?1024:2048,isMobile?1024:2048);
+sun.shadow.camera.left=-260;sun.shadow.camera.right=260;sun.shadow.camera.top=260;sun.shadow.camera.bottom=-260;
+sun.shadow.camera.near=1;sun.shadow.camera.far=650;sun.shadow.bias=-.00025;sun.shadow.normalBias=.025;
+scene.add(sun);scene.add(sun.target);
+const fill=new THREE.DirectionalLight(0xc5d3d4,.55);fill.position.set(180,90,-180);scene.add(fill);
+
+let seed=481516;
+function random(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+function range(a,b){return a+(b-a)*random()}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function smooth(a,b,x){const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)}
+function groundY(x,z){
+ const edge=Math.max(0,(Math.abs(x)-265)/240);
+ const south=Math.max(0,(z-330)/185);
+ const eastRidge=Math.pow(edge,1.8)*88+Math.pow(south,1.55)*54;
+ const rolling=1.15*Math.sin(x*.018+z*.009)+.7*Math.sin(z*.034-x*.013)+.35*Math.sin(x*.061+z*.053);
+ const shallowBowl=-1.6*Math.exp(-((x-20)*(x-20)+(z-35)*(z-35))/24000);
+ return eastRidge+rolling+shallowBowl;
 }
+function addMesh(geometry,material,parent=scene,cast=true,receive=true){const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=cast;mesh.receiveShadow=receive;parent.add(mesh);return mesh}
+function makeCanvasTexture(draw,w=512,h=512,repeatX=1,repeatY=1){const c=document.createElement("canvas");c.width=w;c.height=h;const ctx=c.getContext("2d");draw(ctx,w,h);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(repeatX,repeatY);tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex}
+const woodTexture=makeCanvasTexture((ctx,w,h)=>{
+ ctx.fillStyle="#76553b";ctx.fillRect(0,0,w,h);
+ for(let i=0;i<260;i++){const y=random()*h;const width=range(20,w);ctx.strokeStyle=i%4===0?"rgba(34,21,14,.22)":"rgba(208,164,111,.10)";ctx.lineWidth=range(.5,3);ctx.beginPath();ctx.moveTo(random()*w,y);ctx.bezierCurveTo(random()*w,y+range(-4,4),random()*w,y+range(-4,4),random()*w,y+range(-2,2));ctx.stroke()}
+ for(let i=0;i<12;i++){const x=random()*w,y=random()*h;ctx.strokeStyle="rgba(35,22,15,.3)";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,range(4,12),range(2,5),0,0,Math.PI*2);ctx.stroke()}
+},512,256,2,1);
+const roofTexture=makeCanvasTexture((ctx,w,h)=>{
+ ctx.fillStyle="#66513b";ctx.fillRect(0,0,w,h);
+ const rows=13,cols=15,tw=w/cols,th=h/rows;
+ for(let j=0;j<rows;j++){for(let i=-1;i<cols+1;i++){const x=i*tw+(j%2)*tw*.5;ctx.fillStyle=["#5b4837","#6d553f","#755b43","#624b37"][Math.floor(random()*4)];ctx.fillRect(x+1,j*th+1,tw-2,th-2);ctx.strokeStyle="rgba(28,21,15,.42)";ctx.lineWidth=1;ctx.strokeRect(x+1,j*th+1,tw-2,th-2)}}
+},512,512,1,1);
+const thatchTexture=makeCanvasTexture((ctx,w,h)=>{
+ ctx.fillStyle="#9a8051";ctx.fillRect(0,0,w,h);
+ for(let i=0;i<1600;i++){ctx.strokeStyle=i%3===0?"rgba(52,43,27,.28)":"rgba(225,197,134,.30)";ctx.lineWidth=range(.5,2);const x=random()*w,y=random()*h;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+range(-3,4),y+range(5,22));ctx.stroke()}
+},512,512,1,1);
+const groundTexture=makeCanvasTexture((ctx,w,h)=>{
+ ctx.fillStyle="#a99b78";ctx.fillRect(0,0,w,h);
+ for(let i=0;i<16000;i++){const x=random()*w,y=random()*h;const v=Math.floor(range(80,165));ctx.fillStyle="rgba("+v+","+Math.floor(v*.86)+","+Math.floor(v*.65)+","+range(.04,.18)+")";ctx.fillRect(x,y,range(.5,2.5),range(.5,2))}
+},512,512,7,7);
+const rockMaterial=new THREE.MeshStandardMaterial({color:0x706d63,roughness:.98});
+const rockLight=new THREE.MeshStandardMaterial({color:0x898477,roughness:1});
+const timber=new THREE.MeshStandardMaterial({color:0x98714a,map:woodTexture,roughness:.94});
+const timberDark=new THREE.MeshStandardMaterial({color:0x59412e,map:woodTexture,roughness:1});
+const roofShingle=new THREE.MeshStandardMaterial({color:0x78604a,map:roofTexture,roughness:.95});
+const roofThatch=new THREE.MeshStandardMaterial({color:0xa38a58,map:thatchTexture,roughness:1});
+const stone=new THREE.MeshStandardMaterial({color:0x777469,roughness:1});
+const dirt=new THREE.MeshStandardMaterial({color:0xa69772,map:groundTexture,roughness:1});
+const grassMat=new THREE.MeshStandardMaterial({color:0x77764b,roughness:1,side:THREE.DoubleSide});
+const leafMat=new THREE.MeshStandardMaterial({color:0x526047,roughness:1});
+const leafMat2=new THREE.MeshStandardMaterial({color:0x68724f,roughness:1});
+const waterMat=new THREE.MeshStandardMaterial({color:0x719da0,roughness:.22,metalness:.05,transparent:true,opacity:.88});
+const foamMat=new THREE.MeshBasicMaterial({color:0xe4e0cf,transparent:true,opacity:.55});
+const warmWindow=new THREE.MeshStandardMaterial({color:0xffd58a,emissive:0xffaa50,emissiveIntensity:1.3,roughness:.4});
+const darkWindow=new THREE.MeshStandardMaterial({color:0x493c2c,roughness:.9});
+const smokeMaterial=new THREE.MeshBasicMaterial({color:0xdcd8cc,transparent:true,opacity:.28,depthWrite:false});
+
+function terrainGeometry(x0,z0,x1,z1,segmentsX,segmentsZ,plateau=false){
+ const positions=[],colors=[],indices=[];
+ for(let iz=0;iz<=segmentsZ;iz++){
+  const z=z0+(z1-z0)*iz/segmentsZ;
+  for(let ix=0;ix<=segmentsX;ix++){
+   const x=x0+(x1-x0)*ix/segmentsX;
+   const y=plateau?59+1.8*Math.sin(x*.018+z*.009)+.8*Math.sin(z*.04):groundY(x,z);
+   positions.push(x,y,z);
+   const n=(Math.sin(x*.037+z*.023)+Math.cos(z*.041-x*.015)+Math.sin(x*.011-z*.018))*.5;
+   const c=new THREE.Color().setRGB(.68+n*.035,.61+n*.035,.46+n*.027);
+   if(y>18)c.lerp(new THREE.Color(0x77796f),clamp((y-18)/85,0,.7));
+   colors.push(c.r,c.g,c.b);
+  }
+ }
+ for(let iz=0;iz<segmentsZ;iz++)for(let ix=0;ix<segmentsX;ix++){
+  const a=iz*(segmentsX+1)+ix,b=a+1,c=a+segmentsX+1,d=c+1;
+  indices.push(a,c,b,b,c,d);
+ }
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));g.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));g.setIndex(indices);g.computeVertexNormals();return g;
+}
+const terrainMaterial=new THREE.MeshStandardMaterial({map:groundTexture,vertexColors:true,roughness:1});
+const lower=addMesh(terrainGeometry(-510,-258,510,520,150,125,false),terrainMaterial,scene,false,true);
+const upperMat=new THREE.MeshStandardMaterial({color:0x8d876e,roughness:1});
+addMesh(terrainGeometry(-510,-530,510,-257,120,44,true),upperMat,scene,false,true);
+
+// The abrupt northern escarpment is intentionally a broad natural landform, not a built wall.
+function buildEscarpment(){
+ const positions=[],indices=[],colors=[];const nx=100,ny=8;
+ for(let ix=0;ix<=nx;ix++){const x=-510+1020*ix/nx;const top=60+1.8*Math.sin(x*.018)+1.1*Math.sin(x*.047);for(let iy=0;iy<=ny;iy++){const t=iy/ny;const y=top*(1-t)+1.2*t;const z=-259+Math.sin(x*.021+iy*.6)*1.8+Math.sin(x*.051)*.7;positions.push(x,y,z);const shade=.36+t*.15+Math.sin(x*.07+iy)*.025;colors.push(shade*.9,shade*.88,shade*.81)}}
+ for(let ix=0;ix<nx;ix++)for(let iy=0;iy<ny;iy++){const a=ix*(ny+1)+iy,b=a+ny+1;indices.push(a,a+1,b,b,a+1,b+1)}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));g.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));g.setIndex(indices);g.computeVertexNormals();const mat=new THREE.MeshStandardMaterial({color:0x918d80,vertexColors:true,roughness:1,side:THREE.DoubleSide});addMesh(g,mat,scene,false,true);
+}
+buildEscarpment();
+
+function addRock(x,y,z,sx,sy,sz,material=rockMaterial){
+ const g=new THREE.IcosahedronGeometry(1,1);const p=g.attributes.position;
+ for(let i=0;i<p.count;i++){const k=range(.78,1.22);p.setXYZ(i,p.getX(i)*k,p.getY(i)*k,p.getZ(i)*k)}g.computeVertexNormals();
+ const m=addMesh(g,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.set(range(-.2,.2),range(0,6.28),range(-.18,.18));return m;
+}
+for(let i=0;i<150;i++){
+ const x=range(-480,480),z=range(-280,-245);
+ const y=range(2,10);addRock(x,y,z,range(2,9),range(1.5,7),range(1.2,4),i%4===0?rockLight:rockMaterial);
+}
+for(let i=0;i<130;i++){
+ const x=random()<.5?range(-475,-360):range(360,475),z=range(-230,480),y=groundY(x,z);
+ addRock(x,y+range(.8,4),z,range(2,8),range(1.5,5),range(2,7),i%5===0?rockLight:rockMaterial);
+}
+
+// A winding river, with a separate upper reach and a clear waterfall drop.
+function ribbon(points,width,material,yOffset=.3){
+ const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],p[2]||0,p[1])));
+ const steps=points.length*26,positions=[],uv=[],indices=[];
+ for(let i=0;i<=steps;i++){
+  const t=i/steps,p=curve.getPoint(t),tan=curve.getTangent(t).normalize();const side=new THREE.Vector3(-tan.z,0,tan.x).normalize();
+  const w=width*(.84+.16*Math.sin(t*24));
+  for(const s of [-1,1]){const q=p.clone().addScaledVector(side,s*w*.5);q.y+=yOffset;positions.push(q.x,q.y,q.z);uv.push(t*18,s===-1?0:1)}
+  if(i<steps){const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2)}
+ }
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();return addMesh(g,material,scene,false,false);
+}
+const lowerRiver=[[-110,-250,0],[-116,-205,0],[-97,-158,0],[-112,-110,0],[-128,-55,0],[-109,5,0],[-96,68,0],[-123,132,0],[-146,198,0],[-132,270,0],[-160,340,0],[-148,420,0]];
+const upperRiver=[[-125,-490,0],[-119,-430,0],[-115,-370,0],[-112,-315,0],[-110,-260,0]];
+ribbon(upperRiver,17,waterMat,60.4);
+ribbon(lowerRiver,24,waterMat,.4);
+const pool=new THREE.Mesh(new THREE.CircleGeometry(26,48),waterMat);pool.rotation.x=-Math.PI/2;pool.position.set(-110,1.8,-246);scene.add(pool);
+const fallsTex=makeCanvasTexture((ctx,w,h)=>{
+ ctx.fillStyle="#b6d0cd";ctx.fillRect(0,0,w,h);
+ for(let i=0;i<500;i++){const x=random()*w;ctx.strokeStyle=i%3===0?"rgba(255,255,255,.62)":"rgba(69,124,130,.22)";ctx.lineWidth=range(.5,2.5);ctx.beginPath();ctx.moveTo(x,0);ctx.bezierCurveTo(x+range(-8,8),h*.32,x+range(-6,6),h*.68,x+range(-3,3),h);ctx.stroke()}
+},256,512,1,2);
+const fallGeo=new THREE.PlaneGeometry(35,57,20,25);
+const fallMat=new THREE.MeshBasicMaterial({map:fallsTex,color:0xc6e0db,transparent:true,opacity:.82,side:THREE.DoubleSide,depthWrite:false});
+const fall=addMesh(fallGeo,fallMat,scene,false,false);fall.position.set(-110,31,-257);fall.rotation.y=0;
+for(let i=0;i<40;i++){const x=-110+range(-19,19),z=-245+range(-12,12);const s=range(.5,1.7);const foam=addMesh(new THREE.SphereGeometry(s,8,6),foamMat,scene,false,false);foam.position.set(x,1.5+random()*1.2,z)}
+// Upper and lower bank stones.
+for(let i=0;i<55;i++){const x=-110+range(-28,28),z=range(-247,-215),y=groundY(x,z);addRock(x,y+range(.4,1.5),z,range(1,4),range(.7,2.2),range(1,3),i%3?rockMaterial:rockLight)}
+// Small surface ripples.
+const rippleMat=new THREE.MeshBasicMaterial({color:0xd9dfd0,transparent:true,opacity:.18,side:THREE.DoubleSide});
+const ripples=[];
+for(let i=0;i<60;i++){const ring=addMesh(new THREE.RingGeometry(.4,.56,16),rippleMat,scene,false,false);ring.rotation.x=-Math.PI/2;const z=range(-220,410);const x=-115+range(-12,12);ring.position.set(x,groundY(x,z)+.55,z);ring.scale.set(range(.8,2.2),range(.35,.8),1);ripples.push({mesh:ring,phase:random()*Math.PI*2})}
+
+// Dirt lane and smaller paths, all kept close to ground level.
+function addPath(points,width=4,material=dirt){
+ const verts=[],idx=[];for(let i=0;i<points.length;i++){const p=points[i],before=points[Math.max(0,i-1)],after=points[Math.min(points.length-1,i+1)];let dx=after[0]-before[0],dz=after[1]-before[1],len=Math.hypot(dx,dz)||1;const nx=-dz/len,nz=dx/len;for(const s of [-1,1]){const x=p[0]+nx*s*width*.5,z=p[1]+nz*s*width*.5;verts.push(x,groundY(x,z)+.12,z)}if(i<points.length-1){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3)}}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));g.setIndex(idx);g.computeVertexNormals();return addMesh(g,material,scene,false,true);
+}
+const mainPath=[[5,155],[12,120],[26,88],[48,57],[62,20],[76,-14],[78,-48],[103,-82],[120,-112]];
+addPath(mainPath,5.4);
+addPath([[52,58],[20,36],[2,7],[-5,-20]],3.1);
+addPath([[65,14],[106,34],[145,68],[169,108]],3.4);
+addPath([[25,88],[-8,111],[-36,143]],2.5);
+addPath([[104,-83],[140,-96],[172,-118]],2.5);
+addPath([[75,145],[120,175],[172,192],[210,225]],3.2);
+addPath([[15,35],[-15,9],[-35,-15]],2.2);
+
+// Field plots, rectangular at a distance but softened by irregular edges.
+const fieldMat=new THREE.MeshStandardMaterial({color:0x927d57,roughness:1,side:THREE.DoubleSide});
+const furrowMat=new THREE.MeshBasicMaterial({color:0x6e6247,transparent:true,opacity:.38});
+function addField(cx,cz,w,d,rot=0){
+ const shape=new THREE.Shape();shape.moveTo(-w*.5,-d*.42);shape.lineTo(-w*.38,-d*.5);shape.lineTo(w*.44,-d*.46);shape.lineTo(w*.5,-d*.25);shape.lineTo(w*.47,d*.4);shape.lineTo(w*.28,d*.5);shape.lineTo(-w*.45,d*.45);shape.closePath();
+ const mesh=addMesh(new THREE.ShapeGeometry(shape,3),fieldMat,scene,false,false);mesh.rotation.x=-Math.PI/2;mesh.rotation.z=rot;mesh.position.set(cx,groundY(cx,cz)+.18,cz);
+ for(let i=-4;i<=4;i++){const line=addMesh(new THREE.BoxGeometry(w*.82,.035,.075),furrowMat,scene,false,false);line.rotation.y=rot;line.position.set(cx+Math.sin(rot)*i*1.05,groundY(cx,cz)+.24,cz+Math.cos(rot)*i*1.05)}
+}
+addField(270,-100,54,32,.08);addField(335,-12,62,38,-.12);addField(280,94,52,34,.04);
+addField(355,230,65,42,.18);addField(-260,160,49,31,-.12);addField(-315,50,53,34,.16);
+addField(195,330,54,38,-.08);addField(-300,-115,40,28,.08);
+
+// Wind-bent dry grass clumps. Instances keep the open valley light enough for mobile.
+const tuftGeo=new THREE.BufferGeometry();
+tuftGeo.setAttribute("position",new THREE.Float32BufferAttribute([
+ -.16,0,0, -.08,.78,.02, .02,.04,.05,
+ -.03,0,.03, .18,.92,.07, .10,.02,.04,
+ .03,0,-.02, .02,.72,-.12, .12,.03,-.10
+],3));
+tuftGeo.setIndex([0,1,2,3,4,5,6,7,8]);tuftGeo.computeVertexNormals();
+const tufts=new THREE.InstancedMesh(tuftGeo,grassMat,1250);const dummy=new THREE.Object3D();
+let placed=0;while(placed<1250){const x=range(-480,480),z=range(-240,500);if(Math.hypot(x-65,z-28)<115)continue;if(Math.hypot(x+110,z+70)<38)continue;if(x>185&&z>270)continue;const y=groundY(x,z);dummy.position.set(x,y, z);dummy.rotation.set(range(-.08,.08),range(0,Math.PI*2),range(-.18,.18));const s=range(.6,1.8);dummy.scale.set(s,s,s);dummy.updateMatrix();tufts.setMatrixAt(placed++,dummy.matrix)}
+tufts.instanceMatrix.needsUpdate=true;scene.add(tufts);
+const grassPatches=[];
+for(let i=0;i<190;i++){const x=range(-430,430),z=range(-240,480);if(Math.hypot(x-65,z-28)<130)continue;const g=addMesh(new THREE.IcosahedronGeometry(1,0),grassMat,scene,false,false);g.position.set(x,groundY(x,z)+.35,z);g.scale.set(range(.25,1.3),range(.12,.4),range(.25,1.2));grassPatches.push(g)}
+
+// Irregular hillside tree bands on the valley margins and near the Anora.
+const trunkGeo=new THREE.CylinderGeometry(.34,.52,7,7);
+const crownGeo=new THREE.IcosahedronGeometry(1,2);const crownPos=crownGeo.attributes.position;
+for(let i=0;i<crownPos.count;i++){const q=range(.82,1.18);crownPos.setXYZ(i,crownPos.getX(i)*q,crownPos.getY(i)*q,crownPos.getZ(i)*q)}crownGeo.computeVertexNormals();
+const trunks=new THREE.InstancedMesh(trunkGeo,timberDark,64);
+const crownsA=new THREE.InstancedMesh(crownGeo,leafMat,64);
+const crownsB=new THREE.InstancedMesh(crownGeo,leafMat2,64);
+for(let i=0;i<64;i++){
+ let x,z;
+ if(i<34){x=range(-215,-155);z=range(-210,410)}else{x=random()<.5?range(-475,-345):range(335,465);z=range(-170,450)}
+ const y=groundY(x,z),h=range(8,15),s=range(3.5,7);
+ dummy.position.set(x,y+h*.5,z);dummy.rotation.set(0,range(0,6.28),range(-.05,.05));dummy.scale.setScalar(1);dummy.scale.y=h/7;dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
+ dummy.position.set(x,y+h*.95,z);dummy.rotation.set(range(-.1,.1),random()*6.28,range(-.1,.1));dummy.scale.set(s*.85,h*.52,s*.72);dummy.updateMatrix();crownsA.setMatrixAt(i,dummy.matrix);
+ dummy.position.set(x+range(-2,2),y+h*1.24,z+range(-2,2));dummy.rotation.set(range(-.1,.1),random()*6.28,range(-.1,.1));dummy.scale.set(s*.62,h*.38,s*.6);dummy.updateMatrix();crownsB.setMatrixAt(i,dummy.matrix);
+}
+trunks.instanceMatrix.needsUpdate=true;crownsA.instanceMatrix.needsUpdate=true;crownsB.instanceMatrix.needsUpdate=true;
+scene.add(trunks,crownsA,crownsB);
+
+// Rural timber buildings. These are scale/layout blockout structures, not final authored house assets.
+const blockers=[];
+const smokePuffs=[];
+function box(parent,material,x,y,z,w,h,d,cast=true){const m=addMesh(new THREE.BoxGeometry(w,h,d),material,parent,cast,true);m.position.set(x,y,z);return m}
+function cylinder(parent,material,x,y,z,r1,r2,h,segments=8,rotation=null){const m=addMesh(new THREE.CylinderGeometry(r1,r2,h,segments),material,parent,true,true);m.position.set(x,y,z);if(rotation)m.rotation.set(rotation[0],rotation[1],rotation[2]);return m}
+function addHouse(x,z,opts={}){
+ const width=opts.width||range(10,14),depth=opts.depth||range(8,11),wallH=opts.wallH||3.7,rise=opts.rise||2.2,kind=opts.roof||"shingle",rot=opts.rot||0;
+ const group=new THREE.Group();group.position.set(x,groundY(x,z),z);group.rotation.y=rot;scene.add(group);
+ // Foundation stones and compact earthen threshold.
+ for(let i=0;i<Math.ceil(width/2.4);i++){const xx=-width/2+1.2+i*2.4;box(group,stone,xx,.22,-depth/2,.2,.45,depth+.2,false);box(group,stone,xx,.22,depth/2,.2,.45,depth+.2,false)}
+ // Hewn log walls, horizontally stacked with projecting log ends.
+ const rows=10;
+ for(let r=0;r<rows;r++){const y=.55+r*.36;
+  for(const zz of [-depth/2,depth/2]){const log=cylinder(group,timber,0,y,zz,.23,.23,width+.5,9,[0,0,Math.PI/2]);log.castShadow=true}
+  for(const xx of [-width/2,width/2]){cylinder(group,timber,xx,y,0,.23,.23,depth+.45,9,[Math.PI/2,0,0])}
+ }
+ // Door and small warm windows.
+ box(group,timberDark,0,1.4,-depth/2-.08,1.35,2.55,.16,false);
+ box(group,darkWindow,-width*.30,2.35,-depth/2-.10,1.05,.86,.08,false);
+ box(group,warmWindow,width*.30,2.35,-depth/2-.12,1.05,.86,.06,false);
+ // Broad practical porch toward the village lane.
+ const porchDepth=opts.porch===false?0:2.6;
+ if(porchDepth){
+  box(group,timberDark,0,.32,-depth/2-porchDepth/2, width*.88,.32,porchDepth,false);
+  for(const px of [-width*.38,0,width*.38]){cylinder(group,timberDark,px,1.8,-depth/2-porchDepth+.15,.16,.16,3.25,8)}
+  box(group,timber,0,3.42,-depth/2-porchDepth/2,width*.98,.22,porchDepth+.4,false);
+  for(const px of [-width*.42,width*.42])box(group,timberDark,px,1.0,-depth/2-porchDepth*.55,.12,1.0,.12,false);
+ }
+ // Low gabled roof with timber/thatched surface.
+ const slope=Math.atan2(rise,width*.5),slant=Math.hypot(width*.5,rise);
+ const roofMat=kind==="thatch"?roofThatch:roofShingle;
+ const left=box(group,roofMat,-width*.25,wallH+rise*.5,0,slant+.65,.26,depth+1.2,false);left.rotation.z=slope;
+ const right=box(group,roofMat,width*.25,wallH+rise*.5,0,slant+.65,.26,depth+1.2,false);right.rotation.z=-slope;
+ // Eaves and ridge timber.
+ cylinder(group,timberDark,0,wallH+rise,0,.16,.16,depth+1.25,8,[Math.PI/2,0,0]);
+ // Chimney and a subdued smoke cue.
+ box(group,stone,-width*.28,wallH+1.9,depth*.22,.9,3.3,.9,false);
+ const puffGroup=new THREE.Group();puffGroup.position.set(x-width*.28,groundY(x,z)+wallH+3.65,z+depth*.22);scene.add(puffGroup);
+ for(let i=0;i<6;i++){const puff=addMesh(new THREE.SphereGeometry(range(.35,.62),8,7),smokeMaterial,puffGroup,false,false);puff.position.set(range(-.25,.25),i*.65,range(-.2,.2));smokePuffs.push({mesh:puff,baseY:puff.position.y,phase:random()*6.28})}
+ blockers.push({x,z,rx:width*.5+1.7,rz:depth*.5+porchDepth*.4+1.5,rot});
+ return group;
+}
+addHouse(16,42,{width:13,depth:10,roof:"shingle",rot:-.18});
+addHouse(55,9,{width:14,depth:11,roof:"thatch",rot:.15});
+addHouse(102,4,{width:12,depth:9,roof:"shingle",rot:-.28});
+addHouse(142,47,{width:13,depth:10,roof:"thatch",rot:.2});
+addHouse(15,112,{width:11,depth:9,roof:"shingle",rot:.42,porch:false});
+addHouse(92,105,{width:12,depth:10,roof:"thatch",rot:-.15});
+addHouse(168,126,{width:10,depth:9,roof:"shingle",rot:.25,porch:false});
+addHouse(-4,-21,{width:12,depth:9,roof:"shingle",rot:-.35});
+
+// A larger work building on the lane; exact final architecture and interiors remain pending.
+function addWorkshop(x,z,name,style,rot=0){
+ const width=15,depth=11;const group=new THREE.Group();group.position.set(x,groundY(x,z),z);group.rotation.y=rot;scene.add(group);
+ for(let r=0;r<11;r++){const y=.5+r*.37;for(const zz of [-depth/2,depth/2])cylinder(group,timber,0,y,zz,.24,.24,width+.5,9,[0,0,Math.PI/2]);for(const xx of [-width/2,width/2])cylinder(group,timber,xx,y,0,.24,.24,depth+.5,9,[Math.PI/2,0,0])}
+ box(group,timberDark,0,1.5,-depth/2-.12,1.55,2.8,.16,false);
+ const slant=Math.hypot(width*.5,2.3),angle=Math.atan2(2.3,width*.5);
+ const rm=style==="thatch"?roofThatch:roofShingle;
+ const a=box(group,rm,-width*.25,4.3,0,slant,.3,depth+1,false);a.rotation.z=angle;
+ const b=box(group,rm,width*.25,4.3,0,slant,.3,depth+1,false);b.rotation.z=-angle;
+ box(group,stone,-width*.3,5.6,depth*.15,1.0,3.0,1.0,false);
+ box(group,warmWindow,-width*.28,2.5,-depth/2-.13,1.1,.8,.06,false);
+ blockers.push({x,z,rx:10,rz:8,rot});
+ return group;
+}
+const tavern=addWorkshop(39,-43,"Morn's tavern","shingle",-.12);
+const butcher=addWorkshop(91,-39,"Sloan's butcher shop","thatch",.15);
+const forge=addWorkshop(150,-9,"Horst's forge","shingle",-.20);
+// Dark Urgal horn silhouettes above the tavern entrance: a restrained canon cue.
+for(const side of [-1,1]){const horn=new THREE.TorusGeometry(.58,.12,8,18,Math.PI*1.1);const m=addMesh(horn,timberDark,tavern,false,false);m.position.set(side*.9,2.4,-6);m.rotation.set(Math.PI/2,0,side*.55)}
+
+// Gedric's work sits at the outskirts beside a hillside, away from the main village.
+const tanneryX=225,tanneryZ=175;
+const tannery=new THREE.Group();tannery.position.set(tanneryX,groundY(tanneryX,tanneryZ),tanneryZ);scene.add(tannery);
+box(tannery,timberDark,0,2.2,0,12,4.4,8,false);box(tannery,roofShingle,0,4.55,0,13,.3,9,false);
+box(tannery,timberDark,0,1.4,-4.1,1.4,2.7,.14,false);
+for(let i=0;i<3;i++){const vat=cylinder(tannery,stone,-11+i*5,.65,-3.2,1.6,1.6,1.3,12);vat.material=stone}
+for(let i=0;i<4;i++){const hide=box(tannery,timber, -3+i*1.25,3.1,3.92,.9,1.6,.12,false);hide.rotation.z=range(-.12,.12)}
+blockers.push({x:tanneryX,z:tanneryZ,rx:10,rz:8,rot:0});
+
+// A low ridge behind the tannery, with exposed earth/rock.
+for(let i=0;i<22;i++){const x=195+i*4,z=194+Math.sin(i*.23)*7,y=groundY(x,z);addRock(x,y+range(4,10),z,range(4,10),range(5,13),range(5,9),i%3?rockMaterial:rockLight)}
+
+// Working yards, split wood, rough fences and small stacks keep the architecture readable.
+function fence(x,z,length,rot=0){
+ const group=new THREE.Group();group.position.set(x,groundY(x,z),z);group.rotation.y=rot;scene.add(group);
+ for(let i=0;i<Math.floor(length/2)+1;i++){const px=-length/2+i*2;box(group,timberDark,px,1.0,0,.16,2,.16,false)}
+ for(const y of [.65,1.55])box(group,timber,0,y,0,length,.16,.18,false);
+}
+fence(4,65,12,.3);fence(72,76,14,-.2);fence(130,74,10,.5);fence(186,150,16,-.4);
+for(let i=0;i<5;i++)box(scene,timberDark,range(-5,12),.5,range(55,67),range(1,2.2),1,range(.8,1.4),false);
+
+// Spawn and first-person controls.
+const player={x:24,z:164,yaw:-.08,pitch:-.08,vy:0,onGround:true,locked:false,started:false};
+camera.position.set(235,142,270);camera.lookAt(0,5,-75);
+let keys={};
+let last=performance.now();
+let mobileJoy={active:false,id:null,x:0,y:0};
+let lookTouch={active:false,id:null,x:0,y:0};
+const joyBase=document.getElementById("joyBase"),joyKnob=document.getElementById("joyKnob"),jumpBtn=document.getElementById("jumpBtn");
+function setCameraFromPlayer(){camera.position.set(player.x,groundY(player.x,player.z)+1.72+(player.onGround?0:Math.max(0,player.vy*.12)),player.z);camera.rotation.order="YXZ";camera.rotation.y=player.yaw;camera.rotation.x=player.pitch}
+function blocked(nx,nz){
+ if(Math.abs(nx)>492||nz< -240||nz>505)return true;
+ for(const b of blockers){const dx=nx-b.x,dz=nz-b.z,c=Math.cos(b.rot),s=Math.sin(b.rot);const lx=dx*c-dz*s,lz=dx*s+dz*c;if(Math.abs(lx)<b.rx&&Math.abs(lz)<b.rz)return true}
+ return false;
+}
+function movePlayer(dx,dz){const nx=player.x+dx,nz=player.z+dz;if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz}
+function jump(){if(player.started&&player.onGround){player.vy=7.1;player.onGround=false}}
+function startGame(){
+ if(player.started)return;player.started=true;intro.classList.add("hide");prompt.textContent=isMobile?"Joystick move · deslize à direita para olhar":"Clique na cena para capturar o mouse · WASD para mover";crosshair.style.display="block";
+ player.x=24;player.z=164;player.yaw=-.08;player.pitch=-.08;setCameraFromPlayer();
+ if(!isMobile&&canvas.requestPointerLock)canvas.requestPointerLock();
+}
+enter.addEventListener("click",startGame);
+canvas.addEventListener("click",()=>{if(player.started&&!isMobile&&!document.pointerLockElement)canvas.requestPointerLock()});
+document.addEventListener("pointerlockchange",()=>{player.locked=document.pointerLockElement===canvas;prompt.textContent=player.locked?"WASD mover · mouse olhar · Shift correr · Espaço pular":"Clique na cena para retomar · Esc libera o cursor"});
+document.addEventListener("mousemove",e=>{if(player.locked){player.yaw-=e.movementX*.0022;player.pitch=clamp(player.pitch-e.movementY*.0018,-1.25,1.25)}});
+document.addEventListener("keydown",e=>{
+ keys[e.code]=true;
+ if(["Space","Tab","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();
+ if(e.repeat)return;
+ if(e.code==="Space")jump();
+ if(e.code==="Tab"){mapBox.classList.toggle("hidden")}
+ if(e.code==="KeyH")goToPoint(0);
+ if(e.code==="KeyJ")goToPoint(1);
+ if(e.code==="KeyG")goToPoint(2);
+ if(e.code==="KeyF")goToPoint(3);
+ if(e.code==="KeyM")cyclePoint(1);
+ if(e.code==="KeyN")cyclePoint(-1);
+});
+document.addEventListener("keyup",e=>{keys[e.code]=false});
+document.addEventListener("pointerlockerror",()=>notify("O navegador não permitiu capturar o mouse. Clique na cena novamente."));
+jumpBtn.addEventListener("pointerdown",e=>{e.preventDefault();jump()});
+joyBase.addEventListener("pointerdown",e=>{e.preventDefault();mobileJoy.active=true;mobileJoy.id=e.pointerId;joyBase.setPointerCapture(e.pointerId);updateJoy(e)});
+joyBase.addEventListener("pointermove",e=>{if(mobileJoy.active&&e.pointerId===mobileJoy.id)updateJoy(e)});
+function updateJoy(e){const r=joyBase.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;const dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),lim=42,s=len>lim?lim/len:1;mobileJoy.x=dx*s/lim;mobileJoy.y=dy*s/lim;joyKnob.style.transform="translate("+mobileJoy.x*38+"px,"+mobileJoy.y*38+"px)"}
+function endJoy(e){if(mobileJoy.active&&e.pointerId===mobileJoy.id){mobileJoy.active=false;mobileJoy.x=0;mobileJoy.y=0;joyKnob.style.transform="translate(0,0)"}}
+joyBase.addEventListener("pointerup",endJoy);joyBase.addEventListener("pointercancel",endJoy);
+document.addEventListener("pointerdown",e=>{if(!player.started||!isMobile)return;if(e.target===joyBase||joyBase.contains(e.target)||e.target===jumpBtn)return;if(e.clientX<innerWidth*.38&&e.clientY>innerHeight*.48)return;lookTouch.active=true;lookTouch.id=e.pointerId;lookTouch.x=e.clientX;lookTouch.y=e.clientY});
+document.addEventListener("pointermove",e=>{if(lookTouch.active&&e.pointerId===lookTouch.id){const dx=e.clientX-lookTouch.x,dy=e.clientY-lookTouch.y;player.yaw-=dx*.004;player.pitch=clamp(player.pitch-dy*.003,-1.18,1.18);lookTouch.x=e.clientX;lookTouch.y=e.clientY}});
+document.addEventListener("pointerup",e=>{if(lookTouch.active&&e.pointerId===lookTouch.id)lookTouch.active=false});
+document.addEventListener("pointercancel",e=>{if(lookTouch.active&&e.pointerId===lookTouch.id)lookTouch.active=false});
+
+const points=[
+ {name:"Centro de Carvahall",x:65,z:35,yaw:-.15},
+ {name:"Forja de Horst",x:150,z:-9,yaw:-.22},
+ {name:"Margem do Anora",x:-104,z:85,yaw:1.45},
+ {name:"Cataratas de Igualda",x:-110,z:-210,yaw:-.05}
+];
+let pointIndex=0;
+function goToPoint(i){pointIndex=(i+points.length)%points.length;const p=points[pointIndex];player.x=p.x;player.z=p.z;player.yaw=p.yaw;player.pitch=-.05;player.vy=0;player.onGround=true;setCameraFromPlayer();notify(p.name)}
+function cyclePoint(delta){goToPoint(pointIndex+delta)}
+
+// Initial overview camera, then first-person exploration.
+const overviewPosition=new THREE.Vector3(235,142,270),overviewTarget=new THREE.Vector3(-16,13,-74);
+function updateOverview(t){const drift=Math.sin(t*.000055)*5;camera.position.set(overviewPosition.x+drift,overviewPosition.y+Math.sin(t*.00004)*2,overviewPosition.z);camera.lookAt(overviewTarget.x,overviewTarget.y,overviewTarget.z)}
+
+// Map: north is up, the Anora lies west of the village.
+function drawMap(){
+ const c=mapCtx,w=mapCanvas.width,h=mapCanvas.height;c.clearRect(0,0,w,h);c.fillStyle="#c3b58f";c.fillRect(0,0,w,h);
+ c.fillStyle="#9a9a88";c.beginPath();c.moveTo(0,0);c.lineTo(w,0);c.lineTo(w,62);c.lineTo(0,62);c.closePath();c.fill();
+ c.strokeStyle="rgba(74,74,61,.45)";c.lineWidth=2;c.beginPath();c.moveTo(0,62);c.lineTo(w,62);c.stroke();
+ const mapX=x=>(x+510)/1020*w,mapZ=z=>(z+530)/1050*h;
+ c.strokeStyle="#557e82";c.lineWidth=7;c.lineCap="round";c.beginPath();upperRiver.forEach((p,i)=>{if(i===0)c.moveTo(mapX(p[0]),mapZ(p[1]));else c.lineTo(mapX(p[0]),mapZ(p[1]))});lowerRiver.forEach(p=>c.lineTo(mapX(p[0]),mapZ(p[1])));c.stroke();
+ c.fillStyle="rgba(229,228,208,.8)";c.fillRect(mapX(-128),mapZ(-262)-5,36,9);
+ c.fillStyle="#8b754f";for(const f of [[270,-100],[335,-12],[280,94],[355,230],[-260,160],[-315,50],[195,330],[-300,-115]]){c.fillRect(mapX(f[0])-5,mapZ(f[1])-4,10,8)}
+ c.strokeStyle="#8d7854";c.lineWidth=2;c.beginPath();mainPath.forEach((p,i)=>{if(i===0)c.moveTo(mapX(p[0]),mapZ(p[1]));else c.lineTo(mapX(p[0]),mapZ(p[1]))});c.stroke();
+ c.fillStyle="#66503a";for(const p of [[16,42],[55,9],[102,4],[142,47],[15,112],[92,105],[168,126],[-4,-21],[39,-43],[91,-39],[150,-9],[225,175]]){c.beginPath();c.arc(mapX(p[0]),mapZ(p[1]),3.3,0,Math.PI*2);c.fill()}
+ c.fillStyle="#b69a69";c.font="bold 11px Arial";c.fillText("CARVAHALL",mapX(66)-28,mapZ(35)+23);
+ c.fillStyle="#516d70";c.font="9px Arial";c.fillText("ANORA",mapX(-110)-12,mapZ(100));
+ c.fillStyle="#746a59";c.font="9px Arial";c.fillText("IGUALDA",mapX(-110)-16,mapZ(-290));
+ const px=mapX(player.x),pz=mapZ(player.z);c.fillStyle="#f9e9ba";c.strokeStyle="#342f25";c.lineWidth=2;c.beginPath();c.arc(px,pz,5,0,Math.PI*2);c.fill();c.stroke();
+ c.fillStyle="#e8e0cc";c.font="bold 12px Arial";c.fillText("N",w-18,20);c.beginPath();c.moveTo(w-14,25);c.lineTo(w-19,35);c.lineTo(w-9,35);c.closePath();c.fill();
+}
+
+// Animation loop and diagnostics.
+function animate(now){
+ requestAnimationFrame(animate);
+ const dt=Math.min((now-last)/1000,.045);last=now;
+ const t=now*.001;
+ if(!player.started)updateOverview(now);
+ else{
+  const forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));
+  const right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));
+  let mx=0,mz=0;
+  if(keys.KeyW||keys.ArrowUp)mz+=1;if(keys.KeyS||keys.ArrowDown)mz-=1;if(keys.KeyA||keys.ArrowLeft)mx-=1;if(keys.KeyD||keys.ArrowRight)mx+=1;
+  if(mobileJoy.active){mx+=mobileJoy.x;mz-=mobileJoy.y}
+  const len=Math.hypot(mx,mz);if(len>1){mx/=len;mz/=len}
+  const speed=(keys.ShiftLeft||keys.ShiftRight?8.3:5.0);
+  movePlayer((forward.x*mz+right.x*mx)*speed*dt,(forward.z*mz+right.z*mx)*speed*dt);
+  if(!player.onGround){player.vy-=18*dt;const next=groundY(player.x,player.z)+1.72+(player.vy*dt);if(next<=groundY(player.x,player.z)+1.72){player.vy=0;player.onGround=true}else camera.position.y=next}
+  setCameraFromPlayer();
+ }
+ fallsTex.offset.y-=dt*.38;
+ for(const r of ripples){const k=(t+r.phase)%5;r.mesh.scale.set(1+k*.24,.5+k*.09,1);r.mesh.material.opacity=.17*(1-k/5)}
+ for(const s of smokePuffs){const k=(t*.22+s.phase/6.28)%1;s.mesh.position.y=s.baseY+k*2.1;s.mesh.scale.setScalar(.7+k*.8);s.mesh.material.opacity=.24*(1-k)}
+ if(window.CARVAHALL_RENDERED_FRAMES%3===0)drawMap();
+ renderer.render(scene,camera);
+ window.CARVAHALL_RENDERED_FRAMES++;
+ window.CARVAHALL_RENDER_STATS={drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures};
+}
+window.addEventListener("error",e=>reportError(e.error||e.message));
+window.addEventListener("unhandledrejection",e=>reportError(e.reason));
+window.addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(max-width: 800px)").matches?1.35:1.7));renderer.setSize(innerWidth,innerHeight,false);
+});
+drawMap();
+requestAnimationFrame(animate);
+window.CARVAHALL_READY=true;
+window.CARVAHALL_API={startGame,goToPoint,points,groundY};
+})();
 </script>
 </body>
 </html>
