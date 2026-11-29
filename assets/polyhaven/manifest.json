@@ -1,0 +1,358 @@
+{
+  "provider": "Poly Haven",
+  "license": "CC0 1.0",
+  "api": "https://api.polyhaven.com",
+  "assets": {
+    "rough_wood": {
+      "name": "Rough Wood",
+      "description": "Free 8K rough wood texture showing weathered, cracked timber with deep, uneven grain, aged surface and natural outdoor wear.",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "source": "https://polyhaven.com/a/rough_wood",
+      "license": "CC0 1.0",
+      "maps": {
+        "diffuse": {
+          "path": "assets/polyhaven/rough_wood/diffuse.jpg",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_wood/rough_wood_diff_2k.jpg",
+          "md5": "f5f9c55696f047ceaa49dc97c5aa5526",
+          "bytes": 2223327,
+          "resolution": "2k",
+          "format": "jpg",
+          "api_component_path": [
+            "diffuse",
+            "2k",
+            "jpg"
+          ]
+        },
+        "rough": {
+          "path": "assets/polyhaven/rough_wood/rough.jpg",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_wood/rough_wood_rough_2k.jpg",
+          "md5": "832d6d549a8e76c16b9af2586f429d6c",
+          "bytes": 810338,
+          "resolution": "2k",
+          "format": "jpg",
+          "api_component_path": [
+            "rough",
+            "2k",
+            "jpg"
+          ]
+        },
+        "normal": {
+          "path": "assets/polyhaven/rough_wood/normal.jpg",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_wood/rough_wood_nor_gl_2k.jpg",
+          "md5": "62594f2d00eb246581b9d4fde30209f1",
+          "bytes": 2520021,
+          "resolution": "2k",
+          "format": "jpg",
+          "api_component_path": [
+            "nor_gl",
+            "2k",
+            "jpg"
+          ]
+        }
+      }
+    },
+    "roof_planks": {
+      "name": "Roof Planks",
+      "description": "Free 8K texture of varnished weathered pine roof planks - realistic timber grain, knots and narrow seams; ideal for wooden floors, beams and rustic exteriors.",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "source": "https://polyhaven.com/a/roof_planks",
+      "license": "CC0 1.0",
+      "maps": {
+        "diffuse": {
+          "path": "assets/polyhaven/roof_planks/diffuse.jpg",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/roof_planks/roof_planks_diff_2k.jpg",
+          "md5": "e8ccd26db8b14c523cc8ba02da99735c",
+          "bytes": 2384072,
+          "resolution": "2k",
+          "format": "jpg",
+          "api_component_path": [
+            "diffuse",
+            "2k",
+            "jpg"
+          ]
+        },
+        "rough": {
+          "path": "assets/polyhaven/roof_planks/rough.jpg",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/roof_planks/roof_planks_rough_2k.jpg",
+          "md5": "cc8a504a149a833645621e626d792576",
+          "bytes": 869954,
+          "resolution": "2k",
+          "format": "jpg",
+          "api_component_path": [
+            "rough",
+            "2k",
+            "jpg"
+          ]
+        },
+        "normal": {
+          "path": "assets/polyhaven/roof_planks/normal.jpg",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/roof_planks/roof_planks_nor_gl_2k.jpg",
+          "md5": "f6a0b29dfdd3fa24f086a6fe9fabe5a7",
+          "bytes": 1974929,
+          "resolution": "2k",
+          "format": "jpg",
+          "api_component_path": [
+            "nor_gl",
+            "2k",
+            "jpg"
+          ]
+        }
+      }
+    },
+    "riet_01": {
+      "name": "Riet 01",
+      "description": "Free 8K texture of weathered grey reed thatch: coarse, fibrous straw layers with a rough, uneven surface and worn, frayed edges.",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "source": "https://polyhaven.com/a/riet_01",
+      "license": "CC0 1.0",
+      "maps": {
+        "diffuse": {
+          "path": "assets/polyhaven/riet_01/diffuse.jpg",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/riet_01/riet_01_diff_2k.jpg",
+          "md5": "5992cb4d0065e3bfdb83fde0d7982594",
+          "bytes": 2630988,
+          "resolution": "2k",
+          "format": "jpg",
+          "api_component_path": [
+            "diffuse",
+            "2k",
+            "jpg"
+          ]
+        },
+        "rough": {
+          "path": "assets/polyhaven/riet_01/rough.jpg",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/riet_01/riet_01_rough_2k.jpg",
+          "md5": "edd4a290bb5ff2b7c1b6fba59915e150",
+          "bytes": 2221038,
+          "resolution": "2k",
+          "format": "jpg",
+          "api_component_path": [
+            "rough",
+            "2k",
+            "jpg"
+          ]
+        },
+        "normal": {
+          "path": "assets/polyhaven/riet_01/normal.jpg",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/riet_01/riet_01_nor_gl_2k.jpg",
+          "md5": "8f758097b0b12879d4da599abdf84eb3",
+          "bytes": 1945994,
+          "resolution": "2k",
+          "format": "jpg",
+          "api_component_path": [
+            "nor_gl",
+            "2k",
+            "jpg"
+          ]
+        }
+      }
+    },
+    "dirt": {
+      "name": "Dirt",
+      "description": "Free 8K dirt texture showing dusty, compacted earth with small rocks, debris and subtle footprints; rough, low-gloss surface with detailed soil variation.",
+      "authors": {
+        "Charlotte Baglioni": "All"
+      },
+      "source": "https://polyhaven.com/a/dirt",
+      "license": "CC0 1.0",
+      "maps": {
+        "diffuse": {
+          "path": "assets/polyhaven/dirt/diffuse.jpg",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirt/dirt_diff_2k.jpg",
+          "md5": "8e6fb7316bca5840c386cb72a3f16c62",
+          "bytes": 3053062,
+          "resolution": "2k",
+          "format": "jpg",
+          "api_component_path": [
+            "diffuse",
+            "2k",
+            "jpg"
+          ]
+        },
+        "rough": {
+          "path": "assets/polyhaven/dirt/rough.jpg",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirt/dirt_rough_2k.jpg",
+          "md5": "420569deb8fab894119e32ed3712f7b8",
+          "bytes": 964887,
+          "resolution": "2k",
+          "format": "jpg",
+          "api_component_path": [
+            "rough",
+            "2k",
+            "jpg"
+          ]
+        },
+        "normal": {
+          "path": "assets/polyhaven/dirt/normal.jpg",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirt/dirt_nor_gl_2k.jpg",
+          "md5": "060d0ca175eeb140ac46f48bc56263ad",
+          "bytes": 4914156,
+          "resolution": "2k",
+          "format": "jpg",
+          "api_component_path": [
+            "nor_gl",
+            "2k",
+            "jpg"
+          ]
+        }
+      }
+    },
+    "dry_ground_01": {
+      "name": "Dry Ground 01",
+      "description": "Free 8K texture of dry, cracked ground - compact, brittle baked earth with rough fissures, sandy-brown tones and fine-grain surface detail.",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "source": "https://polyhaven.com/a/dry_ground_01",
+      "license": "CC0 1.0",
+      "maps": {
+        "diffuse": {
+          "path": "assets/polyhaven/dry_ground_01/diffuse.jpg",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dry_ground_01/dry_ground_01_diff_2k.jpg",
+          "md5": "53e674dc3212a1313eea8a7254e23650",
+          "bytes": 2541635,
+          "resolution": "2k",
+          "format": "jpg",
+          "api_component_path": [
+            "diffuse",
+            "2k",
+            "jpg"
+          ]
+        },
+        "rough": {
+          "path": "assets/polyhaven/dry_ground_01/rough.jpg",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dry_ground_01/dry_ground_01_rough_2k.jpg",
+          "md5": "5f2fa688052d79aa6d7bcc4ce58e6428",
+          "bytes": 1456821,
+          "resolution": "2k",
+          "format": "jpg",
+          "api_component_path": [
+            "rough",
+            "2k",
+            "jpg"
+          ]
+        },
+        "normal": {
+          "path": "assets/polyhaven/dry_ground_01/normal.jpg",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dry_ground_01/dry_ground_01_nor_gl_2k.jpg",
+          "md5": "e858292013690e440ef0af30c020bb46",
+          "bytes": 1080854,
+          "resolution": "2k",
+          "format": "jpg",
+          "api_component_path": [
+            "nor_gl",
+            "2k",
+            "jpg"
+          ]
+        }
+      }
+    },
+    "rock_ground": {
+      "name": "Rock Ground",
+      "description": "Free 8K texture of rough, broken rock and gravel ground with varied pebbles, coarse soil and matte, rugged stone surfaces.",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "source": "https://polyhaven.com/a/rock_ground",
+      "license": "CC0 1.0",
+      "maps": {
+        "diffuse": {
+          "path": "assets/polyhaven/rock_ground/diffuse.jpg",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_ground/rock_ground_diff_2k.jpg",
+          "md5": "755dba4b148e8a9ceb6a0abd50d3f0e3",
+          "bytes": 3133031,
+          "resolution": "2k",
+          "format": "jpg",
+          "api_component_path": [
+            "diffuse",
+            "2k",
+            "jpg"
+          ]
+        },
+        "rough": {
+          "path": "assets/polyhaven/rock_ground/rough.jpg",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_ground/rock_ground_rough_2k.jpg",
+          "md5": "937b848fafe3efe0ce100c8f630492b4",
+          "bytes": 1999068,
+          "resolution": "2k",
+          "format": "jpg",
+          "api_component_path": [
+            "rough",
+            "2k",
+            "jpg"
+          ]
+        },
+        "normal": {
+          "path": "assets/polyhaven/rock_ground/normal.jpg",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_ground/rock_ground_nor_gl_2k.jpg",
+          "md5": "585ebc43db21b612c342e1b26d289be3",
+          "bytes": 5493497,
+          "resolution": "2k",
+          "format": "jpg",
+          "api_component_path": [
+            "nor_gl",
+            "2k",
+            "jpg"
+          ]
+        }
+      }
+    },
+    "rock_face": {
+      "name": "Rock Face",
+      "description": "Free 16K texture of a weathered reddish-brown rock face - rough, solid cliff stone with cracks, crevices and fine surface detail for outdoor terrain.",
+      "authors": {
+        "Greg Zaal": "Photography",
+        "Dario Barresi": "Processing"
+      },
+      "source": "https://polyhaven.com/a/rock_face",
+      "license": "CC0 1.0",
+      "maps": {
+        "diffuse": {
+          "path": "assets/polyhaven/rock_face/diffuse.jpg",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_face/rock_face_diff_2k.jpg",
+          "md5": "e3964bcefad9a2a758263b077b47ed64",
+          "bytes": 2971109,
+          "resolution": "2k",
+          "format": "jpg",
+          "api_component_path": [
+            "diffuse",
+            "2k",
+            "jpg"
+          ]
+        },
+        "rough": {
+          "path": "assets/polyhaven/rock_face/rough.jpg",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_face/rock_face_rough_2k.jpg",
+          "md5": "72bdf484361d84d661a99af4f0b93bea",
+          "bytes": 980027,
+          "resolution": "2k",
+          "format": "jpg",
+          "api_component_path": [
+            "rough",
+            "2k",
+            "jpg"
+          ]
+        },
+        "normal": {
+          "path": "assets/polyhaven/rock_face/normal.jpg",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_face/rock_face_nor_gl_2k.jpg",
+          "md5": "75d644e0c6a9d2534cafe783602d6c41",
+          "bytes": 4158538,
+          "resolution": "2k",
+          "format": "jpg",
+          "api_component_path": [
+            "nor_gl",
+            "2k",
+            "jpg"
+          ]
+        }
+      }
+    }
+  }
+}
