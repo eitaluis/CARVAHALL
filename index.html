@@ -185,9 +185,9 @@ function loadLocalPbr(material, assetId, repeatX=1, repeatY=1){
   if(isColor)texture.colorSpace=THREE.SRGBColorSpace;
   return texture;
  };
- loader.load(base+"diffuse.jpg",texture=>{material.map=configure(texture,true);material.color.set(0xffffff);material.needsUpdate=true;},undefined,err=>console.warn("PBR diffuse unavailable:",assetId,err));
- loader.load(base+"rough.jpg",texture=>{material.roughnessMap=configure(texture,false);material.roughness=1;material.needsUpdate=true;},undefined,err=>console.warn("PBR roughness unavailable:",assetId,err));
- loader.load(base+"normal.jpg",texture=>{material.normalMap=configure(texture,false);material.normalScale.set(.55,.55);material.needsUpdate=true;},undefined,err=>console.warn("PBR normal unavailable:",assetId,err));
+ loader.load(base+"diffuse.jpg",texture=>{material.map=configure(texture,true);material.color.set(0xffffff);material.needsUpdate=true;window.CARVAHALL_PBR_LOADED=(window.CARVAHALL_PBR_LOADED||0)+1;},undefined,err=>console.error("PBR diffuse unavailable:",assetId,err));
+ loader.load(base+"rough.jpg",texture=>{material.roughnessMap=configure(texture,false);material.roughness=1;material.needsUpdate=true;window.CARVAHALL_PBR_LOADED=(window.CARVAHALL_PBR_LOADED||0)+1;},undefined,err=>console.error("PBR roughness unavailable:",assetId,err));
+ loader.load(base+"normal.jpg",texture=>{material.normalMap=configure(texture,false);material.normalScale.set(.55,.55);material.needsUpdate=true;window.CARVAHALL_PBR_LOADED=(window.CARVAHALL_PBR_LOADED||0)+1;},undefined,err=>console.error("PBR normal unavailable:",assetId,err));
 }
 
 loadLocalPbr(timber,"rough_wood",2,1);
