@@ -13,7 +13,7 @@ Reconstrução 3D explorável de Carvahall, no vale Palancar, baseada no mundo d
 >
 > O trabalho novo ocorre na branch `alagaesia/carvahall-rebuild`. A versão anterior está preservada em `archive/pre-alagaesia-reset-20261128`. A branch `main` não foi alterada.
 >
-> **Aprovação atual:** nenhuma direção visual, planta da vila, asset ou protótipo novo foi aprovado. A próxima etapa é a aprovação da direção visual e da implantação geral.
+> **Aprovação atual:** direção artística A+B aprovada (realismo cinematográfico + construção documental). A implantação aérea ainda aguarda aprovação. Nenhum asset, modelo ou protótipo novo foi implementado.
 
 ## Histórico da build anterior (pré-reset)
 
