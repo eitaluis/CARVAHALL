@@ -56,7 +56,7 @@ button.primary{background:#b18a55;color:#1f211e;border-color:#d9bc8d}
 </style>
 </head>
 <body>
-<canvas id="scene" aria-label="Reconstrução 3D explorável de Carvahall"></canvas>
+<canvas id="scene" tabindex="0" aria-label="Reconstrução 3D explorável de Carvahall"></canvas>
 <div id="grain"></div>
 <div id="topbar"><div class="kicker">Alagaësia · Palancar Valley</div><h1>CARVAHALL</h1><p>Um povoado no limite norte do vale</p></div>
 <div id="hud"><b>EXPLORAÇÃO</b><br>W A S D · caminhar<br>Mouse · olhar · Shift · correr<br>Espaço · pular · Esc · liberar cursor<br><b>H</b> vila · <b>J</b> forja · <b>G</b> Anora · <b>F</b> cataratas<br><b>M / N</b> pontos de interesse · <b>Tab</b> minimapa</div>
@@ -108,6 +108,7 @@ scene.fog=new THREE.FogExp2(0xc6c1b1,0.00142);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1800);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"high-performance"});
 const isMobile=matchMedia("(max-width: 900px), (pointer: coarse)").matches;
+const qaMode=new URLSearchParams(location.search).has("qa");
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,isMobile?1.35:1.7));
 renderer.setSize(innerWidth,innerHeight,false);
 renderer.shadowMap.enabled=true;
@@ -440,8 +441,8 @@ function movePlayer(dx,dz){const nx=player.x+dx,nz=player.z+dz;if(!blocked(nx,pl
 function jump(){if(player.started&&player.onGround){player.vy=7.1;player.jumpHeight=0;player.onGround=false}}
 function startGame(){
  if(player.started)return;player.started=true;intro.classList.add("hide");prompt.textContent=isMobile?"Joystick move · deslize à direita para olhar":"Clique na cena para capturar o mouse · WASD para mover";crosshair.style.display="block";
- player.x=24;player.z=164;player.yaw=-.08;player.pitch=-.08;setCameraFromPlayer();
- if(!isMobile&&canvas.requestPointerLock)canvas.requestPointerLock();
+ player.x=24;player.z=164;player.yaw=-.08;player.pitch=-.08;setCameraFromPlayer();canvas.focus({preventScroll:true});
+ if(!isMobile&&!qaMode&&canvas.requestPointerLock)canvas.requestPointerLock();
 }
 enter.addEventListener("click",startGame);
 canvas.addEventListener("click",()=>{if(player.started&&!isMobile&&!document.pointerLockElement)canvas.requestPointerLock()});
@@ -541,7 +542,7 @@ window.addEventListener("resize",()=>{
 drawMap();
 requestAnimationFrame(animate);
 window.CARVAHALL_READY=true;
-window.CARVAHALL_API={startGame,goToPoint,points,groundY,getPlayer:()=>({x:player.x,z:player.z,jumpHeight:player.jumpHeight,started:player.started})};
+window.CARVAHALL_API={startGame,goToPoint,points,groundY,getPlayer:()=>({x:player.x,z:player.z,jumpHeight:player.jumpHeight,started:player.started,activeKeys:Object.keys(keys).filter(k=>keys[k]),locked:player.locked})};
 })();
 </script>
 </body>
