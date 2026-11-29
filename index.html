@@ -82,7 +82,11 @@
 import * as THREE from "three";
 window.THREE = THREE;
 try {
-  const ara = await import("ara3d");
+  const ara = await Promise.race([
+    import("ara3d"),
+    new Promise((_, reject) => setTimeout(() => reject(new Error("A biblioteca Ara 3D excedeu 15 segundos de carregamento.")), 15000))
+  ]);
+  if (typeof ara.createCharacter !== "function") throw new Error("A biblioteca Ara 3D não disponibilizou createCharacter.");
   window.CARVAHALL_CREATE_CHARACTER = ara.createCharacter;
   window.CARVAHALL_ARA_VERSION = "0.20.0";
 } catch (error) {
