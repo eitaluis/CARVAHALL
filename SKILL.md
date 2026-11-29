@@ -121,10 +121,34 @@ These constraints apply to the current reset unless the user explicitly changes 
 - Keep the interface and controls coherent with the established Ellesméra exploration pattern: WASD, mouse look/pointer lock, Shift to run, Space to jump, named points of interest, M/N navigation, Tab minimap, Esc to release the cursor. Mobile substitutes touch controls without changing the world or its gameplay.
 - Use the project's established minimap, coordinate display, point-of-interest and navigation conventions unless the user approves a change.
 
+## 8A. Complete visual quality and asset coverage by distance
+
+The user requires **every visible part of Carvahall** to reach the approved A+B quality level, from the closest foreground object through the village and valley to the far mountains and horizon. Do not interpret "asset overhaul" as only replacing house textures.
+
+- Audit every visible family: player/Eragon, houses, shops, roofs, chimneys, doors, windows, porches, foundations, props, fences, woodpiles, ground, paths, grass, shrubs, trees, rocks, cliffs, river, falls, foam/mist, smoke, sky, distant terrain, interface and minimap.
+- Every family must have a material/asset plan for near, mid, far and horizon distances. No visible band may fall back to untextured primitive meshes, flat color patches, default spheres/cones, canvas-generated placeholder textures or empty silhouettes in the final build.
+- Keep procedural geometry for terrain topology, custom joinery, scatter, water/particle systems, collision and other cases where it gives control or performance. Procedural geometry is not itself a quality shortcut: the final forms still need researched shapes, correct scale, detailed materials, surface breakup and lighting.
+- Use real scan-based PBR textures where suitable. Prefer base color/albedo, tangent-space normal, roughness and AO/ARM maps; use displacement sparingly and only where actual geometry silhouette benefits.
+- Avoid repeating the exact same texture coordinates, wood logs, roof planes, tree crowns or rock forms. Use vertex/material blending, decals, asset variants, seeded variation, rotated/translated instances and dirt/wear masks to avoid a tiled or prefabricated appearance.
+- Treat the following distance bands as starting production budgets, to be tuned with actual profiling:
+  - **LOD 0 / 0–20 m:** hero geometry and 2K/4K maps for the player, architecture and interactive props; visible joints, roughness, edge wear, leaf/grass detail and contact shadows.
+  - **LOD 1 / 20–80 m:** simplified but silhouette-preserving meshes, shared 1K/2K materials, instancing and subtle surface variation.
+  - **LOD 2 / 80–300 m:** clusters/merged vegetation, rock and building detail, lower-cost texture atlases and stable LOD swaps with no obvious pop-in.
+  - **LOD 3 / 300 m+ and horizon:** layered terrain, distant rock/vegetation silhouettes, mountain surface detail, atmospheric perspective and a composed sky/horizon. Do not let the distance collapse into a single flat color or generic triangular wall.
+- Keep texture density physically coherent. 4K is not a default; use 4K only where visible, 2K for most close assets, 1K/atlases for distant LODs. Convert approved production textures into a suitable runtime format (e.g. KTX2/Basis Universal when the pinned Three.js pipeline is verified).
+- High-poly CC0 models are not automatically suitable for runtime. Inspect actual polygon counts, archive size, material slots and included LODs. Extract/retopologize/decimate only when the result preserves the silhouette and the source license permits it. Never add multi-million-triangle tree/grass models directly as mass instances.
+- All production assets should be stored locally in the repository or versioned asset storage, with provenance/credits and hashes. Do not rely on hotlinked model/texture URLs.
+- Desktop and mobile show the same world and assets. Use LOD, texture resolution, instancing and shadow settings to adapt cost, not a different scene or a visibly inferior mobile asset set.
+- A family is not finished until the user has seen its real preview, approved the option, and the integrated asset has been reviewed at its close, middle and distant LODs in desktop and mobile landscape.
+
+### Carvahall third-person character requirement
+
+The current Carvahall direction uses **Eragon in third person as the default playable camera**, with the first-person view only as an optional toggle if retained. This was requested in the recent Carvahall character work and must not be silently reverted to first person. The new terrain-only blockout may use a temporary camera to validate scale, but it is not the final approved player experience. The final character asset must be rigged and grounded, with verified source/license, natural face/body proportions, correct clothing/materials and tested idle/walk/run/jump locomotion. Do not treat the legacy procedural fallback avatar as the final Eragon model.
+
 ## 9. Prototype and repository workflow
 
 - Begin a genuine visual rebuild with a fresh, single-file `index.html` prototype. Keep the first implementation self-contained so the user can inspect the overall scene without debugging a prematurely fragmented codebase.
-- The first prototype must already include the basic exploration interface, camera/movement, collision, minimap and responsive desktop/mobile behavior.
+- The first prototype must include the basic exploration interface, camera/movement, collision, minimap and responsive desktop/mobile behavior. In Carvahall, restore the user's third-person Eragon requirement before treating the exploration experience as ready for visual approval.
 - Do not automatically reuse the old Carvahall layout, meshes, coordinates, procedural house generator, lighting or vegetation. Inspect old code only for a specific technical pattern that is demonstrably useful and does not carry the rejected visual direction with it.
 - Once the user has tested and approved the prototype, modularize it into clear files while preserving the approved result. Do not modularize early just because the previous build was modular.
 - Work on the dedicated ALAGAESIA rebuild branch. Keep the prior build available in its archive branch. Do not replace the protected baseline or merge into the default branch without the user's explicit release instruction.
@@ -137,7 +161,7 @@ Review the result in the actual game camera and at real scale:
 
 - Wide overview, ground-level street approach and each major building.
 - Front, rear and side views; entrances and windows; day/dusk/night only when in scope.
-- First-person walking, running, jumping, turns, door entry and interior traversal.
+- Third-person Eragon walking, running, jumping, camera orbit/zoom, turns, door entry and traversal. Test first-person only if the optional toggle remains.
 - Collision against walls, terrain, props and building corners.
 - Same content and world on desktop and mobile landscape.
 - Console/network errors, failed assets, frame rate, draw calls, texture memory and load time.
