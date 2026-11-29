@@ -220,7 +220,7 @@
 - [ ] Medir desempenho após a inclusão das novas estruturas e capturas adicionais.
 
 
-## Fase 15 — Eragon jogável e câmera em terceira pessoa (build 20261128-10)
+## Fase 15 — Eragon jogável e câmera em terceira pessoa (build 20261128-11)
 
 ### Cânone e interpretação
 - [x] Manter Eragon com 16 anos, conforme a cronologia do primeiro romance.
@@ -232,7 +232,7 @@
 - [x] Carregar repouso, caminhada, corrida e salto; desativar root motion para manter o controlador de movimento do projeto.
 - [x] Manter fallback procedural explicitamente identificado se a dependência externa falhar.
 - [x] Manter a câmera em terceira pessoa como padrão, com opção V para primeira pessoa.
-- [x] Implementar câmera amortecida com encurtamento do braço antes de atravessar paredes e relevo.
+- [x] Implementar câmera amortecida com encurtamento do braço antes de atravessar paredes, troncos de árvores e relevo.
 - [x] Preservar colisões, minimapa, teletransportes e alternância do mercado.
 - [ ] Inspecionar visualmente Eragon de frente, perfil e costas; revisar proporções, roupa, rosto e cabelo.
 - [ ] Conferir animações de caminhada, corrida, salto, parada e mudança de direção no navegador.
