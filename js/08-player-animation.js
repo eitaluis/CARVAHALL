@@ -12,8 +12,8 @@ eragonRoot.position.set(jogador.pos.x,groundHeight(jogador.pos.x,jogador.pos.z),
 eragonRoot.rotation.y=eragonFacingYaw;
 scene.add(eragonRoot);
 
-let eragonCharacter=null,eragonMixer=null,eragonLocomotion=null;
-let eragonJumpAction=null,eragonHeight=1.72,eragonLoading=false;
+let eragonCharacter=null,eragonMixer=null,eragonActions={},activeEragonAction=null;
+let eragonJumpAction=null,eragonHeight=1.72,eragonLoading=false,eragonJumping=false;
 window.CARVAHALL_ERAGON_READY=false;
 window.CARVAHALL_ERAGON_SOURCE='loading';
 window.CARVAHALL_ERAGON_HEIGHT=null;
@@ -28,28 +28,17 @@ function requestLock(){renderer.domElement.requestPointerLock?.();}
 startEl.addEventListener('click',()=>{
   if(!window.CARVAHALL_ERAGON_READY){
     if(window.CARVAHALL_ERAGON_SOURCE==='error'&&!eragonLoading){
-      setCharacterState('Tentando gerar Eragon novamente…');
+      setCharacterState('Tentando carregar o modelo local de Eragon novamente…');
       prepareEragon();
-      cameraMode='first-person';
-      window.CARVAHALL_CAMERA_MODE=cameraMode;
-      eragonRoot.visible=false;
-      document.body.classList.add('first-person');
-      const tp=document.getElementById('tp');
-      if(tp)tp.textContent='Exploração em primeira pessoa · Eragon está sendo regenerado';
-    }else if(window.CARVAHALL_ERAGON_SOURCE==='loading'){
-      setCharacterState('Aguarde o carregamento do modelo real de Eragon…');
-      return;
     }else{
-      // A falha do serviço externo não pode bloquear a vila inteira.
-      // Permite explorar em primeira pessoa, sem fingir que o modelo foi carregado.
-      cameraMode='first-person';
-      window.CARVAHALL_CAMERA_MODE=cameraMode;
-      eragonRoot.visible=false;
-      document.body.classList.add('first-person');
-      const tp=document.getElementById('tp');
-      if(tp)tp.textContent='Exploração em primeira pessoa · modelo de Eragon indisponível';
+      setCharacterState('Aguarde o modelo Ara 3D de Eragon terminar de carregar…');
     }
+    return;
   }
+  cameraMode='third-person';
+  window.CARVAHALL_CAMERA_MODE=cameraMode;
+  eragonRoot.visible=true;
+  document.body.classList.remove('first-person');
   started=true;startEl.style.display='none';requestLock();
 });
 resumeEl.addEventListener('click',()=>{resumeEl.style.display='none';requestLock();});
@@ -130,117 +119,97 @@ async function prepareEragon(){
   if(eragonLoading)return;
   eragonLoading=true;
   window.CARVAHALL_ERAGON_SOURCE='loading';
-  setCharacterState('Gerando Eragon · 15 anos · modelo anatômico…');
-  let generatedHero=null;
+  setCharacterState('Carregando Eragon · Ara 3D · modelo local…');
+  eragonRoot.visible=false;
+  let loadedScene=null;
   try{
-    if(typeof window.CARVAHALL_CREATE_CHARACTER!=='function'){
-      throw new Error(window.CARVAHALL_ARA_IMPORT_ERROR||'Biblioteca Ara 3D indisponível.');
+    if(typeof window.CARVAHALL_GLTFLoader!=='function'){
+      throw new Error('GLTFLoader do Three.js não foi carregado.');
     }
-    // Não há preset "Teen" na API da biblioteca. Enviamos uma especificação
-    // ara-character válida, sem preset, e só usamos IDs/padrões suportados.
-    const specification={
-      kind:'ara-character',
-      version:1,
-      params:{
-        name:'Eragon',
-        seed:42167,
-        gender:1,
-        ageYears:15,
-        muscle:.44,
-        weight:.42,
-        height:.50,
-        proportions:.53,
-        eyes:'brown',
-        hair:'short02',
-        hairTint:'#493329',
-        facialHair:'none',
-        expression:'neutral',
-        outfit:'none',
-        top:'long_tunic',
-        bottom:'trousers',
-        shoes:'combat_boots',
-        accessories:['belt','arm_wraps'],
-        garmentStyles:{
-          long_tunic:{pattern:'solid',color:'#40536b'},
-          trousers:{pattern:'solid',color:'#514332'},
-          belt:{pattern:'leather',color:'#38251b'},
-          arm_wraps:{pattern:'solid',color:'#a48e6b'}
-        },
-        rig:'game',
-        restPose:'A',
-        faceBones:true
-      }
-    };
-    window.CARVAHALL_ERAGON_INPUT=specification;
-    const detail=window.matchMedia&&window.matchMedia('(max-width: 720px)').matches?'medium':'high';
+    const mobile=!!(window.matchMedia&&window.matchMedia('(max-width: 720px), (pointer: coarse)').matches);
+    const detail=mobile?'medium':'high';
+    const url=mobile
+      ? './assets/characters/generated/medium/eragon.glb?v=20261129-ara1'
+      : './assets/characters/generated/high/eragon.glb?v=20261129-ara1';
     window.CARVAHALL_ERAGON_DETAIL=detail;
-    const hero=await Promise.race([
-      window.CARVAHALL_CREATE_CHARACTER(specification,{
-      animations:['idle','walk','run','jump'],
-      detail,
-      rootMotion:false,
-      onProgress:(label,fraction)=>{
-        const percent=Number.isFinite(fraction)?' '+Math.round(fraction*100)+'%':'';
-        setCharacterState('Preparando Eragon · '+label+percent);
-      }
-      }),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('A geração de Eragon excedeu 45 segundos. A vila poderá ser explorada em primeira pessoa enquanto o modelo é corrigido.')), 45000))
+    window.CARVAHALL_ERAGON_URL=url;
+    const loader=new window.CARVAHALL_GLTFLoader();
+    const gltf=await Promise.race([
+      loader.loadAsync(url),
+      new Promise((_,reject)=>setTimeout(()=>reject(new Error('O GLB local de Eragon não respondeu em 30 segundos.')),30000))
     ]);
-    generatedHero=hero;
-    if(!hero?.scene||typeof hero.locomotion!=='function'){
-      throw new Error('Ara 3D não retornou a malha humana e o controlador de locomoção.');
-    }
-    hero.scene.name='Eragon — modelo humano rigado';
-    hero.scene.updateMatrixWorld(true);
-    const bounds=new THREE.Box3().setFromObject(hero.scene);
+    if(!gltf?.scene)throw new Error('O arquivo Ara 3D não contém uma cena GLB.');
+    loadedScene=gltf.scene;
+    loadedScene.name='Eragon — Ara 3D';
+    loadedScene.updateMatrixWorld(true);
+    const bounds=new THREE.Box3().setFromObject(loadedScene);
     const measured=bounds.max.y-bounds.min.y;
     if(!Number.isFinite(measured)||measured<1.1||measured>2.5){
-      throw new Error('A altura do personagem gerado está fora da escala humana: '+measured);
+      throw new Error('A altura do modelo Ara 3D está fora da escala humana: '+measured);
     }
     let meshCount=0,triangleCount=0;
-    hero.scene.traverse(object=>{
+    loadedScene.traverse(object=>{
       if(!object.isMesh||!object.geometry?.attributes?.position)return;
       meshCount++;
       const geometry=object.geometry;
       triangleCount+=geometry.index?geometry.index.count/3:geometry.attributes.position.count/3;
+      object.castShadow=true;
+      object.receiveShadow=true;
     });
-    if(meshCount===0||triangleCount<5000){
-      throw new Error('O modelo gerado não contém geometria humana suficiente ('+meshCount+' malhas; '+Math.round(triangleCount)+' triângulos).');
-    }
-
-    // A caixa foi medida antes de parentear o GLB: min.y já é a base local do modelo.
-    hero.scene.position.y-=bounds.min.y;
-    eragonRoot.add(hero.scene);
-    eragonHeight=Number(hero.height)||measured;
+    if(meshCount===0||triangleCount<5000)throw new Error('O GLB de Eragon não contém uma malha humana suficiente.');
+    const clips=gltf.animations||[];
+    const normalize=value=>String(value).toLowerCase().replace(/[^a-z0-9]/g,'');
+    const clipFor=id=>clips.find(clip=>{
+      const name=normalize(clip.name);
+      return name===normalize(id)||name.endsWith(normalize(id));
+    });
+    const required=['idle','walk','run','jump'];
+    const missing=required.filter(id=>!clipFor(id));
+    if(missing.length)throw new Error('O GLB Ara 3D não trouxe as animações necessárias: '+missing.join(', ')+'. Clips encontrados: '+clips.map(c=>c.name).join(', '));
+    loadedScene.position.y-=bounds.min.y;
+    eragonRoot.add(loadedScene);
+    eragonHeight=measured;
     eragonRoot.userData.height=eragonHeight;
     jogador.eye=THREE.MathUtils.clamp(eragonHeight*.90,1.38,1.62);
     jogador.pos.y=groundHeight(jogador.pos.x,jogador.pos.z)+jogador.eye;
-    eragonMixer=new THREE.AnimationMixer(hero.scene);
-    eragonCharacter=hero;
-    eragonLocomotion=hero.locomotion(eragonMixer);
-    eragonLocomotion.speed=0;
+    eragonMixer=new THREE.AnimationMixer(loadedScene);
+    eragonCharacter=loadedScene;
+    eragonActions={};
+    for(const id of required)eragonActions[id]=eragonMixer.clipAction(clipFor(id));
+    eragonJumpAction=eragonActions.jump;
+    eragonMixer.addEventListener('finished',event=>{
+      if(event.action===eragonJumpAction)eragonJumping=false;
+    });
     eragonRoot.position.set(jogador.pos.x,groundHeight(jogador.pos.x,jogador.pos.z),jogador.pos.z);
     eragonRoot.rotation.y=eragonFacingYaw;
     eragonRoot.visible=true;
-
-    window.CARVAHALL_ERAGON_SOURCE='ara3d';
+    eragonJumping=false;
+    activeEragonAction=null;
+    playEragonAnimation('idle',0);
+    window.CARVAHALL_ERAGON_SOURCE='ara3d-glb';
     window.CARVAHALL_ERAGON_HEIGHT=eragonHeight;
+    window.CARVAHALL_ERAGON_AGE=15;
     window.CARVAHALL_ERAGON_MESH_COUNT=meshCount;
     window.CARVAHALL_ERAGON_TRIANGLES=Math.round(triangleCount);
+    window.CARVAHALL_ERAGON_CLIPS=clips.map(clip=>clip.name);
     window.CARVAHALL_ERAGON_MODEL=eragonRoot;
     window.CARVAHALL_ERAGON_READY=true;
     window.CARVAHALL_ERAGON_ERROR=null;
-    setCharacterState('Eragon carregado · 15 anos · '+eragonHeight.toFixed(2)+' m · '+detail+' detail');
+    setCharacterState('Eragon carregado · Ara 3D 0.20.0 · 15 anos · '+eragonHeight.toFixed(2)+' m · '+detail);
     const phase=document.getElementById('phase');
-    if(phase)phase.textContent='CARVAHALL · ERAGON · MODELO REAL · 15 ANOS';
+    if(phase)phase.textContent='CARVAHALL · ERAGON · ARA 3D · TERCEIRA PESSOA';
+    const tp=document.getElementById('tp');
+    if(tp)tp.textContent='Eragon · terceira pessoa';
   }catch(error){
     window.CARVAHALL_ERAGON_ERROR=error?.stack||String(error);
-    console.error('Falha ao gerar o modelo real de Eragon:',error);
-    if(generatedHero?.scene)eragonRoot.remove(generatedHero.scene);
-    generatedHero?.dispose?.();
+    console.error('Falha ao carregar Eragon (Ara 3D GLB):',error);
+    if(loadedScene)eragonRoot.remove(loadedScene);
     eragonCharacter=null;
     eragonMixer=null;
-    eragonLocomotion=null;
+    eragonActions={};
+    activeEragonAction=null;
+    eragonJumpAction=null;
+    eragonRoot.visible=false;
     window.CARVAHALL_ERAGON_SOURCE='error';
     window.CARVAHALL_ERAGON_READY=false;
     window.CARVAHALL_ERAGON_HEIGHT=null;
@@ -248,31 +217,41 @@ async function prepareEragon(){
     window.CARVAHALL_ERAGON_TRIANGLES=0;
     window.CARVAHALL_ERAGON_MODEL=null;
     const reason=error?.message||String(error);
-    setCharacterState('ERAGON NÃO FOI CARREGADO: '+reason+'. Clique neste painel para tentar novamente.');
+    setCharacterState('ERAGON NÃO FOI CARREGADO: '+reason+'. Clique para tentar novamente.');
     const phase=document.getElementById('phase');
-    if(phase)phase.textContent='ERRO AO CARREGAR ERAGON · MODELO AUSENTE';
+    if(phase)phase.textContent='ERRO AO CARREGAR ERAGON ARA 3D · MODELO LOCAL';
   }finally{
     eragonLoading=false;
   }
 }
-prepareEragon();
-
+function playEragonAnimation(name,fade=.16){
+  const next=eragonActions[name];
+  if(!next)return;
+  if(activeEragonAction===next)return;
+  next.reset();
+  next.enabled=true;
+  next.setEffectiveWeight(1);
+  next.setEffectiveTimeScale(1);
+  if(name==='jump'){
+    next.setLoop(THREE.LoopOnce,1);
+    next.clampWhenFinished=true;
+  }else{
+    next.setLoop(THREE.LoopRepeat,Infinity);
+    next.clampWhenFinished=false;
+  }
+  next.fadeIn(fade).play();
+  if(activeEragonAction)activeEragonAction.fadeOut(fade);
+  activeEragonAction=next;
+}
 function beginEragonJump(){
-  if(!eragonMixer||!eragonCharacter)return;
-  const clip=eragonCharacter.clip?.('jump');
-  if(!clip)return;
-  eragonLocomotion?.stop?.();eragonLocomotion=null;
-  eragonMixer.stopAllAction();
-  eragonJumpAction=eragonMixer.clipAction(clip);
-  eragonJumpAction.setLoop(THREE.LoopOnce,1);
-  eragonJumpAction.clampWhenFinished=true;
-  eragonJumpAction.reset().fadeIn(.10).play();
+  if(!eragonMixer||!eragonCharacter||!eragonActions.jump)return;
+  eragonJumping=true;
+  playEragonAnimation('jump',.08);
 }
 function resumeEragonLocomotion(){
-  if(!eragonMixer||!eragonCharacter||eragonLocomotion)return;
-  eragonMixer.stopAllAction();
-  eragonLocomotion=eragonCharacter.locomotion(eragonMixer);
-  eragonLocomotion.speed=0;
+  if(!eragonMixer||!eragonCharacter)return;
+  eragonJumping=false;
+  activeEragonAction=null;
 }
 function updatePlayer(dt){
   const forward=new THREE.Vector3(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
@@ -341,14 +320,24 @@ function updateEragonVisual(dt){
   camera.lookAt(target);
 }
 function updateEragonAnimation(dt){
+  if(!eragonMixer||!eragonCharacter)return;
   const speed=Math.hypot(jogador.vel.x,jogador.vel.z);
-  if(eragonMixer){
-    if(eragonLocomotion)eragonLocomotion.speed=speed;
-    eragonMixer.update(dt);
-    eragonCharacter?.update?.(dt);
+  if(!eragonJumping&&jogador.grounded){
+    if(speed<.18)playEragonAnimation('idle');
+    else if(keys.ShiftLeft||keys.ShiftRight)playEragonAnimation('run');
+    else playEragonAnimation('walk');
   }
+  if(activeEragonAction&&activeEragonAction!==eragonJumpAction){
+    const moving=activeEragonAction===eragonActions.run||activeEragonAction===eragonActions.walk;
+    if(moving){
+      const base=activeEragonAction===eragonActions.run?5.2:2.8;
+      activeEragonAction.timeScale=THREE.MathUtils.clamp(speed/base,.72,1.65);
+    }else activeEragonAction.timeScale=1;
+  }
+  eragonMixer.update(dt);
 }
 window.CARVAHALL_ERAGON_POSITION=jogador.pos;
+window.CARVAHALL_ERAGON_PLAY_ANIMATION=playEragonAnimation;
 camera.position.set(jogador.pos.x+Math.sin(cameraYaw)*cameraDistance,jogador.pos.y+1.1,jogador.pos.z+Math.cos(cameraYaw)*cameraDistance);
 camera.lookAt(jogador.pos.x,jogador.pos.y,jogador.pos.z);
 
