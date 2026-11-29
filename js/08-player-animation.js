@@ -227,7 +227,7 @@ async function prepareEragon(){
 function playEragonAnimation(name,fade=.16){
   const next=eragonActions[name];
   if(!next)return;
-  if(activeEragonAction===next)return;
+  if(activeEragonAction===next){window.CARVAHALL_ERAGON_ACTIVE_ANIMATION=name;return;}
   next.reset();
   next.enabled=true;
   next.setEffectiveWeight(1);
@@ -242,6 +242,7 @@ function playEragonAnimation(name,fade=.16){
   next.fadeIn(fade).play();
   if(activeEragonAction)activeEragonAction.fadeOut(fade);
   activeEragonAction=next;
+  window.CARVAHALL_ERAGON_ACTIVE_ANIMATION=name;
 }
 function beginEragonJump(){
   if(!eragonMixer||!eragonCharacter||!eragonActions.jump)return;
