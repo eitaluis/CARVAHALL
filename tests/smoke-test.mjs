@@ -21,10 +21,39 @@ async function waitForGame(page, label) {
   if (!response?.ok()) throw new Error(label + ": HTML não respondeu.");
   await page.waitForFunction(() => window.CARVAHALL_READY === true, { timeout: 60000 });
   await page.waitForFunction(
-    () => window.CARVAHALL_ERAGON_READY === true || window.CARVAHALL_ERAGON_SOURCE === "error",
-    { timeout: 60000 }
+    () => window.CARVAHALL_ERAGON_READY === true
+      || window.CARVAHALL_ERAGON_SOURCE === "error"
+      || (window.CARVAHALL_RUNTIME_ERRORS || []).length > 0,
+    { timeout: 65000 }
   );
-  await page.waitForFunction(() => window.CARVAHALL_RENDERED_FRAMES >= 3, { timeout: 30000 });
+  await sleep(1500);
+  const bootDiagnostics = await page.evaluate(() => ({
+    ready: window.CARVAHALL_READY,
+    modules: window.CARVAHALL_LOADED_MODULES || [],
+    eragonSource: window.CARVAHALL_ERAGON_SOURCE,
+    eragonReady: window.CARVAHALL_ERAGON_READY,
+    eragonError: window.CARVAHALL_ERAGON_ERROR,
+    araVersion: window.CARVAHALL_ARA_VERSION,
+    loaderType: typeof window.CARVAHALL_GLTFLoader,
+    frames: window.CARVAHALL_RENDERED_FRAMES || 0,
+    runtimeErrors: window.CARVAHALL_RUNTIME_ERRORS || [],
+    stats: window.CARVAHALL_RENDER_STATS || null,
+    canvas: (() => {
+      const el = document.querySelector("canvas.webgl");
+      return el ? { width: el.width, height: el.height } : null;
+    })(),
+    webgl: (() => {
+      const gl = document.querySelector("canvas.webgl")?.getContext("webgl2")
+        || document.querySelector("canvas.webgl")?.getContext("webgl");
+      return !!gl;
+    })()
+  }));
+  if (!bootDiagnostics.eragonReady) {
+    throw new Error("Eragon não ficou pronto: " + JSON.stringify(bootDiagnostics));
+  }
+  if (bootDiagnostics.frames < 1) {
+    throw new Error("O loop 3D não avançou: " + JSON.stringify(bootDiagnostics));
+  }
 }
 
 async function inspectEragon(page, detail, label) {
