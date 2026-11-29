@@ -15,7 +15,7 @@ Reconstrução 3D explorável de Carvahall, no vale Palancar, baseada no mundo d
 >
 > O trabalho novo ocorre na branch `alagaesia/carvahall-rebuild`. A versão anterior está preservada em `archive/pre-alagaesia-reset-20261128`. A branch `main` não foi alterada.
 >
-> **Aprovação atual:** direção artística A+B e implantação aérea aprovadas. O smoke test automatizado passou em desktop e mobile landscape (run `46211967683`), mas isso valida inicialização/controles, não a qualidade visual. O `index.html` da branch é somente um blockout; todos os materiais e modelos visuais ainda exigem substituição/validação. A captura antiga com o HUD `V 1ª/3ª pessoa` pertence à `main`, não a este blockout. A versão nova ainda não substitui a publicação de `main`.
+> **Aprovação atual:** direção artística A+B, implantação aérea e seleção inicial de materiais Poly Haven CC0 aprovadas (29/11/2026). O smoke test automatizado passou em desktop e mobile landscape (run `46211967683`), mas isso valida inicialização/controles, não a qualidade visual. O `index.html` da branch é somente um blockout; a primeira integração de mapas PBR locais está em andamento, e todos os demais materiais/modelos visuais ainda exigem substituição/validação. A captura antiga com o HUD `V 1ª/3ª pessoa` pertence à `main`, não a este blockout. A versão nova ainda não substitui a publicação de `main`.
 
 ## Histórico da build anterior (pré-reset)
 
