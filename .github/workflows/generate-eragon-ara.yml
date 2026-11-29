@@ -62,12 +62,26 @@ jobs:
           test -n "$source_file"
           cp "$source_file" assets/characters/generated/medium/eragon.glb
 
+      - name: Generate fast-start Eragon GLB
+        run: |
+          npx --yes "ara3d@${ARA3D_VERSION}" export \
+            --params assets/characters/eragon.params.json \
+            --formats glb --animations idle,walk,run,jump \
+            --detail low --out /tmp/eragon-low
+          mkdir -p assets/characters/generated/low
+          source_file="$(find /tmp/eragon-low -maxdepth 1 -type f -iname '*.glb' -print -quit)"
+          test -n "$source_file"
+          cp "$source_file" assets/characters/generated/low/eragon.glb
+
+
       - name: Record generation provenance and hashes
         run: |
           high_size="$(wc -c < assets/characters/generated/high/eragon.glb | tr -d ' ')"
           medium_size="$(wc -c < assets/characters/generated/medium/eragon.glb | tr -d ' ')"
+          low_size="$(wc -c < assets/characters/generated/low/eragon.glb | tr -d ' ')"
           high_sha="$(sha256sum assets/characters/generated/high/eragon.glb | cut -d ' ' -f 1)"
           medium_sha="$(sha256sum assets/characters/generated/medium/eragon.glb | cut -d ' ' -f 1)"
+          low_sha="$(sha256sum assets/characters/generated/low/eragon.glb | cut -d ' ' -f 1)"
           cat > assets/characters/generated/manifest.json <<EOF
           {
             "character": "Eragon",
@@ -82,7 +96,8 @@ jobs:
             "clips": ["idle", "walk", "run", "jump"],
             "files": {
               "high/eragon.glb": {"bytes": ${high_size}, "sha256": "${high_sha}"},
-              "medium/eragon.glb": {"bytes": ${medium_size}, "sha256": "${medium_sha}"}
+              "medium/eragon.glb": {"bytes": ${medium_size}, "sha256": "${medium_sha}"},
+              "low/eragon.glb": {"bytes": ${low_size}, "sha256": "${low_sha}"}
             }
           }
           EOF
