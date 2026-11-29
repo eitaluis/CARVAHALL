@@ -34,8 +34,8 @@ jobs:
       - name: Install headless Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Render and inspect Carvahall
-        run: node tests/smoke-test.mjs
+      - name: Load Ara Eragon and verify third-person / animations
+        run: node tests/eragon-smoke-test.mjs
 
       - name: Upload browser captures
         if: always()
