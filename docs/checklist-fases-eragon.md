@@ -253,3 +253,36 @@
 - [ ] Inspecionar rosto, cabelo, roupa e proporções no navegador.
 - [ ] Ajustar orientação e distância de câmera a partir da captura real.
 - [ ] Obter aprovação visual de Eragon antes da construção de Saphira.
+
+
+## Fase 17 — pesquisa de Saphira, asset, montaria e voo (29/11/2026)
+
+### Cânone, anatomia e cronologia
+- [x] Recuperar a descrição de Saphira no primeiro livro.
+- [x] Separar a anatomia quadrúpede + duas asas de modelos wyvern.
+- [x] Registrar escamas azul-safira, olhos azul-gelo, presas e garras claras, espinhas dorsais, cauda segmentada e dedos ósseos nas asas.
+- [x] Registrar a sela de Brom como peça acolchoada presa a uma espinha do pescoço, com faixas sob o ventre e alças de pernas.
+- [x] Registrar que Saphira montável em Carvahall é uma adaptação de gameplay que antecipa a cronologia.
+
+### Assets e compatibilidade
+- [x] Pesquisar modelos GLB com rig e animações de voo.
+- [x] Identificar AFK.ai sample dragon como primeira candidata técnica: CC0, 100 juntas e 19 clipes.
+- [x] Comparar alternativas azuis pagas, alternativa vermelha de baixo custo e pacote CC0 direcionado a câmera top-down.
+- [x] Verificar que Three.js Procedural Animals (MIT, r160+) tem attachment seat para cavalo, mas não possui espécie dragão.
+- [x] Rejeitar XR Publisher como dependência: React, Three.js >=0.170 e GPL-3.0-only não combinam com a base atual.
+- [ ] Obter e inspecionar visualmente o GLB AFK sample; a ficha técnica não confirma a semelhança visual com Saphira.
+- [ ] Confirmar materiais, escala, nomes de ossos e nomes exatos das 19 animações.
+- [ ] Aprovar o modelo visual antes de o integrar ao jogo.
+
+### Montaria e voo
+- [ ] Criar sela conforme a descrição textual, com correias e loop no espinho frontal.
+- [ ] Definir attachment/rider socket no dorso atrás da base do pescoço.
+- [ ] Preparar a pose de montaria de Eragon; os clipes atuais dele não incluem cavalgada.
+- [ ] Implementar proximidade e E para montar, com transição de subida.
+- [ ] Implementar decolagem, voo batido, planar, pairar, curvas e rolagem.
+- [ ] Implementar pouso e E para desmontar apenas no solo.
+- [ ] Integrar câmera e controles móveis sem substituir o controlador de Eragon.
+- [ ] Validar colisões com casas, árvores, escarpa e terreno.
+- [ ] Testar todos os ciclos no Chromium e inspecionar capturas antes de aprovar a fase.
+
+**Estado:** pesquisa e plano documentados; nenhum GLB de Saphira ou interação de montaria foi adicionado ao runtime nesta fase.
