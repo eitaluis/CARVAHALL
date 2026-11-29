@@ -14,11 +14,15 @@ Reconstrução 3D explorável de Carvahall, no vale Palancar, baseada no mundo d
 >
 > O trabalho novo ocorre na branch `alagaesia/carvahall-rebuild`. A versão anterior está preservada em `archive/pre-alagaesia-reset-20261128`. A branch `main` não foi alterada.
 >
-> **Aprovação atual:** direção artística A+B aprovada (realismo cinematográfico + construção documental). A implantação aérea ainda aguarda aprovação. Nenhum asset, modelo ou protótipo novo foi implementado.
+> **Aprovação atual:** direção artística A+B e implantação aérea aprovadas. O novo `index.html` já contém o primeiro blockout navegável; a validação automatizada e a revisão visual ainda estão pendentes. A versão nova está na branch de reconstrução e ainda não substitui a publicação de `main`.
 
 ## Histórico da build anterior (pré-reset)
 
 A seção abaixo documenta o protótipo legado preservado para consulta técnica. Suas decisões visuais e coordenadas não são a base automática da reconstrução.
+
+## Novo protótipo ALAGAESIA
+
+O blockout atual está em [`index.html`](index.html) nesta branch. Ele usa Three.js r187 via jsDelivr, geometria procedural provisória e não importa assets externos. Abra-o localmente com um servidor HTTP (não com `file://`). A publicação GitHub Pages continua apontando para `main` até uma liberação aprovada.
 
 ## Abrir
 https://eitaluis.github.io/CARVAHALL/
