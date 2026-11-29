@@ -147,6 +147,8 @@ const crownInsts=firCrownGeos.map(geo=>new THREE.InstancedMesh(geo,crownMat,tree
 const crownCounts=[0,0,0];
 const firDetailInst=new THREE.InstancedMesh(firDetailGeo,firDetailMat,treeCount);
 const treeDummy=new THREE.Object3D();
+const treeTrunkColliders=[];
+window.CARVAHALL_TREE_COLLIDERS=treeTrunkColliders;
 let placedTrees=0;
 
 for(let i=0;i<treeCount;i++){
@@ -166,6 +168,7 @@ for(let i=0;i<treeCount;i++){
   if(!valid)continue;
   const h=27+rnd()*19,radius=5.2+rnd()*5.6,ground=groundHeight(x,z);
   const rot=rnd()*Math.PI*2;
+  treeTrunkColliders.push({x,z,radius:.38*radius*.105});
   treeDummy.position.set(x,ground+h*.34,z);
   treeDummy.rotation.set(0,rot,0);
   treeDummy.scale.set(radius*.105,h*.68,radius*.105);
