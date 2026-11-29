@@ -1,0 +1,16 @@
+{
+  "character": "Eragon",
+  "generator": "Ara 3D Gen",
+  "version": "0.20.0",
+  "source": "https://github.com/olatunde85/3d-gen",
+  "generatorLicense": "MIT",
+  "characterDataLicense": "CC0 MakeHuman",
+  "animationSource": "CMU Graphics Lab Motion Capture Database",
+  "ageYears": 15,
+  "defaultCamera": "third-person",
+  "clips": ["idle", "walk", "run", "jump"],
+  "files": {
+    "high/eragon.glb": {"bytes": 15137792, "sha256": "9ee991c073c19c7e95381ca98ef1ca38645b656b85e394cb106053e3f0a9bbff"},
+    "medium/eragon.glb": {"bytes": 9651508, "sha256": "abb1010ad033bab28ea9cb128b4edc0d041dd8ec783b2ac04673d3044e535055"}
+  }
+}
