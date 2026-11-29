@@ -170,7 +170,9 @@ async function prepareEragon(){
     const bounds=new THREE.Box3().setFromObject(hero.scene);
     const measured=bounds.max.y-bounds.min.y;
     if(Number.isFinite(measured)&&measured>1.1&&measured<2.5){
-      hero.scene.position.y-=bounds.min.y;
+      // Box3 está em coordenadas de mundo; converter o mínimo para o espaço do grupo.
+      const localGround=bounds.min.y-eragonRoot.position.y;
+      hero.scene.position.y-=localGround;
       eragonHeight=measured;
     }else eragonHeight=Number(hero.height)||1.72;
     eragonHeight=Number(hero.height)||eragonHeight;
