@@ -38,7 +38,7 @@ try {
   });
 
   // Desktop: overview, first-person movement, jump, POI shortcuts and minimap.
-  const desktop = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 });
+  const desktop = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
   const desktopPageErrors = [];
   const desktopConsoleErrors = [];
   desktop.on("pageerror", error => desktopPageErrors.push(error.message));
