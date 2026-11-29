@@ -45,6 +45,20 @@ try {
   desktop.on("console", message => { if (message.type() === "error") desktopConsoleErrors.push(message.text()); });
 
   await waitForScene(desktop, "desktop");
+  await desktop.waitForFunction(() => window.CARVAHALL_PBR_LOADED >= 21, { timeout: 60000 });
+  const pbrAssets = await desktop.evaluate(async () => {
+    const slugs = ["rough_wood", "roof_planks", "riet_01", "dirt", "dry_ground_01", "rock_ground", "rock_face"];
+    const maps = ["diffuse.jpg", "rough.jpg", "normal.jpg"];
+    const paths = slugs.flatMap(slug => maps.map(map => "./assets/polyhaven/" + slug + "/" + map));
+    const checks = await Promise.all(paths.map(async path => {
+      const response = await fetch(path, { method: "HEAD" });
+      return { path, status: response.status };
+    }));
+    return { loadedMaps: window.CARVAHALL_PBR_LOADED, checks };
+  });
+  if (pbrAssets.checks.some(check => check.status !== 200)) {
+    throw new Error("Desktop: mapas PBR locais ausentes: " + JSON.stringify(pbrAssets.checks.filter(check => check.status !== 200)));
+  }
   const overview = await desktop.evaluate(() => ({
     ready: window.CARVAHALL_READY,
     frames: window.CARVAHALL_RENDERED_FRAMES,
@@ -131,6 +145,7 @@ try {
 
   console.log(JSON.stringify({
     result: "PASS",
+    pbrAssets,
     desktop: overview,
     movement: { before: beforeMove, after: afterMove },
     jump: { peakSample: duringJump, landedHeight: afterJump },
