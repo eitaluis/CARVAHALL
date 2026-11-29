@@ -129,11 +129,10 @@ async function prepareEragon(){
     // O Ara low prioriza abrir rapidamente sem perder o rig humano nem os quatro clipes.
     // Medium e high permanecem versionados para futura melhoria de detalhe.
     const detail='low';
-    const url='./assets/characters/generated/low/eragon.glb?v=20261129-ara4';
+    const url='./assets/characters/generated/low/eragon.glb?v=20261129-ara5';
     window.CARVAHALL_ERAGON_DETAIL=detail;
     window.CARVAHALL_ERAGON_URL=url;
     const loader=new window.CARVAHALL_GLTFLoader();
-    if(window.CARVAHALL_MESHOPT_DECODER)loader.setMeshoptDecoder(window.CARVAHALL_MESHOPT_DECODER);
     const gltf=await Promise.race([
       loader.loadAsync(url),
       new Promise((_,reject)=>setTimeout(()=>reject(new Error('O GLB local de Eragon não respondeu em 30 segundos.')),30000))
