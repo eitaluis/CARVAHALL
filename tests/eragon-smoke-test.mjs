@@ -15,6 +15,21 @@ try{
   const context=await browser.newContext({viewport:profile.viewport,isMobile:profile.mobile,hasTouch:profile.mobile});
   const page=await context.newPage(),pageErrors=[];
   page.on("pageerror",e=>pageErrors.push(e.message));
+  // Verify the production files have the Ara GLB loader and third-person default.
+  const [indexResponse,playerResponse]=await Promise.all([
+    page.request.get(base+"/index.html"),
+    page.request.get(base+"/js/08-player-animation.js")
+  ]);
+  if(!indexResponse.ok()||!playerResponse.ok())throw new Error("Production entry files unavailable.");
+  const [productionIndex,productionPlayer]=await Promise.all([indexResponse.text(),playerResponse.text()]);
+  for(const [label,ok] of [
+    ["GLTFLoader import",productionIndex.includes("GLTFLoader")],
+    ["Meshopt decoder import",productionIndex.includes("MeshoptDecoder")],
+    ["Third-person default",productionPlayer.includes("cameraMode='third-person'")],
+    ["Ara local model",productionPlayer.includes("/low/eragon.glb")],
+    ["Model startup invocation",productionPlayer.includes("prepareEragon();")],
+    ["Start waits for model",productionPlayer.includes("if(!window.CARVAHALL_ERAGON_READY)")]
+  ])if(!ok)throw new Error("Production integration check failed: "+label);
   const response=await page.goto(base+"/tests/eragon-viewer.html", {waitUntil:"domcontentloaded",timeout:30000});
   if(!response?.ok())throw new Error(profile.name+": viewer HTML unavailable");
   await page.waitForFunction(()=>window.CARVAHALL_ERAGON_READY===true||window.CARVAHALL_ERAGON_SOURCE==="error",undefined,{timeout:45000});
