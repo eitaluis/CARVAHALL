@@ -15,18 +15,44 @@ async function capture(page, path) {
 }
 
 async function waitForGame(page, label) {
+  const failedRequests = [];
+  const assetResponses = [];
+  page.on("requestfailed", request => failedRequests.push({
+    url: request.url(), error: request.failure()?.errorText
+  }));
+  page.on("response", response => {
+    if (response.url().includes("eragon.glb")) assetResponses.push({
+      url: response.url(), status: response.status()
+    });
+  });
   const response = await page.goto(baseURL + "/?qa=1&test=" + encodeURIComponent(label), {
     waitUntil: "domcontentloaded", timeout: 60000
   });
   if (!response?.ok()) throw new Error(label + ": HTML não respondeu.");
-  await page.waitForFunction(() => window.CARVAHALL_READY === true, { timeout: 60000 });
-  await page.waitForFunction(
-    () => window.CARVAHALL_ERAGON_READY === true
-      || window.CARVAHALL_ERAGON_SOURCE === "error"
-      || (window.CARVAHALL_RUNTIME_ERRORS || []).length > 0,
-    { timeout: 65000 }
-  );
-  await sleep(1500);
+  await page.waitForFunction(() => window.CARVAHALL_READY === true, undefined, { timeout: 60000 });
+  try {
+    await page.waitForFunction(
+      () => window.CARVAHALL_ERAGON_READY === true
+        || window.CARVAHALL_ERAGON_SOURCE === "error"
+        || (window.CARVAHALL_RUNTIME_ERRORS || []).length > 0,
+      undefined,
+      { timeout: 65000 }
+    );
+  } catch (error) {
+    const state = await page.evaluate(() => ({
+      ready: window.CARVAHALL_READY,
+      modules: window.CARVAHALL_LOADED_MODULES || [],
+      source: window.CARVAHALL_ERAGON_SOURCE,
+      eragonReady: window.CARVAHALL_ERAGON_READY,
+      eragonError: window.CARVAHALL_ERAGON_ERROR,
+      loaderType: typeof window.CARVAHALL_GLTFLoader,
+      url: window.CARVAHALL_ERAGON_URL,
+      runtimeErrors: window.CARVAHALL_RUNTIME_ERRORS || [],
+      frames: window.CARVAHALL_RENDERED_FRAMES || 0
+    }));
+    throw new Error(label + ": Eragon não atingiu estado final. " + JSON.stringify({ state, failedRequests, assetResponses, waitError: error.message }));
+  }
+  await sleep(1200);
   const bootDiagnostics = await page.evaluate(() => ({
     ready: window.CARVAHALL_READY,
     modules: window.CARVAHALL_LOADED_MODULES || [],
@@ -35,6 +61,7 @@ async function waitForGame(page, label) {
     eragonError: window.CARVAHALL_ERAGON_ERROR,
     araVersion: window.CARVAHALL_ARA_VERSION,
     loaderType: typeof window.CARVAHALL_GLTFLoader,
+    url: window.CARVAHALL_ERAGON_URL,
     frames: window.CARVAHALL_RENDERED_FRAMES || 0,
     runtimeErrors: window.CARVAHALL_RUNTIME_ERRORS || [],
     stats: window.CARVAHALL_RENDER_STATS || null,
@@ -43,16 +70,18 @@ async function waitForGame(page, label) {
       return el ? { width: el.width, height: el.height } : null;
     })(),
     webgl: (() => {
-      const gl = document.querySelector("canvas.webgl")?.getContext("webgl2")
-        || document.querySelector("canvas.webgl")?.getContext("webgl");
+      const el=document.querySelector("canvas.webgl");
+      const gl=el?.getContext("webgl2")||el?.getContext("webgl");
       return !!gl;
     })()
   }));
+  bootDiagnostics.failedRequests = failedRequests;
+  bootDiagnostics.assetResponses = assetResponses;
   if (!bootDiagnostics.eragonReady) {
-    throw new Error("Eragon não ficou pronto: " + JSON.stringify(bootDiagnostics));
+    throw new Error(label + ": Eragon não ficou pronto: " + JSON.stringify(bootDiagnostics));
   }
   if (bootDiagnostics.frames < 1) {
-    throw new Error("O loop 3D não avançou: " + JSON.stringify(bootDiagnostics));
+    throw new Error(label + ": o loop 3D não avançou: " + JSON.stringify(bootDiagnostics));
   }
 }
 
@@ -127,7 +156,7 @@ try {
   }
 
   for (const clip of ["idle", "walk", "run", "jump"]) {
-    await page.evaluate(name => window.CARVAHALL_ERAGON_PLAY_ANIMATION(name, 0), clip);
+    await page.evaluate(name => window.CARVAHALL_ERAGON_PLAY_ANIMATION(name, 0.02), clip);
     await page.waitForFunction(name => window.CARVAHALL_ERAGON_ACTIVE_ANIMATION === name, clip, { timeout: 5000 });
   }
   await page.keyboard.press("v");
