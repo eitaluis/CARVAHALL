@@ -109,9 +109,9 @@ const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1800);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"high-performance"});
 const isMobile=matchMedia("(max-width: 900px), (pointer: coarse)").matches;
 const qaMode=new URLSearchParams(location.search).has("qa");
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,isMobile?1.0:1.35));
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,qaMode?.8:(isMobile?1.0:1.35)));
 renderer.setSize(innerWidth,innerHeight,false);
-renderer.shadowMap.enabled=true;
+renderer.shadowMap.enabled=!qaMode;
 renderer.shadowMap.type=THREE.PCFShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -537,7 +537,7 @@ function animate(now){
 window.addEventListener("error",e=>reportError(e.error||e.message));
 window.addEventListener("unhandledrejection",e=>reportError(e.reason));
 window.addEventListener("resize",()=>{
- camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(max-width: 900px), (pointer: coarse)").matches?1.0:1.35));renderer.setSize(innerWidth,innerHeight,false);
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,qaMode?.8:(matchMedia("(max-width: 900px), (pointer: coarse)").matches?1.0:1.35)));renderer.setSize(innerWidth,innerHeight,false);
 });
 drawMap();
 renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
