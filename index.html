@@ -4,22 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Carvahall — Eragon · Palancar Valley</title>
-<meta name="carvahall-build" content="20261118-09">
-<link rel="stylesheet" href="./css/style.css?v=20261118-09">
+<meta name="carvahall-build" content="20261128-10">
+<link rel="stylesheet" href="./css/style.css?v=20261128-10">
 
 </head>
 <body>
 <div id="phase">CARVAHALL · ERAGON · VILA AO ANOITECER</div>
 <div id="hud">
   <b>CARVAHALL — PALANCAR VALLEY</b><br>
-  WASD mover · Mouse olhar · Shift correr · Espaço pular<br>
+  WASD mover · Mouse orbitar · Shift correr · Espaço pular · <b>V</b> 1ª/3ª pessoa<br>
   <b>H</b> centro · <b>J</b> forja de Horst · <b>G</b> rio Anora · <b>F</b> cataratas<br>
   <b>T</b> mercado de inverno dos mercadores<br>
   <b>M/N</b> próximo/anterior ponto · <b>TAB</b> minimapa · roda do mouse no mapa: zoom
 </div>
 <div id="help">
   <b>EXPLORAÇÃO</b><br>
-  Clique para capturar o mouse. ESC libera o cursor.<br><br>
+  WASD movimenta Eragon · Shift corre · Espaço pula · V alterna 1ª/3ª pessoa.<br><br>
   <b>PONTOS</b><br>
   H — núcleo da vila<br>
   J — oficina de Horst<br>
@@ -31,6 +31,7 @@
 <div id="coords">—</div>
 <div id="tp">Exploração livre</div>
 <div id="crosshair"></div>
+<div id="character-state" role="status">Preparando Eragon…</div>
 <div id="map-legend"><span>Norte ↑ · Sul ↓ · Leste → · Oeste ←</span><span id="map-scale">visão geral</span></div>
 <div id="map-wrap"><canvas id="map" width="220" height="220"></canvas></div>
 <div id="layout-note">Cena-base: Carvahall em Eragon · T ativa o mercado de inverno · posições internas interpretativas quando não fixadas no texto</div>
@@ -38,8 +39,8 @@
   <h1>CARVAHALL</h1>
   <div class="sub">um vilarejo no vale Palancar</div>
   <p>Casas robustas de troncos, telhados baixos de palha ou tábuas, varandas largas, fumaça de lenha e janelas acesas no crepúsculo. Ao redor, campos de terra clara e capim seco; mais ao norte, as cataratas de Igualda e a Espinha.</p>
-  <div class="keyline">WASD · mouse · Shift · Espaço · H vila · J forja · G Anora · F cataratas · T mercado de inverno · M/N pontos · TAB mapa</div>
-  <span class="warning">Clique para entrar. T ativa a visita de inverno dos mercadores, também descrita em Eragon. A posição exata de várias casas não é determinada pelo texto.</span>
+  <div class="keyline">WASD mover · Mouse orbitar · Shift correr · Espaço pular · V alternar câmera</div>
+  <span class="warning">Eragon será carregado com modelo humano articulado e animações. T ativa o mercado de inverno; M/N percorrem os pontos da vila.</span>
 </div></div>
 <div id="resume"><div class="card">Clique para retomar a exploração</div></div>
 
@@ -67,20 +68,35 @@
 })();
 </script>
 
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "ara3d": "https://cdn.jsdelivr.net/npm/ara3d@0.20.0/dist/index.js"
+  }
+}
+</script>
 <script type="module">
-import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
+import * as THREE from "three";
 window.THREE = THREE;
+try {
+  const ara = await import("ara3d");
+  window.CARVAHALL_CREATE_CHARACTER = ara.createCharacter;
+  window.CARVAHALL_ARA_VERSION = "0.20.0";
+} catch (error) {
+  window.CARVAHALL_ARA_IMPORT_ERROR = error?.message || String(error);
+}
 
 const scripts = [
-  "./js/00-scene-core.js?v=20261118-09",
-  "./js/01-procedural-materials.js?v=20261118-09",
-  "./js/02-valley-terrain.js?v=20261118-09",
-  "./js/03-river-roads-falls.js?v=20261118-09",
-  "./js/04-forest-ground-cover.js?v=20261118-09",
-  "./js/05-rural-architecture.js?v=20261118-09",
-  "./js/06-winter-market.js?v=20261118-09",
-  "./js/07-points-minimap-shortcuts.js?v=20261118-09",
-  "./js/08-player-animation.js?v=20261118-09"
+  "./js/00-scene-core.js?v=20261128-10",
+  "./js/01-procedural-materials.js?v=20261128-10",
+  "./js/02-valley-terrain.js?v=20261128-10",
+  "./js/03-river-roads-falls.js?v=20261128-10",
+  "./js/04-forest-ground-cover.js?v=20261128-10",
+  "./js/05-rural-architecture.js?v=20261128-10",
+  "./js/06-winter-market.js?v=20261128-10",
+  "./js/07-points-minimap-shortcuts.js?v=20261128-10",
+  "./js/08-player-animation.js?v=20261128-10"
 ];
 
 const phase = document.getElementById("phase");
@@ -99,7 +115,7 @@ try {
     });
   }
   window.CARVAHALL_READY = true;
-  phase.textContent = "CARVAHALL · PALANCAR VALLEY · BUILD 20261118-09";
+  phase.textContent = "CARVAHALL · PALANCAR VALLEY · BUILD 20261128-10";
 } catch (error) {
   console.error(error);
   phase.textContent = "FALHA AO CARREGAR · " + error.message;
