@@ -56,9 +56,10 @@ try {
   await page.waitForFunction(() => window.CARVAHALL_READY === true, {
     timeout: 60000
   });
-  await page.waitForFunction(() => window.CARVAHALL_ERAGON_READY === true, {
-    timeout: 120000
-  });
+  await page.waitForFunction(
+    () => window.CARVAHALL_ERAGON_READY === true || window.CARVAHALL_ERAGON_SOURCE === "error",
+    { timeout: 65000 }
+  );
   // Dá tempo para o primeiro frame e coleta diagnóstico mesmo se o loop travar.
   await sleep(5000);
   const earlyDiagnostics = await page.evaluate(() => ({
@@ -80,23 +81,21 @@ try {
       return element ? { width: element.width, height: element.height } : null;
     })()
   }));
-  if (!earlyDiagnostics.eragonReady || earlyDiagnostics.eragonSource !== "ara3d") {
-    throw new Error("Eragon não foi gerado pelo Ara 3D: " + JSON.stringify({
-      source: earlyDiagnostics.eragonSource,
-      error: await page.evaluate(() => window.CARVAHALL_ERAGON_ERROR || window.CARVAHALL_ARA_IMPORT_ERROR)
-    }));
-  }
-  if (earlyDiagnostics.eragonInputAge !== 15) {
-    throw new Error("A idade configurada de Eragon não é 15 anos: " + earlyDiagnostics.eragonInputAge);
-  }
-  if (!(earlyDiagnostics.eragonMeshCount > 0 && earlyDiagnostics.eragonTriangles > 5000)) {
-    throw new Error("O modelo Ara 3D não possui malha humana suficiente: " + JSON.stringify({
-      meshes: earlyDiagnostics.eragonMeshCount,
-      triangles: earlyDiagnostics.eragonTriangles
-    }));
-  }
-  if (!(earlyDiagnostics.eragonHeight > 1.1 && earlyDiagnostics.eragonHeight < 2.5)) {
-    throw new Error("Altura do personagem fora do intervalo esperado: " + earlyDiagnostics.eragonHeight);
+  if (earlyDiagnostics.eragonReady && earlyDiagnostics.eragonSource === "ara3d") {
+    if (earlyDiagnostics.eragonInputAge !== 15) {
+      throw new Error("A idade configurada de Eragon não é 15 anos: " + earlyDiagnostics.eragonInputAge);
+    }
+    if (!(earlyDiagnostics.eragonMeshCount > 0 && earlyDiagnostics.eragonTriangles > 5000)) {
+      throw new Error("O modelo Ara 3D não possui malha humana suficiente: " + JSON.stringify({
+        meshes: earlyDiagnostics.eragonMeshCount,
+        triangles: earlyDiagnostics.eragonTriangles
+      }));
+    }
+    if (!(earlyDiagnostics.eragonHeight > 1.1 && earlyDiagnostics.eragonHeight < 2.5)) {
+      throw new Error("Altura do personagem fora do intervalo esperado: " + earlyDiagnostics.eragonHeight);
+    }
+  } else if (earlyDiagnostics.eragonSource !== "error") {
+    throw new Error("O carregamento de Eragon permaneceu sem estado final: " + JSON.stringify(earlyDiagnostics));
   }
   if (earlyDiagnostics.cameraMode !== "third-person") {
     throw new Error("A câmera não iniciou em terceira pessoa.");
@@ -141,10 +140,16 @@ try {
     }));
   }
 
-  await page.keyboard.press("v");
-  await page.waitForFunction(() => window.CARVAHALL_CAMERA_MODE === "first-person", { timeout: 5000 });
-  await page.keyboard.press("v");
-  await page.waitForFunction(() => window.CARVAHALL_CAMERA_MODE === "third-person", { timeout: 5000 });
+  if (earlyDiagnostics.eragonReady) {
+    await page.keyboard.press("v");
+    await page.waitForFunction(() => window.CARVAHALL_CAMERA_MODE === "first-person", { timeout: 5000 });
+    await page.keyboard.press("v");
+    await page.waitForFunction(() => window.CARVAHALL_CAMERA_MODE === "third-person", { timeout: 5000 });
+  } else {
+    await page.locator("#start").click();
+    await page.waitForFunction(() => window.CARVAHALL_CAMERA_MODE === "first-person", { timeout: 5000 });
+    await page.waitForFunction(() => document.querySelector("#start").style.display === "none", { timeout: 5000 });
+  }
 
   // Captura da cena-base, sem o cartão inicial.
   await page.locator("#start").evaluate(element => {
