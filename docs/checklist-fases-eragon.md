@@ -1,3 +1,5 @@
+> **ARQUIVO LEGADO — NÃO USAR COMO CHECKLIST ATIVO.** Este documento descreve a implementação anterior à skill ALAGAESIA, seus módulos e seus estados de conclusão. Para o reinício atual, consulte [ALAGAESIA-CARVAHALL-RESET.md](ALAGAESIA-CARVAHALL-RESET.md) e [ALAGAESIA-CARVAHALL-LAYOUT-PROPOSAL.md](ALAGAESIA-CARVAHALL-LAYOUT-PROPOSAL.md). Não trate itens marcados como concluídos aqui como concluídos ou aprovados na reconstrução nova.
+
 # Checklist de desenvolvimento — Carvahall de Eragon
 
 **Regra de escopo:** todas as fases constroem uma única Carvahall, limitada ao que é descrito em *Eragon*. A feira de inverno é uma situação sazonal alternativa também narrada nesse livro. Não há alternância para períodos posteriores.
