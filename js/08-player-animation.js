@@ -190,10 +190,9 @@ async function prepareEragon(){
       throw new Error('O modelo gerado não contém geometria humana suficiente ('+meshCount+' malhas; '+Math.round(triangleCount)+' triângulos).');
     }
 
+    // A caixa foi medida antes de parentear o GLB: min.y já é a base local do modelo.
+    hero.scene.position.y-=bounds.min.y;
     eragonRoot.add(hero.scene);
-    // A caixa está em coordenadas de mundo: convertemos a base para o grupo local.
-    const localGround=bounds.min.y-eragonRoot.position.y;
-    hero.scene.position.y-=localGround;
     eragonHeight=Number(hero.height)||measured;
     eragonRoot.userData.height=eragonHeight;
     jogador.eye=THREE.MathUtils.clamp(eragonHeight*.90,1.38,1.62);
