@@ -1,7 +1,7 @@
 # ALAGAESIA — Visual research board: Carvahall reset
 
 **Date:** 2026-11-28  
-**Status:** Direction A+B and the aerial settlement layout explicitly approved by the user on 2026-11-28; first blockout implemented; no third-party visual assets integrated.  
+**Status:** Direction A+B and the aerial settlement layout approved; automated desktop/mobile smoke test passed; the user requested a full visual/asset overhaul across all distances; no third-party visual assets integrated. Detailed candidate plan: `docs/ALAGAESIA-CARVAHALL-ASSET-OVERHAUL.md`.  
 **Project:** CARVAHALL / Palancar Valley / *Eragon*
 
 ## 1. Literary foundation
