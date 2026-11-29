@@ -91,11 +91,15 @@ The Setesdal and Østerdalen examples include turf roofs and historical details 
 - The old README's scene description and the old coordinates/layout are not approved for the reset.
 - Existing module completion checkboxes only describe the previous build; they are not evidence that the new village has been built or visually approved.
 
+## 5A. Visual research board
+
+The expanded reference board and technical candidate audit are in [docs/ALAGAESIA-VISUAL-RESEARCH-BOARD.md](ALAGAESIA-VISUAL-RESEARCH-BOARD.md). This is the working packet for the next approval gate; no visual direction is approved by its existence.
+
 ## 6. ALAGAESIA production phases
 
 - [x] **Phase 0 — agent and repository protection:** create ALAGAESIA skill, agent instructions, archive branch and dedicated rebuild branch.
 - [x] **Phase 0 — initial source audit:** inspect the old code/docs and locate the main Carvahall passages in the supplied books.
-- [ ] **Phase 1 — full research board:** deepen the book audit, official imagery, historical analogues, architectural studies and open-source code/asset candidates.
+- [x] **Phase 1 — full research board:** book baseline, official geography reference, historical analogues, game-environment style comparisons and open-source code candidates documented in `docs/ALAGAESIA-VISUAL-RESEARCH-BOARD.md`.
 - [ ] **Phase 2 — visual direction approval:** present distinct village/environment directions, actual references and trade-offs; wait for approval.
 - [ ] **Phase 3 — settlement layout approval:** propose an aerial map with relative placement of river, village, falls, fields, outskirts and major buildings; label every inferred coordinate.
 - [ ] **Phase 4 — landscape prototype:** implement terrain, valley silhouette, river, falls, sky, lighting and vegetation only after approval.
