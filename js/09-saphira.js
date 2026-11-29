@@ -436,11 +436,12 @@
     if (!mounted) {
       const distance=Math.hypot(jogador.pos.x-saphiraRoot.position.x,jogador.pos.z-saphiraRoot.position.z);
       if (distance<12 && window.CARVAHALL_ERAGON_READY) setPrompt('E — Montar em Saphira',true);
-      if (mobileMountButton) mobileMountButton.textContent=distance<12?'MONTAR':'IR ATÉ SAPHIRA';
       else if (lastHudText==='E — Montar em Saphira') setPrompt('',false);
+      if (mobileMountButton) mobileMountButton.textContent=distance<12?'MONTAR':'IR ATÉ SAPHIRA';
       return;
     }
 
+    if (mobileMountButton) mobileMountButton.textContent=flightState==='grounded'?'DESMONTAR':'EM VOO';
     const controlsActive=locked || mobileDevice;
     const forward=controlsActive && (keys.KeyW || keys.ArrowUp || touch.forward);
     const backward=controlsActive && (keys.KeyS || keys.ArrowDown || touch.backward);
