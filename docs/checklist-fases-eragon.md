@@ -296,7 +296,7 @@
 - [x] Conferir a documentação do projeto: rosto, olhos, cabelo e cores de roupa não são descritos com precisão suficiente para impor um modelo visual único.
 - [x] Consultar a edição ilustrada oficial e a galeria do ilustrador Sidharth Chaturvedi; registrar que se trata de uma interpretação visual oficial da edição, não de uma descrição literal do texto.
 - [x] Registrar a parametrização atual do Ara e a captura de corpo inteiro do GLB.
-- [ ] Capturar vistas neutras aproximadas de frente, perfil e costas para a aprovação visual.
+- [x] Capturar vistas neutras aproximadas de frente, perfil e costas para a aprovação visual (desktop e mobile, teste Chromium).
 - [ ] Comparar duas opções de cabelo curto/irregular com o corte atual, usando apenas IDs suportados pelo Ara.
 - [ ] Revisar comprimento/volume da túnica, visibilidade das calças, botas e amarrações dos antebraços.
 - [ ] Aprovar uma direção visual antes de alterar os parâmetros Ara.
