@@ -141,7 +141,7 @@ try {
   page.on("pageerror", error => pageErrors.push(error.message));
   page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
   await waitForGame(page, "desktop");
-  const desktop = await inspectEragon(page, "high", "Desktop");
+  const desktop = await inspectEragon(page, "medium", "Desktop");
   await capture(page, "artifacts/carvahall-eragon-ara-desktop-before-start.png");
 
   await page.locator("#start").click();
