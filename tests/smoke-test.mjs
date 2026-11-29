@@ -56,6 +56,9 @@ try {
   await page.waitForFunction(() => window.CARVAHALL_READY === true, {
     timeout: 60000
   });
+  await page.waitForFunction(() => window.CARVAHALL_ERAGON_READY === true, {
+    timeout: 120000
+  });
   // Dá tempo para o primeiro frame e coleta diagnóstico mesmo se o loop travar.
   await sleep(5000);
   const earlyDiagnostics = await page.evaluate(() => ({
@@ -63,11 +66,27 @@ try {
     loadedModules: window.CARVAHALL_LOADED_MODULES || [],
     frames: window.CARVAHALL_RENDERED_FRAMES || 0,
     runtimeErrors: window.CARVAHALL_RUNTIME_ERRORS || [],
+    eragonReady: window.CARVAHALL_ERAGON_READY,
+    eragonSource: window.CARVAHALL_ERAGON_SOURCE,
+    eragonHeight: window.CARVAHALL_ERAGON_HEIGHT,
+    cameraMode: window.CARVAHALL_CAMERA_MODE,
     canvas: (() => {
       const element = document.querySelector("canvas.webgl");
       return element ? { width: element.width, height: element.height } : null;
     })()
   }));
+  if (!earlyDiagnostics.eragonReady || earlyDiagnostics.eragonSource !== "ara3d") {
+    throw new Error("Eragon não foi gerado pelo Ara 3D: " + JSON.stringify({
+      source: earlyDiagnostics.eragonSource,
+      error: await page.evaluate(() => window.CARVAHALL_ERAGON_ERROR || window.CARVAHALL_ARA_IMPORT_ERROR)
+    }));
+  }
+  if (!(earlyDiagnostics.eragonHeight > 1.1 && earlyDiagnostics.eragonHeight < 2.5)) {
+    throw new Error("Altura do personagem fora do intervalo esperado: " + earlyDiagnostics.eragonHeight);
+  }
+  if (earlyDiagnostics.cameraMode !== "third-person") {
+    throw new Error("A câmera não iniciou em terceira pessoa.");
+  }
   if (earlyDiagnostics.frames < 3) {
     throw new Error("A cena não iniciou o loop de renderização: " + JSON.stringify({
       ...earlyDiagnostics,
@@ -105,12 +124,18 @@ try {
     }));
   }
 
+  await page.keyboard.press("v");
+  await page.waitForFunction(() => window.CARVAHALL_CAMERA_MODE === "first-person", { timeout: 5000 });
+  await page.keyboard.press("v");
+  await page.waitForFunction(() => window.CARVAHALL_CAMERA_MODE === "third-person", { timeout: 5000 });
+
   // Captura da cena-base, sem o cartão inicial.
   await page.locator("#start").evaluate(element => {
     element.style.display = "none";
   });
   await sleep(1200);
   await saveCanvas(page, "artifacts/carvahall-evening.png");
+  await saveCanvas(page, "artifacts/carvahall-eragon-third-person.png");
 
   // Capturas internas: os quatro estabelecimentos precisam ter teto, paredes,
   // chão e mobiliário legível a partir da posição de exploração.
