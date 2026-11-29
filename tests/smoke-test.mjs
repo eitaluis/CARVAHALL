@@ -69,6 +69,10 @@ try {
     eragonReady: window.CARVAHALL_ERAGON_READY,
     eragonSource: window.CARVAHALL_ERAGON_SOURCE,
     eragonHeight: window.CARVAHALL_ERAGON_HEIGHT,
+    eragonInputAge: window.CARVAHALL_ERAGON_INPUT?.params?.ageYears,
+    eragonMeshCount: window.CARVAHALL_ERAGON_MESH_COUNT,
+    eragonTriangles: window.CARVAHALL_ERAGON_TRIANGLES,
+    eragonDetail: window.CARVAHALL_ERAGON_DETAIL,
     cameraMode: window.CARVAHALL_CAMERA_MODE,
     treeColliders: (window.CARVAHALL_TREE_COLLIDERS || []).length,
     canvas: (() => {
@@ -80,6 +84,15 @@ try {
     throw new Error("Eragon não foi gerado pelo Ara 3D: " + JSON.stringify({
       source: earlyDiagnostics.eragonSource,
       error: await page.evaluate(() => window.CARVAHALL_ERAGON_ERROR || window.CARVAHALL_ARA_IMPORT_ERROR)
+    }));
+  }
+  if (earlyDiagnostics.eragonInputAge !== 15) {
+    throw new Error("A idade configurada de Eragon não é 15 anos: " + earlyDiagnostics.eragonInputAge);
+  }
+  if (!(earlyDiagnostics.eragonMeshCount > 0 && earlyDiagnostics.eragonTriangles > 5000)) {
+    throw new Error("O modelo Ara 3D não possui malha humana suficiente: " + JSON.stringify({
+      meshes: earlyDiagnostics.eragonMeshCount,
+      triangles: earlyDiagnostics.eragonTriangles
     }));
   }
   if (!(earlyDiagnostics.eragonHeight > 1.1 && earlyDiagnostics.eragonHeight < 2.5)) {
@@ -177,6 +190,10 @@ try {
     marketVisible: window.CARVAHALL_MARKET_VISIBLE,
     eragonSource: window.CARVAHALL_ERAGON_SOURCE,
     eragonHeight: window.CARVAHALL_ERAGON_HEIGHT,
+    eragonInputAge: window.CARVAHALL_ERAGON_INPUT?.params?.ageYears,
+    eragonMeshCount: window.CARVAHALL_ERAGON_MESH_COUNT,
+    eragonTriangles: window.CARVAHALL_ERAGON_TRIANGLES,
+    eragonDetail: window.CARVAHALL_ERAGON_DETAIL,
     cameraMode: window.CARVAHALL_CAMERA_MODE,
     treeColliders: (window.CARVAHALL_TREE_COLLIDERS || []).length,
     frames: window.CARVAHALL_RENDERED_FRAMES,
