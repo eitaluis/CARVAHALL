@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 
-// Ara low GLB with Meshopt/WebP now resides in main; validate decoder and optimized startup model.
+// Cache-busted Ara low GLB Meshopt/WebP delivery; validate decoder and startup model.
 const baseURL = "http://127.0.0.1:4173";
 const server = spawn("python3", ["-m", "http.server", "4173", "--bind", "127.0.0.1"], { stdio: "ignore" });
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
