@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Carvahall — Eragon · Palancar Valley</title>
 <meta name="carvahall-build" content="20261128-12">
-<link rel="stylesheet" href="./css/style.css?v=20261128-12">
+<link rel="stylesheet" href="./css/style.css?v=20261129-ara-glb-01">
 
 </head>
 <body>
@@ -73,36 +73,28 @@
 <script type="importmap">
 {
   "imports": {
-    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-    "ara3d": "https://cdn.jsdelivr.net/npm/ara3d@0.20.0/dist/index.js"
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
   }
 }
 </script>
 <script type="module">
 import * as THREE from "three";
+import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
 window.THREE = THREE;
-try {
-  const ara = await Promise.race([
-    import("ara3d"),
-    new Promise((_, reject) => setTimeout(() => reject(new Error("A biblioteca Ara 3D excedeu 15 segundos de carregamento.")), 15000))
-  ]);
-  if (typeof ara.createCharacter !== "function") throw new Error("A biblioteca Ara 3D não disponibilizou createCharacter.");
-  window.CARVAHALL_CREATE_CHARACTER = ara.createCharacter;
-  window.CARVAHALL_ARA_VERSION = "0.20.0";
-} catch (error) {
-  window.CARVAHALL_ARA_IMPORT_ERROR = error?.message || String(error);
-}
+window.CARVAHALL_GLTFLoader = GLTFLoader;
+window.CARVAHALL_ARA_VERSION = "0.20.0";
+window.CARVAHALL_ARA_MODEL_MODE = "pre-generated-local-glb";
 
 const scripts = [
-  "./js/00-scene-core.js?v=20261128-12",
-  "./js/01-procedural-materials.js?v=20261128-12",
-  "./js/02-valley-terrain.js?v=20261128-12",
-  "./js/03-river-roads-falls.js?v=20261128-12",
-  "./js/04-forest-ground-cover.js?v=20261128-12",
-  "./js/05-rural-architecture.js?v=20261128-12",
-  "./js/06-winter-market.js?v=20261128-12",
-  "./js/07-points-minimap-shortcuts.js?v=20261128-12",
-  "./js/08-player-animation.js?v=20261128-12"
+  "./js/00-scene-core.js?v=20261129-ara-glb-01",
+  "./js/01-procedural-materials.js?v=20261129-ara-glb-01",
+  "./js/02-valley-terrain.js?v=20261129-ara-glb-01",
+  "./js/03-river-roads-falls.js?v=20261129-ara-glb-01",
+  "./js/04-forest-ground-cover.js?v=20261129-ara-glb-01",
+  "./js/05-rural-architecture.js?v=20261129-ara-glb-01",
+  "./js/06-winter-market.js?v=20261129-ara-glb-01",
+  "./js/07-points-minimap-shortcuts.js?v=20261129-ara-glb-01",
+  "./js/08-player-animation.js?v=20261129-ara-glb-01"
 ];
 
 const phase = document.getElementById("phase");
