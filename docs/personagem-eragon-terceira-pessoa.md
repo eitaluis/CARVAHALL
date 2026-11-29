@@ -1,19 +1,19 @@
 # Eragon jogável — personagem e câmera em terceira pessoa
 
 **Projeto:** CARVAHALL — Palancar Valley  
-**Build:** 20261128-11  
+**Build:** 20261128-12  
 **Escopo desta fase:** Eragon como personagem jogável e câmera em terceira pessoa. Saphira, sela, montagem e voo permanecem fora desta entrega.
 
 ## 1. Fonte e procedência
 
 ### [LIVRO: ERAGON]
-- Eragon tem dezesseis anos no início do primeiro romance.
+- Eragon tem quinze anos no início do primeiro romance.
 - Ele é apresentado como um jovem criado na fazenda de Garrow, no vale Palancar.
 - O primeiro livro não fixa com precisão um modelo de rosto, cor de olhos ou corte/cor de cabelo que permita tratar esses detalhes como fato visual obrigatório.
 
 ### [INTERPRETAÇÃO]
-- A aparência gerada usa silhueta juvenil, cabelo castanho curto, olhos castanhos e roupas simples de viagem.
-- A roupa usa túnica de linho em tom terroso, calças e botas, com cinto e proteções simples nos antebraços. É uma composição funcional, não uma transcrição literal de um traje descrito em detalhe pelo romance.
+- A aparência gerada usa silhueta juvenil, cabelo castanho curto e desalinhado, olhos castanhos e roupas simples de viagem.
+- A roupa usa uma túnica azul-acinzentada, calças em tom de couro escuro e botas, com cinto e braçadeiras simples de tecido. A roupa é uma interpretação de fantasia rural, com uma paleta azul e terrosa; não é uma transcrição literal de um traje descrito em detalhe pelo romance.
 - Cor de cabelo, olhos, forma do rosto, proporções específicas e paleta da roupa são parâmetros artísticos reversíveis e devem ser avaliados pelo usuário.
 
 ## 2. Modelo e licenças
@@ -22,9 +22,9 @@
 - **Compatibilidade:** Three.js 0.160.0 ou superior; esta cena mantém Three.js 0.160.0.
 - **Rig:** `game`, com hierarquia de ossos apropriada para personagem jogável.
 - **Animações carregadas:** `idle`, `walk`, `run`, `jump`; não carregar o conjunto completo de 261 clipes.
-- **Detalhe:** `medium`, para equilibrar legibilidade e custo em tempo real.
+- **Detalhe:** `high` em desktop e `medium` em telas de até 720 px, para priorizar o rosto e a anatomia no computador sem impor o maior custo no celular.
 - **Licença do código Ara:** MIT. Os dados MakeHuman usados para os personagens são CC0; os movimentos são creditados ao CMU Graphics Lab. Os respectivos créditos devem ser mantidos ao redistribuir a biblioteca ou os dados.
-- **Plano de contingência:** se o CDN/builder falhar, a cena cria um humano procedural provisório e define `CARVAHALL_ERAGON_SOURCE='procedural-fallback'`. Esse fallback não é considerado modelo final nem substitui a validação visual.
+- **Falha de carregamento:** se o CDN ou o gerador falhar, a cena registra o erro, mantém o painel inicial visível e permite tentar novamente. Não cria nem exibe um boneco procedural como se fosse Eragon.
 
 ## 3. Câmera e movimento
 
@@ -43,8 +43,8 @@
 A validação automática deve confirmar:
 1. nove módulos carregados;
 2. renderização WebGL com geometria;
-3. carregamento efetivo do modelo Ara (não apenas fallback);
-4. altura do personagem em metros e presença do modelo no grupo do jogador;
+3. carregamento efetivo do modelo Ara, sem fallback;
+4. idade de 15 anos na especificação, altura humana, malhas e triângulos reais;
 5. alternância de câmera por `V`;
 6. dados de colisão dos troncos da floresta disponíveis para a câmera;
 7. nenhum erro fatal de execução;
@@ -58,7 +58,14 @@ A inspeção visual do usuário ainda é necessária para aprovar o rosto, cabel
 - Ara 3D Gen — termos e licenças: https://ara3dgen.com/terms/
 - Repositório do gerador: https://github.com/olatunde85/3d-gen
 
-## Atualização de colisão da câmera — 20261128-11
+## Correção do personagem — 20261128-12
+- Removido o preset inexistente `Teen` da entrada do gerador; a chamada agora usa uma especificação `ara-character` sem preset.
+- Corrigidos os IDs e padrões de tecido: `long_tunic` e `trousers` usam `solid`; `belt` usa `leather`; `arm_wraps` usa `solid`.
+- Corrigida a idade do personagem para 15 anos, conforme a apresentação oficial da editora para o primeiro livro.
+- Removido o fallback procedural que produzia um boneco simplificado. Falhas agora permanecem visíveis e permitem nova tentativa.
+- Teste passa a conferir idade, existência de malhas e quantidade de triângulos do modelo gerado.
+
+## Atualização de colisão da câmera — 20261128-12
 - Os pontos centrais dos troncos são registrados quando a floresta é instanciada.
 - A câmera testa seu percurso contra os troncos, além de edifícios e superfície do terreno.
 - Os testes verificam que os dados de colisão foram criados; a validação visual de aproximação e contorno continua pendente.
