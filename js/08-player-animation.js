@@ -129,7 +129,7 @@ async function prepareEragon(){
     // O Ara low prioriza abrir rapidamente sem perder o rig humano nem os quatro clipes.
     // Medium e high permanecem versionados para futura melhoria de detalhe.
     const detail='low';
-    const url='./assets/characters/generated/low/eragon.glb?v=20261129-ara3';
+    const url='./assets/characters/generated/low/eragon.glb?v=20261129-ara4';
     window.CARVAHALL_ERAGON_DETAIL=detail;
     window.CARVAHALL_ERAGON_URL=url;
     const loader=new window.CARVAHALL_GLTFLoader();
