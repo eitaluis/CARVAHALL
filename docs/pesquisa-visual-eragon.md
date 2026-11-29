@@ -60,3 +60,13 @@ Altura medida na exportação: aproximadamente 1,50 m. O jogo usa atualmente o G
 - Ara 3D Gen, código e parâmetros: https://github.com/olatunde85/3d-gen
 
 **Gate de aprovação:** aguardar inspeção das vistas e decisão do usuário antes de mudar eragon.params.json.
+
+
+## Capturas de referência do Ara atual
+
+- [x] Vista frontal neutra (desktop e mobile).
+- [x] Vista de perfil neutra (desktop e mobile).
+- [x] Vista traseira neutra (desktop e mobile).
+- [x] Teste Chromium passou ao carregar o GLB, confirmar as quatro animações e alternar câmera.
+
+As imagens foram geradas no artefato `carvahall-headless-preview` da execução GitHub Actions 46322359002. Elas documentam o modelo atual; não constituem aprovação do rosto, cabelo, roupa ou proporções.
