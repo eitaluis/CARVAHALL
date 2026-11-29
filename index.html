@@ -109,7 +109,7 @@ const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1800);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"high-performance"});
 const isMobile=matchMedia("(max-width: 900px), (pointer: coarse)").matches;
 const qaMode=new URLSearchParams(location.search).has("qa");
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,isMobile?1.35:1.7));
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,isMobile?1.0:1.35));
 renderer.setSize(innerWidth,innerHeight,false);
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFShadowMap;
@@ -120,7 +120,7 @@ renderer.toneMappingExposure=1.18;
 const hemi=new THREE.HemisphereLight(0xe0e2d4,0x665b46,2.05);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffe4bf,2.55);
 sun.position.set(-170,210,150);sun.castShadow=true;
-sun.shadow.mapSize.set(isMobile?1024:2048,isMobile?1024:2048);
+sun.shadow.mapSize.set(isMobile?512:1024,isMobile?512:1024);
 sun.shadow.camera.left=-260;sun.shadow.camera.right=260;sun.shadow.camera.top=260;sun.shadow.camera.bottom=-260;
 sun.shadow.camera.near=1;sun.shadow.camera.far=650;sun.shadow.bias=-.00025;sun.shadow.normalBias=.025;
 scene.add(sun);scene.add(sun.target);
@@ -222,7 +222,7 @@ function flushRockInstances(){
   const matrices=rockMatrices[key];if(!matrices.length)continue;
   const batch=new THREE.InstancedMesh(rockGeometry,material,matrices.length);
   for(let i=0;i<matrices.length;i++)batch.setMatrixAt(i,matrices[i]);
-  batch.instanceMatrix.needsUpdate=true;batch.castShadow=true;batch.receiveShadow=true;scene.add(batch);
+  batch.instanceMatrix.needsUpdate=true;batch.castShadow=false;batch.receiveShadow=true;scene.add(batch);
  }
 }
 for(let i=0;i<150;i++){
@@ -509,7 +509,7 @@ function drawMap(){
 // Animation loop and diagnostics.
 function animate(now){
  requestAnimationFrame(animate);
- const dt=Math.min((now-last)/1000,.045);last=now;
+ const dt=Math.min((now-last)/1000,.06);last=now;
  const t=now*.001;
  if(!player.started)updateOverview(now);
  else{
@@ -537,9 +537,10 @@ function animate(now){
 window.addEventListener("error",e=>reportError(e.error||e.message));
 window.addEventListener("unhandledrejection",e=>reportError(e.reason));
 window.addEventListener("resize",()=>{
- camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(max-width: 900px), (pointer: coarse)").matches?1.35:1.7));renderer.setSize(innerWidth,innerHeight,false);
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(max-width: 900px), (pointer: coarse)").matches?1.0:1.35));renderer.setSize(innerWidth,innerHeight,false);
 });
 drawMap();
+renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 requestAnimationFrame(animate);
 window.CARVAHALL_READY=true;
 window.CARVAHALL_API={startGame,goToPoint,points,groundY,getPlayer:()=>({x:player.x,z:player.z,jumpHeight:player.jumpHeight,started:player.started,activeKeys:Object.keys(keys).filter(k=>keys[k]),locked:player.locked})};
