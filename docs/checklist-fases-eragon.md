@@ -218,3 +218,24 @@
 - [x] Expandir o teste headless para gerar capturas dos quatro interiores e da catarata, além da cena-base e do mercado.
 - [ ] Revisar as capturas do exterior, dos quatro interiores e da catarata em escala de exploração.
 - [ ] Medir desempenho após a inclusão das novas estruturas e capturas adicionais.
+
+
+## Fase 15 — Eragon jogável e câmera em terceira pessoa (build 20261128-10)
+
+### Cânone e interpretação
+- [x] Manter Eragon com 16 anos, conforme a cronologia do primeiro romance.
+- [x] Não declarar como canônicos rosto, cabelo, olhos ou cores de roupa que não são especificados com precisão no primeiro livro.
+- [x] Registrar a roupa de viagem e a aparência escolhida como interpretação visual reversível.
+
+### Modelo e locomoção
+- [x] Integrar Ara 3D Gen 0.20.0 como gerador de personagem Three.js, usando o rig de jogo e somente os clipes necessários.
+- [x] Carregar repouso, caminhada, corrida e salto; desativar root motion para manter o controlador de movimento do projeto.
+- [x] Manter fallback procedural explicitamente identificado se a dependência externa falhar.
+- [x] Manter a câmera em terceira pessoa como padrão, com opção V para primeira pessoa.
+- [x] Implementar câmera amortecida com encurtamento do braço antes de atravessar paredes e relevo.
+- [x] Preservar colisões, minimapa, teletransportes e alternância do mercado.
+- [ ] Inspecionar visualmente Eragon de frente, perfil e costas; revisar proporções, roupa, rosto e cabelo.
+- [ ] Conferir animações de caminhada, corrida, salto, parada e mudança de direção no navegador.
+- [ ] Ajustar distância, altura e colisão da câmera com base na exploração real.
+- [ ] Confirmar desempenho e carregamento da dependência em desktop e mobile.
+- [ ] Obter aprovação visual do personagem e da câmera antes de iniciar a fase de Saphira.
