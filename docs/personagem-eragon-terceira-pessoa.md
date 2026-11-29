@@ -1,7 +1,7 @@
 # Eragon jogável — personagem e câmera em terceira pessoa
 
 **Projeto:** CARVAHALL — Palancar Valley  
-**Build:** 20261128-10  
+**Build:** 20261128-11  
 **Escopo desta fase:** Eragon como personagem jogável e câmera em terceira pessoa. Saphira, sela, montagem e voo permanecem fora desta entrega.
 
 ## 1. Fonte e procedência
@@ -34,7 +34,7 @@
 - O movimento é calculado em relação ao azimute da câmera; Eragon gira gradualmente para a direção de deslocamento.
 - A animação de locomoção recebe a velocidade do controlador, sem root motion, para não duplicar o deslocamento.
 - O salto usa o clipe de salto e a física vertical já existente.
-- A câmera segue com amortecimento e encurta seu braço ao detectar paredes de edifícios ou terreno.
+- A câmera segue com amortecimento e encurta seu braço ao detectar paredes de edifícios, troncos da floresta ou terreno.
 - Colisões do personagem com construções, rio e limites do vale continuam integradas ao controlador atual.
 - Os atalhos de localidade, minimapa e mercado de inverno permanecem ativos.
 
@@ -46,8 +46,9 @@ A validação automática deve confirmar:
 3. carregamento efetivo do modelo Ara (não apenas fallback);
 4. altura do personagem em metros e presença do modelo no grupo do jogador;
 5. alternância de câmera por `V`;
-6. nenhum erro fatal de execução;
-7. alternância da feira e capturas existentes da vila, interiores e catarata.
+6. dados de colisão dos troncos da floresta disponíveis para a câmera;
+7. nenhum erro fatal de execução;
+8. alternância da feira e capturas existentes da vila, interiores e catarata.
 
 A inspeção visual do usuário ainda é necessária para aprovar o rosto, cabelo, roupa, proporções, distância da câmera e resposta das animações. A fase de Saphira só começa depois dessa aprovação.
 
@@ -56,3 +57,8 @@ A inspeção visual do usuário ainda é necessária para aprovar o rosto, cabel
 - Ara 3D Gen — animações e locomoção: https://ara3dgen.com/docs/animations/
 - Ara 3D Gen — termos e licenças: https://ara3dgen.com/terms/
 - Repositório do gerador: https://github.com/olatunde85/3d-gen
+
+## Atualização de colisão da câmera — 20261128-11
+- Os pontos centrais dos troncos são registrados quando a floresta é instanciada.
+- A câmera testa seu percurso contra os troncos, além de edifícios e superfície do terreno.
+- Os testes verificam que os dados de colisão foram criados; a validação visual de aproximação e contorno continua pendente.
