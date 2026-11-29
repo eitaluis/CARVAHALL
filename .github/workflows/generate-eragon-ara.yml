@@ -79,7 +79,7 @@ jobs:
           npx --yes @gltf-transform/cli optimize \
             assets/characters/generated/low/eragon.glb \
             /tmp/eragon-low-optimized.glb \
-            --compress meshopt --texture-compress webp
+            --texture-compress webp
           test -s /tmp/eragon-low-optimized.glb
           mv /tmp/eragon-low-optimized.glb assets/characters/generated/low/eragon.glb
 
