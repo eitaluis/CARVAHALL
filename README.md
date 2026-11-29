@@ -11,10 +11,11 @@ Reconstrução 3D explorável de Carvahall, no vale Palancar, baseada no mundo d
 > - Documento de reinício: [`docs/ALAGAESIA-CARVAHALL-RESET.md`](docs/ALAGAESIA-CARVAHALL-RESET.md)
 > - Prancha de pesquisa visual e técnica: [`docs/ALAGAESIA-VISUAL-RESEARCH-BOARD.md`](docs/ALAGAESIA-VISUAL-RESEARCH-BOARD.md)
 > - Proposta de implantação aérea: [`docs/ALAGAESIA-CARVAHALL-LAYOUT-PROPOSAL.md`](docs/ALAGAESIA-CARVAHALL-LAYOUT-PROPOSAL.md)
+> - Revisão integral de assets/texturas: [`docs/ALAGAESIA-CARVAHALL-ASSET-OVERHAUL.md`](docs/ALAGAESIA-CARVAHALL-ASSET-OVERHAUL.md)
 >
 > O trabalho novo ocorre na branch `alagaesia/carvahall-rebuild`. A versão anterior está preservada em `archive/pre-alagaesia-reset-20261128`. A branch `main` não foi alterada.
 >
-> **Aprovação atual:** direção artística A+B e implantação aérea aprovadas. O novo `index.html` já contém o primeiro blockout navegável; a validação automatizada e a revisão visual ainda estão pendentes. A versão nova está na branch de reconstrução e ainda não substitui a publicação de `main`.
+> **Aprovação atual:** direção artística A+B e implantação aérea aprovadas. O smoke test automatizado passou em desktop e mobile landscape (run `46211967683`), mas isso valida inicialização/controles, não a qualidade visual. O `index.html` da branch é somente um blockout; todos os materiais e modelos visuais ainda exigem substituição/validação. A captura antiga com o HUD `V 1ª/3ª pessoa` pertence à `main`, não a este blockout. A versão nova ainda não substitui a publicação de `main`.
 
 ## Histórico da build anterior (pré-reset)
 
@@ -22,7 +23,7 @@ A seção abaixo documenta o protótipo legado preservado para consulta técnica
 
 ## Novo protótipo ALAGAESIA
 
-O blockout atual está em [`index.html`](index.html) nesta branch. Ele usa Three.js r187 via jsDelivr, geometria procedural provisória e não importa assets externos. Abra-o localmente com um servidor HTTP (não com `file://`). A publicação GitHub Pages continua apontando para `main` até uma liberação aprovada.
+O blockout atual está em [`index.html`](index.html) nesta branch. Ele usa Three.js r187 via jsDelivr, geometria e materiais procedurais provisórios e não importa assets externos. A câmera em primeira pessoa é temporária para validar implantação; a experiência final de Carvahall deverá restaurar Eragon em terceira pessoa como solicitado. Abra-o localmente com um servidor HTTP (não com `file://`). A publicação GitHub Pages continua apontando para `main` até uma liberação aprovada.
 
 ## Abrir
 https://eitaluis.github.io/CARVAHALL/
