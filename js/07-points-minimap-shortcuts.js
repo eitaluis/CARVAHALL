@@ -16,7 +16,7 @@ let tpIndex=0;
 function placePlayer(x,z,yaw=null,pitch=0){
   jogador.pos.set(x,groundHeight(x,z)+jogador.eye,z);
   jogador.vel.set(0,0,0);jogador.grounded=true;
-  if(yaw!==null){camera.rotation.y=yaw;camera.rotation.x=pitch;}
+  if(yaw!==null){cameraYaw=yaw;cameraPitch=pitch;}
   document.getElementById('tp').textContent='Local: '+(POIS.find(p=>Math.hypot(p.x-x,p.z-z)<55)?.name||'Exploração livre');
 }
 function teleport(i){
