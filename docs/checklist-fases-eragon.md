@@ -220,7 +220,7 @@
 - [ ] Medir desempenho após a inclusão das novas estruturas e capturas adicionais.
 
 
-## Fase 15 — Eragon jogável e câmera em terceira pessoa (build 20261128-11)
+## Fase 15 — Eragon jogável e câmera em terceira pessoa (build 20261128-12)
 
 ### Cânone e interpretação
 - [x] Manter Eragon com 16 anos, conforme a cronologia do primeiro romance.
@@ -239,3 +239,17 @@
 - [ ] Ajustar distância, altura e colisão da câmera com base na exploração real.
 - [ ] Confirmar desempenho e carregamento da dependência em desktop e mobile.
 - [ ] Obter aprovação visual do personagem e da câmera antes de iniciar a fase de Saphira.
+
+
+## Fase 16 — correção da especificação e carregamento de Eragon (build 20261128-12)
+
+- [x] Remover o preset não existente `Teen` da API do gerador; criar uma especificação customizada `ara-character` sem preset.
+- [x] Trocar os padrões de tecido não suportados por `solid` nas peças `long_tunic`, `trousers` e `arm_wraps`.
+- [x] Corrigir a idade do personagem para 15 anos, conforme a apresentação oficial do primeiro romance.
+- [x] Remover o fallback procedural que fazia o boneco simples aparecer no lugar de Eragon.
+- [x] Exibir erro e permitir nova tentativa quando o gerador não responder.
+- [x] Adicionar verificação de malhas e triângulos para comprovar que o Ara 3D retornou um modelo humano.
+- [ ] Executar o teste Chromium e confirmar que o modelo Ara 3D carrega de fato.
+- [ ] Inspecionar rosto, cabelo, roupa e proporções no navegador.
+- [ ] Ajustar orientação e distância de câmera a partir da captura real.
+- [ ] Obter aprovação visual de Eragon antes da construção de Saphira.
