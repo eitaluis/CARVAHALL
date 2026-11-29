@@ -506,24 +506,25 @@ function drawMap(){
  c.fillStyle="#e8e0cc";c.font="bold 12px Arial";c.fillText("N",w-18,20);c.beginPath();c.moveTo(w-14,25);c.lineTo(w-19,35);c.lineTo(w-9,35);c.closePath();c.fill();
 }
 
+function stepPlayer(dt){
+ const forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));
+ const right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));
+ let mx=0,mz=0;
+ if(keys.KeyW||keys.ArrowUp)mz+=1;if(keys.KeyS||keys.ArrowDown)mz-=1;if(keys.KeyA||keys.ArrowLeft)mx-=1;if(keys.KeyD||keys.ArrowRight)mx+=1;
+ if(mobileJoy.active){mx+=mobileJoy.x;mz-=mobileJoy.y}
+ const len=Math.hypot(mx,mz);if(len>1){mx/=len;mz/=len}
+ const speed=(keys.ShiftLeft||keys.ShiftRight?8.3:5.0);
+ movePlayer((forward.x*mz+right.x*mx)*speed*dt,(forward.z*mz+right.z*mx)*speed*dt);
+ if(!player.onGround){player.vy-=18*dt;player.jumpHeight+=player.vy*dt;if(player.jumpHeight<=0){player.jumpHeight=0;player.vy=0;player.onGround=true}}
+ setCameraFromPlayer();
+}
 // Animation loop and diagnostics.
 function animate(now){
  requestAnimationFrame(animate);
  const dt=Math.min((now-last)/1000,.06);last=now;
  const t=now*.001;
  if(!player.started)updateOverview(now);
- else{
-  const forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));
-  const right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));
-  let mx=0,mz=0;
-  if(keys.KeyW||keys.ArrowUp)mz+=1;if(keys.KeyS||keys.ArrowDown)mz-=1;if(keys.KeyA||keys.ArrowLeft)mx-=1;if(keys.KeyD||keys.ArrowRight)mx+=1;
-  if(mobileJoy.active){mx+=mobileJoy.x;mz-=mobileJoy.y}
-  const len=Math.hypot(mx,mz);if(len>1){mx/=len;mz/=len}
-  const speed=(keys.ShiftLeft||keys.ShiftRight?8.3:5.0);
-  movePlayer((forward.x*mz+right.x*mx)*speed*dt,(forward.z*mz+right.z*mx)*speed*dt);
-  if(!player.onGround){player.vy-=18*dt;player.jumpHeight+=player.vy*dt;if(player.jumpHeight<=0){player.jumpHeight=0;player.vy=0;player.onGround=true}}
-  setCameraFromPlayer();
- }
+ else stepPlayer(dt);
  fallsTex.offset.y-=dt*.38;
  for(let i=0;i<ripples.length;i++){const r=ripples[i],k=(t+r.phase)%5;rippleDummy.position.set(r.x,r.y,r.z);rippleDummy.rotation.set(-Math.PI/2,0,0);rippleDummy.scale.set(r.sx*(1+k*.24),r.sy*(.5+k*.09),1);rippleDummy.updateMatrix();rippleMesh.setMatrixAt(i,rippleDummy.matrix)}
  rippleMesh.instanceMatrix.needsUpdate=true;
@@ -543,7 +544,7 @@ drawMap();
 renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 requestAnimationFrame(animate);
 window.CARVAHALL_READY=true;
-window.CARVAHALL_API={startGame,goToPoint,points,groundY,getPlayer:()=>({x:player.x,z:player.z,jumpHeight:player.jumpHeight,started:player.started,activeKeys:Object.keys(keys).filter(k=>keys[k]),locked:player.locked})};
+window.CARVAHALL_API={startGame,goToPoint,points,groundY,stepPlayer,getPlayer:()=>({x:player.x,z:player.z,jumpHeight:player.jumpHeight,started:player.started,activeKeys:Object.keys(keys).filter(k=>keys[k]),locked:player.locked})};
 })();
 </script>
 </body>
