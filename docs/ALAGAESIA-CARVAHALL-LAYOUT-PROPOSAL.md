@@ -114,7 +114,7 @@ No business should be given a new formal name or exact building design before th
 The first approved scene should support two complementary readings:
 
 1. **Establishing view:** an elevated, oblique view from a slate outcrop / descending trail, allowing the user to understand the relation between falls, river, village, field patches and mountain valley.
-2. **Exploration view:** ground-level access to the village lane, broad porches, smoke, windows and the irregular spaces between the buildings.
+2. **Exploration view:** ground-level access to the village lane, broad porches, smoke, windows and the irregular spaces between the buildings, with **Eragon in third person as the default player camera**. First-person may remain as an optional toggle; it is not the default after the user's recent character/perspective request.
 
 The elevated outcrop is grounded in the opening view described in *Eragon*. Its precise camera coordinates, lens and visible framing are production decisions.
 
@@ -141,7 +141,7 @@ The user approved A+B as the visual direction. The following are separate decisi
 4. **Business zones:** reserve a village-lane role for Morn and Sloan, a practical work-yard role for Horst and an outskirts/hillside role for Gedric.
 5. **Opening presentation:** elevated outcrop overview plus ground-level dusk exploration.
 
-Replying with approval for this proposal authorizes the next visual phase (building the first self-contained landscape/village blockout prototype), but it does not automatically approve any specific third-party model or asset. Those still require their own asset review and approval under `SKILL.md`.
+Replying with approval for this proposal authorizes the first self-contained landscape/village blockout prototype, but it does not automatically approve any specific third-party model or asset. The subsequent character pass must restore Eragon in third-person view; do not consider the temporary first-person blockout camera the final player experience. Those still require their own asset review and approval under `SKILL.md`.
 
 ## 7. Next step after approval
 
