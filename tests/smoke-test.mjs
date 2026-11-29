@@ -70,6 +70,7 @@ try {
     eragonSource: window.CARVAHALL_ERAGON_SOURCE,
     eragonHeight: window.CARVAHALL_ERAGON_HEIGHT,
     cameraMode: window.CARVAHALL_CAMERA_MODE,
+    treeColliders: (window.CARVAHALL_TREE_COLLIDERS || []).length,
     canvas: (() => {
       const element = document.querySelector("canvas.webgl");
       return element ? { width: element.width, height: element.height } : null;
@@ -86,6 +87,9 @@ try {
   }
   if (earlyDiagnostics.cameraMode !== "third-person") {
     throw new Error("A câmera não iniciou em terceira pessoa.");
+  }
+  if (earlyDiagnostics.treeColliders < 1) {
+    throw new Error("Os dados de colisão da floresta não foram gerados.");
   }
   if (earlyDiagnostics.frames < 3) {
     throw new Error("A cena não iniciou o loop de renderização: " + JSON.stringify({
@@ -171,6 +175,10 @@ try {
 
   const finalState = await page.evaluate(() => ({
     marketVisible: window.CARVAHALL_MARKET_VISIBLE,
+    eragonSource: window.CARVAHALL_ERAGON_SOURCE,
+    eragonHeight: window.CARVAHALL_ERAGON_HEIGHT,
+    cameraMode: window.CARVAHALL_CAMERA_MODE,
+    treeColliders: (window.CARVAHALL_TREE_COLLIDERS || []).length,
     frames: window.CARVAHALL_RENDERED_FRAMES,
     stats: window.CARVAHALL_RENDER_STATS
   }));
