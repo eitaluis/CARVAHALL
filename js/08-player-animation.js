@@ -1,6 +1,7 @@
 // 15. ERAGON, CÂMERA EM TERCEIRA PESSOA, MOVIMENTO E COLISÕES
 // ============================================================================
 const jogador={pos:new THREE.Vector3(76,2,-4),vel:new THREE.Vector3(),eye:1.58,grounded:true,radius:.36};
+jogador.pos.y=groundHeight(jogador.pos.x,jogador.pos.z)+jogador.eye;
 let cameraYaw=.02,cameraPitch=.20,cameraDistance=5.4;
 let cameraMode='third-person',eragonFacingYaw=Math.PI;
 window.CARVAHALL_CAMERA_MODE=cameraMode;
@@ -132,6 +133,7 @@ function createFallbackEragon(){
   belt.rotation.x=Math.PI/2;belt.position.y=.91;group.add(belt);
   eragonFallbackRig=rig;eragonRoot.add(group);
   eragonHeight=1.95;eragonRoot.userData.height=eragonHeight;jogador.eye=1.58;
+  jogador.pos.y=groundHeight(jogador.pos.x,jogador.pos.z)+jogador.eye;
 }
 
 async function prepareEragon(){
@@ -178,6 +180,7 @@ async function prepareEragon(){
     eragonHeight=Number(hero.height)||eragonHeight;
     eragonRoot.userData.height=eragonHeight;
     jogador.eye=Math.max(1.38,Math.min(1.62,eragonHeight*.90));
+    jogador.pos.y=groundHeight(jogador.pos.x,jogador.pos.z)+jogador.eye;
     eragonMixer=new THREE.AnimationMixer(hero.scene);
     eragonCharacter=hero;
     eragonLocomotion=hero.locomotion(eragonMixer);
@@ -309,7 +312,9 @@ camera.lookAt(jogador.pos.x,jogador.pos.y,jogador.pos.z);
 
 // ============================================================================
 // 16. ANIMAÇÃO E LOOP
-// ============================================================================function animateAmbientPerson(actor,time,dt,isMarket){
+// ============================================================================
+
+function animateAmbientPerson(actor,time,dt,isMarket){
   const rig=actor.userData.animationRig;if(!rig)return;
   const phase=actor.userData.phase,role=actor.userData.role||'villager';
   const slow=time*.7+phase,breath=Math.sin(time*1.35+phase)*.019;
