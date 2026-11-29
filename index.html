@@ -109,7 +109,7 @@ const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1800);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"high-performance"});
 const isMobile=matchMedia("(max-width: 900px), (pointer: coarse)").matches;
 const qaMode=new URLSearchParams(location.search).has("qa");
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,qaMode?.8:(isMobile?1.0:1.35)));
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,qaMode ? 0.8 :(isMobile?1.0:1.35)));
 renderer.setSize(innerWidth,innerHeight,false);
 renderer.shadowMap.enabled=!qaMode;
 renderer.shadowMap.type=THREE.PCFShadowMap;
