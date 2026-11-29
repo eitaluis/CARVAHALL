@@ -209,10 +209,20 @@ function buildEscarpment(){
 }
 buildEscarpment();
 
+const rockGeometry=new THREE.IcosahedronGeometry(1,1);
+{const p=rockGeometry.attributes.position;for(let i=0;i<p.count;i++){const k=range(.78,1.22);p.setXYZ(i,p.getX(i)*k,p.getY(i)*k,p.getZ(i)*k)}rockGeometry.computeVertexNormals()}
+const rockMatrices={regular:[],light:[]};
 function addRock(x,y,z,sx,sy,sz,material=rockMaterial){
- const g=new THREE.IcosahedronGeometry(1,1);const p=g.attributes.position;
- for(let i=0;i<p.count;i++){const k=range(.78,1.22);p.setXYZ(i,p.getX(i)*k,p.getY(i)*k,p.getZ(i)*k)}g.computeVertexNormals();
- const m=addMesh(g,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.set(range(-.2,.2),range(0,6.28),range(-.18,.18));return m;
+ const o=new THREE.Object3D();o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.rotation.set(range(-.2,.2),range(0,6.28),range(-.18,.18));o.updateMatrix();
+ rockMatrices[material===rockLight?"light":"regular"].push(o.matrix.clone());
+}
+function flushRockInstances(){
+ for(const [key,material] of [["regular",rockMaterial],["light",rockLight]]){
+  const matrices=rockMatrices[key];if(!matrices.length)continue;
+  const batch=new THREE.InstancedMesh(rockGeometry,material,matrices.length);
+  for(let i=0;i<matrices.length;i++)batch.setMatrixAt(i,matrices[i]);
+  batch.instanceMatrix.needsUpdate=true;batch.castShadow=true;batch.receiveShadow=true;scene.add(batch);
+ }
 }
 for(let i=0;i<150;i++){
  const x=range(-480,480),z=range(-280,-245);
@@ -252,8 +262,9 @@ for(let i=0;i<40;i++){const x=-110+range(-19,19),z=-245+range(-12,12);const s=ra
 for(let i=0;i<55;i++){const x=-110+range(-28,28),z=range(-247,-215),y=groundY(x,z);addRock(x,y+range(.4,1.5),z,range(1,4),range(.7,2.2),range(1,3),i%3?rockMaterial:rockLight)}
 // Small surface ripples.
 const rippleMat=new THREE.MeshBasicMaterial({color:0xd9dfd0,transparent:true,opacity:.18,side:THREE.DoubleSide});
-const ripples=[];
-for(let i=0;i<60;i++){const ring=addMesh(new THREE.RingGeometry(.4,.56,16),rippleMat,scene,false,false);ring.rotation.x=-Math.PI/2;const z=range(-220,410);const x=-115+range(-12,12);ring.position.set(x,groundY(x,z)+.55,z);ring.scale.set(range(.8,2.2),range(.35,.8),1);ripples.push({mesh:ring,phase:random()*Math.PI*2})}
+const rippleGeo=new THREE.RingGeometry(.4,.56,16);const rippleMesh=new THREE.InstancedMesh(rippleGeo,rippleMat,60);const ripples=[];const rippleDummy=new THREE.Object3D();
+for(let i=0;i<60;i++){const z=range(-220,410),x=-115+range(-12,12);ripples.push({x,y:groundY(x,z)+.55,z,sx:range(.8,2.2),sy:range(.35,.8),phase:random()*Math.PI*2})}
+scene.add(rippleMesh);
 
 // Dirt lane and smaller paths, all kept close to ground level.
 function addPath(points,width=4,material=dirt){
@@ -275,7 +286,9 @@ const furrowMat=new THREE.MeshBasicMaterial({color:0x6e6247,transparent:true,opa
 function addField(cx,cz,w,d,rot=0){
  const shape=new THREE.Shape();shape.moveTo(-w*.5,-d*.42);shape.lineTo(-w*.38,-d*.5);shape.lineTo(w*.44,-d*.46);shape.lineTo(w*.5,-d*.25);shape.lineTo(w*.47,d*.4);shape.lineTo(w*.28,d*.5);shape.lineTo(-w*.45,d*.45);shape.closePath();
  const mesh=addMesh(new THREE.ShapeGeometry(shape,3),fieldMat,scene,false,false);mesh.rotation.x=-Math.PI/2;mesh.rotation.z=rot;mesh.position.set(cx,groundY(cx,cz)+.18,cz);
- for(let i=-4;i<=4;i++){const line=addMesh(new THREE.BoxGeometry(w*.82,.035,.075),furrowMat,scene,false,false);line.rotation.y=rot;line.position.set(cx+Math.sin(rot)*i*1.05,groundY(cx,cz)+.24,cz+Math.cos(rot)*i*1.05)}
+ const linePositions=[];for(let i=-4;i<=4;i++){linePositions.push(-w*.4,.025,i*1.05,w*.4,.025,i*1.05)}
+ const lineGeo=new THREE.BufferGeometry();lineGeo.setAttribute("position",new THREE.Float32BufferAttribute(linePositions,3));
+ const lines=new THREE.LineSegments(lineGeo,new THREE.LineBasicMaterial({color:0x6e6247,transparent:true,opacity:.38}));lines.position.set(cx,groundY(cx,cz)+.24,cz);lines.rotation.y=rot;scene.add(lines);
 }
 addField(270,-100,54,32,.08);addField(335,-12,62,38,-.12);addField(280,94,52,34,.04);
 addField(355,230,65,42,.18);addField(-260,160,49,31,-.12);addField(-315,50,53,34,.16);
@@ -320,14 +333,15 @@ function cylinder(parent,material,x,y,z,r1,r2,h,segments=8,rotation=null){const 
 function addHouse(x,z,opts={}){
  const width=opts.width||range(10,14),depth=opts.depth||range(8,11),wallH=opts.wallH||3.7,rise=opts.rise||2.2,kind=opts.roof||"shingle",rot=opts.rot||0;
  const group=new THREE.Group();group.position.set(x,groundY(x,z),z);group.rotation.y=rot;scene.add(group);
- // Foundation stones and compact earthen threshold.
- for(let i=0;i<Math.ceil(width/2.4);i++){const xx=-width/2+1.2+i*2.4;box(group,stone,xx,.22,-depth/2,.2,.45,depth+.2,false);box(group,stone,xx,.22,depth/2,.2,.45,depth+.2,false)}
- // Hewn log walls, horizontally stacked with projecting log ends.
- const rows=10;
+ // Stone footings at the corners; the exact foundation treatment remains a design inference.
+ for(const xx of [-width*.46,width*.46])for(const zz of [-depth*.48,depth*.48])box(group,stone,xx,.22,zz,.55,.45,.55,false);
+ // Hewn log walls in one instanced batch per building.
+ const rows=10,logGeo=new THREE.CylinderGeometry(.23,.23,1,9),logs=new THREE.InstancedMesh(logGeo,timber,rows*4),logDummy=new THREE.Object3D();let logIndex=0;
  for(let r=0;r<rows;r++){const y=.55+r*.36;
-  for(const zz of [-depth/2,depth/2]){const log=cylinder(group,timber,0,y,zz,.23,.23,width+.5,9,[0,0,Math.PI/2]);log.castShadow=true}
-  for(const xx of [-width/2,width/2]){cylinder(group,timber,xx,y,0,.23,.23,depth+.45,9,[Math.PI/2,0,0])}
+  for(const zz of [-depth/2,depth/2]){logDummy.position.set(0,y,zz);logDummy.rotation.set(0,0,Math.PI/2);logDummy.scale.set(1,width+.55,1);logDummy.updateMatrix();logs.setMatrixAt(logIndex++,logDummy.matrix)}
+  for(const xx of [-width/2,width/2]){logDummy.position.set(xx,y,0);logDummy.rotation.set(Math.PI/2,0,0);logDummy.scale.set(1,depth+.5,1);logDummy.updateMatrix();logs.setMatrixAt(logIndex++,logDummy.matrix)}
  }
+ logs.instanceMatrix.needsUpdate=true;logs.castShadow=true;logs.receiveShadow=true;group.add(logs);
  // Door and small warm windows.
  box(group,timberDark,0,1.4,-depth/2-.08,1.35,2.55,.16,false);
  box(group,darkWindow,-width*.30,2.35,-depth/2-.10,1.05,.86,.08,false);
@@ -349,8 +363,7 @@ function addHouse(x,z,opts={}){
  cylinder(group,timberDark,0,wallH+rise,0,.16,.16,depth+1.25,8,[Math.PI/2,0,0]);
  // Chimney and a subdued smoke cue.
  box(group,stone,-width*.28,wallH+1.9,depth*.22,.9,3.3,.9,false);
- const puffGroup=new THREE.Group();puffGroup.position.set(x-width*.28,groundY(x,z)+wallH+3.65,z+depth*.22);scene.add(puffGroup);
- for(let i=0;i<6;i++){const puff=addMesh(new THREE.SphereGeometry(range(.35,.62),8,7),smokeMaterial,puffGroup,false,false);puff.position.set(range(-.25,.25),i*.65,range(-.2,.2));smokePuffs.push({mesh:puff,baseY:puff.position.y,phase:random()*6.28})}
+ for(let i=0;i<6;i++){const scale=range(.35,.62);smokePuffs.push({x:x-width*.28+range(-.25,.25),y:groundY(x,z)+wallH+3.65+i*.65,z:z+depth*.22+range(-.2,.2),phase:random()*6.28,scale})}
  blockers.push({x,z,rx:width*.5+1.7,rz:depth*.5+porchDepth*.4+1.5,rot});
  return group;
 }
@@ -366,7 +379,9 @@ addHouse(-4,-21,{width:12,depth:9,roof:"shingle",rot:-.35});
 // A larger work building on the lane; exact final architecture and interiors remain pending.
 function addWorkshop(x,z,name,style,rot=0){
  const width=15,depth=11;const group=new THREE.Group();group.position.set(x,groundY(x,z),z);group.rotation.y=rot;scene.add(group);
- for(let r=0;r<11;r++){const y=.5+r*.37;for(const zz of [-depth/2,depth/2])cylinder(group,timber,0,y,zz,.24,.24,width+.5,9,[0,0,Math.PI/2]);for(const xx of [-width/2,width/2])cylinder(group,timber,xx,y,0,.24,.24,depth+.5,9,[Math.PI/2,0,0])}
+ const logGeo=new THREE.CylinderGeometry(.24,.24,1,9),logs=new THREE.InstancedMesh(logGeo,timber,44),logDummy=new THREE.Object3D();let n=0;
+ for(let r=0;r<11;r++){const y=.5+r*.37;for(const zz of [-depth/2,depth/2]){logDummy.position.set(0,y,zz);logDummy.rotation.set(0,0,Math.PI/2);logDummy.scale.set(1,width+.5,1);logDummy.updateMatrix();logs.setMatrixAt(n++,logDummy.matrix)}for(const xx of [-width/2,width/2]){logDummy.position.set(xx,y,0);logDummy.rotation.set(Math.PI/2,0,0);logDummy.scale.set(1,depth+.5,1);logDummy.updateMatrix();logs.setMatrixAt(n++,logDummy.matrix)}}
+ logs.instanceMatrix.needsUpdate=true;logs.castShadow=true;logs.receiveShadow=true;group.add(logs);
  box(group,timberDark,0,1.5,-depth/2-.12,1.55,2.8,.16,false);
  const slant=Math.hypot(width*.5,2.3),angle=Math.atan2(2.3,width*.5);
  const rm=style==="thatch"?roofThatch:roofShingle;
@@ -394,6 +409,9 @@ blockers.push({x:tanneryX,z:tanneryZ,rx:10,rz:8,rot:0});
 
 // A low ridge behind the tannery, with exposed earth/rock.
 for(let i=0;i<22;i++){const x=195+i*4,z=194+Math.sin(i*.23)*7,y=groundY(x,z);addRock(x,y+range(4,10),z,range(4,10),range(5,13),range(5,9),i%3?rockMaterial:rockLight)}
+flushRockInstances();
+const smokeGeometry=new THREE.SphereGeometry(1,8,7),smokeMesh=new THREE.InstancedMesh(smokeGeometry,smokeMaterial,smokePuffs.length);
+smokeMesh.castShadow=false;smokeMesh.receiveShadow=false;scene.add(smokeMesh);
 
 // Working yards, split wood, rough fences and small stacks keep the architecture readable.
 function fence(x,z,length,rot=0){
@@ -506,8 +524,10 @@ function animate(now){
   setCameraFromPlayer();
  }
  fallsTex.offset.y-=dt*.38;
- for(const r of ripples){const k=(t+r.phase)%5;r.mesh.scale.set(1+k*.24,.5+k*.09,1);r.mesh.material.opacity=.17*(1-k/5)}
- for(const s of smokePuffs){const k=(t*.22+s.phase/6.28)%1;s.mesh.position.y=s.baseY+k*2.1;s.mesh.scale.setScalar(.7+k*.8);s.mesh.material.opacity=.24*(1-k)}
+ for(let i=0;i<ripples.length;i++){const r=ripples[i],k=(t+r.phase)%5;rippleDummy.position.set(r.x,r.y,r.z);rippleDummy.rotation.set(-Math.PI/2,0,0);rippleDummy.scale.set(r.sx*(1+k*.24),r.sy*(.5+k*.09),1);rippleDummy.updateMatrix();rippleMesh.setMatrixAt(i,rippleDummy.matrix)}
+ rippleMesh.instanceMatrix.needsUpdate=true;
+ const smokeDummy=new THREE.Object3D();for(let i=0;i<smokePuffs.length;i++){const p=smokePuffs[i],k=(t*.22+p.phase/6.28)%1;smokeDummy.position.set(p.x,p.y+k*2.1,p.z);smokeDummy.rotation.set(0,0,0);smokeDummy.scale.setScalar(p.scale*(.7+k*.8));smokeDummy.updateMatrix();smokeMesh.setMatrixAt(i,smokeDummy.matrix)}
+ smokeMesh.instanceMatrix.needsUpdate=true;
  if(window.CARVAHALL_RENDERED_FRAMES%3===0)drawMap();
  renderer.render(scene,camera);
  window.CARVAHALL_RENDERED_FRAMES++;
