@@ -102,7 +102,7 @@ O teste automático passou a produzir imagens separadas para cada interior e par
 A cobertura de shingles também deixou de usar retângulos regulares em grade: a nova textura usa telhas sobrepostas, bordas arredondadas, larguras variadas, fibras e desgaste irregular para afastar a leitura de blocos. A nova versão usa o cache-buster `20261118-09`.
 
 
-## Personagem jogável — Eragon (build 20261128-11)
+## Personagem jogável — Eragon (build 20261128-12)
 
 A exploração passa a usar Eragon em terceira pessoa. O módulo do jogador gera o personagem com Ara 3D Gen 0.20.0, com rig de jogo e apenas os clipes de repouso, caminhada, corrida e salto. O controle de movimento continua no projeto e a animação locomotora acompanha a velocidade real do jogador.
 
@@ -112,4 +112,4 @@ A exploração passa a usar Eragon em terceira pessoa. O módulo do jogador gera
 - A câmera acompanha o personagem suavemente e encurta o braço antes de atravessar paredes, troncos de árvores ou terreno.
 - Traços físicos não determinados no primeiro livro (como cabelo, olhos e cores da roupa) são escolhas interpretativas, registradas em `docs/personagem-eragon-terceira-pessoa.md`.
 
-A dependência Ara é carregada pelo import map, com Three.js 0.160.0. O código do gerador é MIT e os dados de personagens vêm do MakeHuman sob CC0; as capturas de movimento são creditadas ao CMU Graphics Lab. Se o serviço externo falhar, a cena registra o erro e exibe um modelo provisório procedural, sem tratá-lo como o personagem final.
+A dependência Ara é carregada pelo import map, com Three.js 0.160.0. O código do gerador é MIT e os dados de personagens vêm do MakeHuman sob CC0; as capturas de movimento são creditadas ao CMU Graphics Lab. Se o serviço externo falhar, a cena exibe o erro e não substitui Eragon por um boneco provisório. O personagem usado tem 15 anos, conforme a apresentação oficial do primeiro livro.
