@@ -94,6 +94,14 @@ function collidesBuilding(x,z,r=jogador.radius+.22){
 }
 function isRiver(x,z){return nearRiver(x,z,-3);}
 function collides(x,z){return collidesBuilding(x,z)||isRiver(x,z)||Math.abs(x)>850||Math.abs(z)>900;}
+function cameraCollidesWithTree(x,z,padding=.20){
+  const trunks=window.CARVAHALL_TREE_COLLIDERS||[];
+  for(const trunk of trunks){
+    const dx=x-trunk.x,dz=z-trunk.z,r=trunk.radius+padding;
+    if(dx*dx+dz*dz<r*r)return true;
+  }
+  return false;
+}
 
 function createFallbackEragon(){
   const group=new THREE.Group();
@@ -284,7 +292,7 @@ function updateEragonVisual(dt){
   let safeFraction=1;
   for(let t=.12;t<=1.001;t+=.08){
     const sample=target.clone().lerp(desired,t);
-    if(collidesBuilding(sample.x,sample.z,.20)||sample.y<groundHeight(sample.x,sample.z)+.34){
+    if(collidesBuilding(sample.x,sample.z,.20)||cameraCollidesWithTree(sample.x,sample.z,.20)||sample.y<groundHeight(sample.x,sample.z)+.34){
       safeFraction=Math.max(.16,t-.10);break;
     }
   }
