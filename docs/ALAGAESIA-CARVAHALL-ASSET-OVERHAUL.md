@@ -4,7 +4,7 @@
 **Escopo autorizado pelo usuário:** elevar a qualidade de *todos* os elementos visíveis, do primeiro plano ao horizonte; nenhuma família visual deve permanecer como placeholder final.  
 **Direção artística já aprovada:** A+B — realismo cinematográfico naturalista com construção documental.  
 **Implantação aérea:** aprovada.  
-**Status:** seleção inicial aprovada pelo usuário em 2026-11-29. Pipeline de importação local criado; download/verificação dos mapas PBR está em execução no GitHub Actions. A integração inicial no `index.html` já aponta para os arquivos locais, mantendo os materiais procedurais como fallback até os downloads terminarem.
+**Status:** seleção inicial aprovada pelo usuário em 2026-11-29. Sete materiais Poly Haven CC0 foram baixados e verificados por MD5; 21 mapas PBR 2K (diffuse, roughness e normal OpenGL) estão versionados em `assets/polyhaven/`. O `index.html` aponta para os mapas locais e mantém os materiais procedurais como fallback. A validação automatizada pós-importação está em execução.
 
 ---
 
@@ -139,7 +139,7 @@ O usuário aprovou a seleção inicial Poly Haven CC0. O importador reprodutíve
 
 A primeira integração do runtime em `index.html` troca os mapas canvas de madeira, shingles, palha, terra e pedra por mapas locais diffuse, roughness e normal (OpenGL) assim que carregados. O material procedural continua como fallback se algum arquivo não existir. Esta é apenas a primeira camada de materiais: não substitui ainda geometria, árvores, arbustos, rochas hero, água, cataratas, céu, montanhas, horizonte ou Eragon.
 
-**Aprovação não equivale a QA:** a integração só será considerada concluída depois que o workflow baixar e validar os arquivos, o browser confirmar os caminhos, e os testes desktop/mobile passarem. A inspeção visual de cada família e distância ainda exige revisão do usuário.
+**Aprovação não equivale a QA:** o download e a verificação MD5 foram concluídos; a integração só será considerada tecnicamente validada depois que o browser confirmar os 21 mapas locais e os testes desktop/mobile passarem. A inspeção visual de cada família e distância ainda exige revisão do usuário.
 
 ## 8. Critérios para uma família ser considerada pronta
 
