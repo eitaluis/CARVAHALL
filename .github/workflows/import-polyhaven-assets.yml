@@ -1,0 +1,38 @@
+name: Import approved Poly Haven assets
+
+on:
+  push:
+    branches:
+      - alagaesia/carvahall-rebuild
+    paths:
+      - assets/import-manifest.json
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout approved branch
+        uses: actions/checkout@v4
+        with:
+          ref: alagaesia/carvahall-rebuild
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download and verify Poly Haven CC0 maps
+        run: python scripts/import-polyhaven-assets.py
+      - name: Commit local assets and provenance
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/polyhaven
+          if git diff --cached --quiet; then
+            echo "No asset changes."
+          else
+            git commit -m "Import approved Poly Haven CC0 PBR materials"
+            git push origin HEAD:alagaesia/carvahall-rebuild
+          fi
