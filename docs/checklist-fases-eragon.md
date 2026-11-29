@@ -223,14 +223,14 @@
 ## Fase 15 — Eragon jogável e câmera em terceira pessoa (build 20261128-12)
 
 ### Cânone e interpretação
-- [x] Manter Eragon com 16 anos, conforme a cronologia do primeiro romance.
+- [x] Manter Eragon com 15 anos, conforme a apresentação oficial do primeiro romance.
 - [x] Não declarar como canônicos rosto, cabelo, olhos ou cores de roupa que não são especificados com precisão no primeiro livro.
 - [x] Registrar a roupa de viagem e a aparência escolhida como interpretação visual reversível.
 
 ### Modelo e locomoção
 - [x] Integrar Ara 3D Gen 0.20.0 como gerador de personagem Three.js, usando o rig de jogo e somente os clipes necessários.
 - [x] Carregar repouso, caminhada, corrida e salto; desativar root motion para manter o controlador de movimento do projeto.
-- [x] Manter fallback procedural explicitamente identificado se a dependência externa falhar.
+- [x] Não exibir personagem substituto quando o modelo Ara falhar; manter erro explícito e permitir nova tentativa.
 - [x] Manter a câmera em terceira pessoa como padrão, com opção V para primeira pessoa.
 - [x] Implementar câmera amortecida com encurtamento do braço antes de atravessar paredes, troncos de árvores e relevo.
 - [x] Preservar colisões, minimapa, teletransportes e alternância do mercado.
@@ -249,7 +249,7 @@
 - [x] Remover o fallback procedural que fazia o boneco simples aparecer no lugar de Eragon.
 - [x] Exibir erro e permitir nova tentativa quando o gerador não responder.
 - [x] Adicionar verificação de malhas e triângulos para comprovar que o Ara 3D retornou um modelo humano.
-- [ ] Executar o teste Chromium e confirmar que o modelo Ara 3D carrega de fato.
+- [x] Executar o teste Chromium focado e confirmar o GLB Ara local em desktop e mobile, incluindo carregamento, clipes e alternância de câmera; a integração foi conferida também nos arquivos de produção. A renderização de todo o vale não faz parte desse teste focado.
 - [ ] Inspecionar rosto, cabelo, roupa e proporções no navegador.
 - [ ] Ajustar orientação e distância de câmera a partir da captura real.
 - [ ] Obter aprovação visual de Eragon antes da construção de Saphira.
@@ -286,3 +286,20 @@
 - [ ] Testar todos os ciclos no Chromium e inspecionar capturas antes de aprovar a fase.
 
 **Estado:** pesquisa e plano documentados; nenhum GLB de Saphira ou interação de montaria foi adicionado ao runtime nesta fase.
+
+
+## Fase 18 — pesquisa de aparência e aprovação visual de Eragon (29/11/2026)
+
+### Pesquisa e referências
+- [x] Recuperar a regra de escopo: primeiro romance *Eragon*; não usar a aparência da adaptação cinematográfica como padrão obrigatório.
+- [x] Confirmar a idade de 15 anos na apresentação oficial da editora.
+- [x] Conferir a documentação do projeto: rosto, olhos, cabelo e cores de roupa não são descritos com precisão suficiente para impor um modelo visual único.
+- [x] Consultar a edição ilustrada oficial e a galeria do ilustrador Sidharth Chaturvedi; registrar que se trata de uma interpretação visual oficial da edição, não de uma descrição literal do texto.
+- [x] Registrar a parametrização atual do Ara e a captura de corpo inteiro do GLB.
+- [ ] Capturar vistas neutras aproximadas de frente, perfil e costas para a aprovação visual.
+- [ ] Comparar duas opções de cabelo curto/irregular com o corte atual, usando apenas IDs suportados pelo Ara.
+- [ ] Revisar comprimento/volume da túnica, visibilidade das calças, botas e amarrações dos antebraços.
+- [ ] Aprovar uma direção visual antes de alterar os parâmetros Ara.
+- [ ] Regenerar as versões low/medium/high e validar o resultado em desktop e mobile após aprovação.
+
+**Estado:** pesquisa concluída; aguardando validação visual e aprovação do usuário. Nenhum parâmetro ou GLB foi alterado nesta fase.
