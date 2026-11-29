@@ -185,7 +185,7 @@ async function prepareEragon(){
     eragonRoot.visible=true;
     eragonJumping=false;
     activeEragonAction=null;
-    playEragonAnimation('idle',0);
+    playEragonAnimation('idle',.10);
     window.CARVAHALL_ERAGON_SOURCE='ara3d-glb';
     window.CARVAHALL_ERAGON_HEIGHT=eragonHeight;
     window.CARVAHALL_ERAGON_AGE=15;
@@ -252,7 +252,9 @@ function beginEragonJump(){
 function resumeEragonLocomotion(){
   if(!eragonMixer||!eragonCharacter)return;
   eragonJumping=false;
+  eragonJumpAction?.stop();
   activeEragonAction=null;
+  window.CARVAHALL_ERAGON_ACTIVE_ANIMATION=null;
 }
 function updatePlayer(dt){
   const forward=new THREE.Vector3(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
