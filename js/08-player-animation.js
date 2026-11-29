@@ -30,6 +30,12 @@ startEl.addEventListener('click',()=>{
     if(window.CARVAHALL_ERAGON_SOURCE==='error'&&!eragonLoading){
       setCharacterState('Tentando gerar Eragon novamente…');
       prepareEragon();
+      cameraMode='first-person';
+      window.CARVAHALL_CAMERA_MODE=cameraMode;
+      eragonRoot.visible=false;
+      document.body.classList.add('first-person');
+      const tp=document.getElementById('tp');
+      if(tp)tp.textContent='Exploração em primeira pessoa · Eragon está sendo regenerado';
     }else if(window.CARVAHALL_ERAGON_SOURCE==='loading'){
       setCharacterState('Aguarde o carregamento do modelo real de Eragon…');
       return;
