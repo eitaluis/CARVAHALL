@@ -1,7 +1,7 @@
 # ALAGAESIA — Visual research board: Carvahall reset
 
 **Date:** 2026-11-28  
-**Status:** research assembled; no visual direction or layout approved; no visual assets integrated.  
+**Status:** Direction A+B explicitly approved by the user on 2026-11-28; aerial layout still awaiting approval; no visual assets integrated.  
 **Project:** CARVAHALL / Palancar Valley / *Eragon*
 
 ## 1. Literary foundation
@@ -158,7 +158,7 @@ No code or asset from these repositories has been copied or integrated. These ar
 
 **Not suitable as the runtime or main scene:** it is a separate local generation workbench, not a drop-in village engine. AI-generated geometry can need manual corrections and must never bypass the ALAGAESIA approval gate.
 
-## 6. Proposed visual directions for approval
+## 6. Visual direction — APPROVED 2026-11-28
 
 The book fixes the architectural and geographic vocabulary, but it does not prescribe the game's rendering style. The directions below are art-direction options, not new canon.
 
@@ -184,9 +184,9 @@ The book fixes the architectural and geographic vocabulary, but it does not pres
 - Softer texture transitions and slightly more expressive color/light while keeping realistic proportions, log construction and the dry/open valley.
 - Kena is only an art-direction reference for coherence and silhouette clarity; its architecture, saturated greens and magical details do not carry over.
 
-**Recommendation:** Direction A, with the construction and spatial restraint of Direction B. In other words: cinematic rendering quality, but architecture and settlement logic disciplined by the text and real construction references.
+**USER APPROVAL: A+B.** Direction A's cinematic naturalism is approved together with Direction B's documentary construction restraint. In practice: photorealistic/cinematic environmental quality, realistic scale and PBR materials, with architecture and settlement logic disciplined by the book and real construction references. The approval does not approve any specific asset, building design, layout coordinate or prototype.
 
-## 7. What the next visual gate must decide
+## 7. Next gate — aerial settlement layout
 
 Before any scene geometry is built, present and approve:
 
