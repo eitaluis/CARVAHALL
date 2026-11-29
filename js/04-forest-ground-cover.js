@@ -141,7 +141,7 @@ const treeClusters=[
   [-310,-310],[-500,-590],[405,-365],[690,-470],
   [-430,315],[520,315],[-520,670],[560,680]
 ];
-const treeCount=520;
+const treeCount=qaMode?80:520;
 const trunkInst=new THREE.InstancedMesh(trunkGeo,trunkMat,treeCount);
 const crownInsts=firCrownGeos.map(geo=>new THREE.InstancedMesh(geo,crownMat,treeCount));
 const crownCounts=[0,0,0];
@@ -257,7 +257,7 @@ function villageGrassBlocked(x,z){
   }
   return false;
 }
-const grassCount=14200;
+const grassCount=qaMode?900:14200;
 const grassInst=new THREE.InstancedMesh(grassGeo,grassMat,grassCount);
 const grassDummy=new THREE.Object3D();
 let grassPlaced=0;
@@ -306,9 +306,10 @@ function makeBramble(){
 }
 const shrubGeo=makeBramble();
 const shrubMat=new THREE.MeshStandardMaterial({color:0x71744c,roughness:1,side:THREE.DoubleSide});
-const shrubs=new THREE.InstancedMesh(shrubGeo,shrubMat,520);
+const shrubCount=qaMode?80:520;
+const shrubs=new THREE.InstancedMesh(shrubGeo,shrubMat,shrubCount);
 let shrubPlaced=0;
-for(let i=0;i<520;i++){
+for(let i=0;i<shrubCount;i++){
   let x,z;
   if(i<280){
     const a=rnd()*Math.PI*2,rad=27+Math.sqrt(rnd())*135;
