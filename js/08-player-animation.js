@@ -126,10 +126,10 @@ async function prepareEragon(){
     if(typeof window.CARVAHALL_GLTFLoader!=='function'){
       throw new Error('GLTFLoader do Three.js não foi carregado.');
     }
-    // O Ara medium mantém anatomia/rig e os quatro clipes, com entrada mais rápida.
-    // O GLB high fica versionado para uma futura promoção progressiva, sem bloquear o início.
-    const detail='medium';
-    const url='./assets/characters/generated/medium/eragon.glb?v=20261129-ara2';
+    // O Ara low prioriza abrir rapidamente sem perder o rig humano nem os quatro clipes.
+    // Medium e high permanecem versionados para futura melhoria de detalhe.
+    const detail='low';
+    const url='./assets/characters/generated/low/eragon.glb?v=20261129-ara3';
     window.CARVAHALL_ERAGON_DETAIL=detail;
     window.CARVAHALL_ERAGON_URL=url;
     const loader=new window.CARVAHALL_GLTFLoader();
