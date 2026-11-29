@@ -109,8 +109,8 @@ jobs:
             }
           }
           if (report.meshes < 1) throw new Error('Optimized Ara model has no meshes');
-          if (report.extensionsRequired.includes('EXT_meshopt_compression')) {
-            throw new Error('Unexpected Meshopt extension in the WebP-only delivery variant');
+          if (!report.extensionsRequired.includes('EXT_meshopt_compression')) {
+            throw new Error('Expected EXT_meshopt_compression in the optimized Ara GLB');
           }
           NODE
       - name: Record generation provenance and hashes
