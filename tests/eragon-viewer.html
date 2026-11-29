@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carvahall — Ara Eragon validation</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#20241f;color:#eee;font:14px Arial,sans-serif}
+#view{width:100%;height:100%;display:block}
+#status{position:fixed;left:12px;top:12px;padding:10px 12px;background:#171b18dd;border:1px solid #88734f;border-radius:6px;z-index:2;font:12px/1.45 monospace;max-width:420px}
+</style>
+</head>
+<body>
+<div id="status">Carregando Eragon Ara 3D…</div>
+<canvas id="view"></canvas>
+<script type="module">
+import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
+import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js";
+
+const canvas=document.querySelector("#view");
+const status=document.querySelector("#status");
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x8b9690);
+scene.fog=new THREE.Fog(0x8b9690,18,50);
+const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,100);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));
+renderer.setSize(innerWidth,innerHeight,false);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+scene.add(new THREE.HemisphereLight(0xe8ece9,0x554c3e,2));
+const key=new THREE.DirectionalLight(0xffe5c5,2.2);key.position.set(-3,7,5);scene.add(key);
+const fill=new THREE.DirectionalLight(0xc0d5df,.7);fill.position.set(4,4,-4);scene.add(fill);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({color:0x887a60,roughness:1}));
+floor.rotation.x=-Math.PI/2;floor.position.y=-.025;scene.add(floor);
+const root=new THREE.Group();root.name="Eragon Ara 3D";root.visible=false;scene.add(root);
+let mixer=null,actions={},active=null;
+const normalize=v=>String(v).toLowerCase().replace(/[^a-z0-9]/g,"");
+function play(name){
+ const next=actions[name];if(!next)throw new Error("Missing animation: "+name);
+ if(active===next){window.CARVAHALL_ERAGON_ACTIVE_ANIMATION=name;return}
+ next.reset();next.enabled=true;next.setEffectiveWeight(1);next.setEffectiveTimeScale(1);
+ if(name==="jump"){next.setLoop(THREE.LoopOnce,1);next.clampWhenFinished=true}
+ else{next.setLoop(THREE.LoopRepeat,Infinity);next.clampWhenFinished=false}
+ next.fadeIn(.08).play();if(active)active.fadeOut(.08);active=next;
+ window.CARVAHALL_ERAGON_ACTIVE_ANIMATION=name;
+}
+function setCamera(mode){
+ window.CARVAHALL_CAMERA_MODE=mode;
+ if(mode==="third-person"){
+  root.visible=true;
+  const target=new THREE.Vector3(0,window.CARVAHALL_ERAGON_HEIGHT*.62,0);
+  camera.position.set(2.8,window.CARVAHALL_ERAGON_HEIGHT*.78,4.6);
+  camera.lookAt(target);
+ }else{root.visible=false;camera.position.set(0,1.52,.05);camera.lookAt(0,1.5,-1)}
+}
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.05);
+ if(mixer)mixer.update(dt);
+ renderer.render(scene,camera);
+ window.CARVAHALL_RENDERED_FRAMES++;
+}
+const clock=new THREE.Clock();
+window.CARVAHALL_RUNTIME_ERRORS=[];
+window.CARVAHALL_GLTFLoader=GLTFLoader;
+window.CARVAHALL_MESHOPT_DECODER=MeshoptDecoder;
+window.CARVAHALL_ARA_VERSION="0.20.0";
+window.CARVAHALL_ARA_AGE=15;
+window.CARVAHALL_ARA_SOURCE="https://github.com/olatunde85/3d-gen";
+window.CARVAHALL_ERAGON_READY=false;
+window.CARVAHALL_ERAGON_SOURCE="loading";
+window.CARVAHALL_RENDERED_FRAMES=0;
+window.CARVAHALL_API={play,setCamera,root,camera};
+try{
+ const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+ const gltf=await loader.loadAsync("../assets/characters/generated/low/eragon.glb?v=20261129-ara5");
+ if(!gltf.scene)throw new Error("Ara GLB has no scene");
+ const model=gltf.scene;model.updateMatrixWorld(true);
+ const bounds=new THREE.Box3().setFromObject(model);
+ const height=bounds.max.y-bounds.min.y;
+ if(!(height>1.1&&height<2.5))throw new Error("Invalid character height: "+height);
+ let meshes=0,triangles=0;
+ model.traverse(obj=>{if(obj.isMesh&&obj.geometry?.attributes?.position){meshes++;triangles+=obj.geometry.index?obj.geometry.index.count/3:obj.geometry.attributes.position.count/3;obj.castShadow=true}});
+ if(meshes<1||triangles<5000)throw new Error("Ara model geometry is incomplete");
+ model.position.y-=bounds.min.y;root.add(model);
+ mixer=new THREE.AnimationMixer(model);
+ const clips=gltf.animations||[];
+ const clipFor=id=>clips.find(clip=>{const n=normalize(clip.name);return n===id||n.endsWith(id)});
+ for(const id of ["idle","walk","run","jump"]){const clip=clipFor(id);if(!clip)throw new Error("Missing Ara clip "+id+"; found: "+clips.map(c=>c.name).join(","));actions[id]=mixer.clipAction(clip)}
+ window.CARVAHALL_ERAGON_READY=true;
+ window.CARVAHALL_ERAGON_SOURCE="ara3d-glb";
+ window.CARVAHALL_ERAGON_DETAIL="low";
+ window.CARVAHALL_ERAGON_HEIGHT=height;
+ window.CARVAHALL_ERAGON_MESH_COUNT=meshes;
+ window.CARVAHALL_ERAGON_TRIANGLES=Math.round(triangles);
+ window.CARVAHALL_ERAGON_CLIPS=clips.map(c=>c.name);
+ window.CARVAHALL_ERAGON_MODEL=root;
+ setCamera("third-person");play("idle");
+ status.textContent="Eragon · Ara 3D 0.20.0 · 15 anos · "+height.toFixed(2)+" m · "+Math.round(triangles).toLocaleString()+" tris · terceira pessoa";
+}catch(error){
+ window.CARVAHALL_ERAGON_SOURCE="error";window.CARVAHALL_ERAGON_ERROR=error.stack||String(error);
+ window.CARVAHALL_RUNTIME_ERRORS.push(window.CARVAHALL_ERAGON_ERROR);
+ status.textContent="ERRO: "+error.message;console.error(error);
+}
+window.addEventListener("error",e=>window.CARVAHALL_RUNTIME_ERRORS.push(e.message));
+window.addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false)});
+animate();
+</script>
+</body>
+</html>
