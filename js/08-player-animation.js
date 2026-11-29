@@ -133,6 +133,7 @@ async function prepareEragon(){
     window.CARVAHALL_ERAGON_DETAIL=detail;
     window.CARVAHALL_ERAGON_URL=url;
     const loader=new window.CARVAHALL_GLTFLoader();
+    if(window.CARVAHALL_MESHOPT_DECODER)loader.setMeshoptDecoder(window.CARVAHALL_MESHOPT_DECODER);
     const gltf=await Promise.race([
       loader.loadAsync(url),
       new Promise((_,reject)=>setTimeout(()=>reject(new Error('O GLB local de Eragon não respondeu em 30 segundos.')),30000))
