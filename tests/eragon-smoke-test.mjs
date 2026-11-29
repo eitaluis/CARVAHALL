@@ -52,6 +52,28 @@ try{
    const active=await page.evaluate(()=>window.CARVAHALL_ERAGON_ACTIVE_ANIMATION);
    if(active!==id)throw new Error(profile.name+": clip did not activate "+id+"; active="+active);
   }
+  // Capture neutral, full-body reference views of the same Ara GLB for visual approval.
+  await page.evaluate(()=>{
+   const camera=window.CARVAHALL_API.camera;
+   camera.fov=38;camera.updateProjectionMatrix();
+   const h=window.CARVAHALL_ERAGON_HEIGHT;
+   const targetY=h*.52, distance=3.15, cameraY=h*.66;
+   window.CARVAHALL_API.play("idle");
+   window.CARVAHALL_REFERENCE_VIEW=(name)=>{
+    const pos={
+     front:[0,cameraY,distance],
+     profile:[distance,cameraY,0],
+     back:[0,cameraY,-distance]
+    }[name];
+    camera.position.set(pos[0],pos[1],pos[2]);
+    camera.lookAt(0,targetY,0);
+   };
+  });
+  for(const view of ["front","profile","back"]){
+   await page.evaluate(name=>window.CARVAHALL_REFERENCE_VIEW(name),view);
+   await new Promise(resolve=>setTimeout(resolve,350));
+   await page.locator("#view").screenshot({path:"artifacts/eragon-ara-"+profile.name+"-"+view+".png"});
+  }
   await page.evaluate(()=>window.CARVAHALL_API.setCamera("first-person"));
   const fp=await page.evaluate(()=>({mode:window.CARVAHALL_CAMERA_MODE,visible:window.CARVAHALL_ERAGON_MODEL.visible}));
   if(fp.mode!=="first-person"||fp.visible)throw new Error(profile.name+": first-person toggle failed");
