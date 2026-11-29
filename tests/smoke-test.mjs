@@ -141,7 +141,7 @@ try {
   page.on("pageerror", error => pageErrors.push(error.message));
   page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
   await waitForGame(page, "desktop");
-  const desktop = await inspectEragon(page, "medium", "Desktop");
+  const desktop = await inspectEragon(page, "low", "Desktop");
   await capture(page, "artifacts/carvahall-eragon-ara-desktop-before-start.png");
 
   await page.locator("#start").click();
@@ -182,7 +182,7 @@ try {
   const mobileErrors = [];
   mobilePage.on("pageerror", error => mobileErrors.push(error.message));
   await waitForGame(mobilePage, "mobile-landscape");
-  const mobile = await inspectEragon(mobilePage, "medium", "Mobile landscape");
+  const mobile = await inspectEragon(mobilePage, "low", "Mobile landscape");
   await mobilePage.locator("#start").tap();
   await mobilePage.waitForFunction(() => getComputedStyle(document.querySelector("#start")).display === "none", { timeout: 5000 });
   await capture(mobilePage, "artifacts/carvahall-eragon-ara-mobile-landscape.png");
