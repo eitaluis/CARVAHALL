@@ -1,165 +1,138 @@
 import { chromium } from "playwright";
 import { spawn } from "node:child_process";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 
 const baseURL = "http://127.0.0.1:4173";
-const saveCanvas = async (page, path) => {
-  const dataUrl = await page.locator("canvas.webgl").evaluate(canvas => canvas.toDataURL("image/png"));
-  const encoded = dataUrl.split(",")[1];
-  if (!encoded) throw new Error("O canvas não retornou uma imagem PNG.");
-  await writeFile(path, Buffer.from(encoded, "base64"));
-};
-const server = spawn(
-  "python3",
-  ["-m", "http.server", "4173", "--bind", "127.0.0.1"],
-  { stdio: "ignore" }
-);
-
+const server = spawn("python3", ["-m", "http.server", "4173", "--bind", "127.0.0.1"], { stdio: "ignore" });
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 let browser;
+
+async function waitForScene(page, label) {
+  const response = await page.goto(baseURL + "/?qa=1&mode=" + encodeURIComponent(label), {
+    waitUntil: "domcontentloaded",
+    timeout: 60000
+  });
+  if (!response || !response.ok()) throw new Error(label + ": HTML não respondeu corretamente.");
+  await page.waitForFunction(() => window.CARVAHALL_READY === true, { timeout: 60000 });
+  await page.waitForFunction(() => window.CARVAHALL_RENDERED_FRAMES >= 12, { timeout: 30000 });
+  await sleep(500);
+}
+
+async function checkNoErrors(page, label, pageErrors, consoleErrors) {
+  const runtimeErrors = await page.evaluate(() => window.CARVAHALL_RUNTIME_ERRORS || []);
+  if (runtimeErrors.length || pageErrors.length || consoleErrors.length) {
+    throw new Error(label + ": erros detectados: " + JSON.stringify({ runtimeErrors, pageErrors, consoleErrors }));
+  }
+}
+
+async function saveCanvas(page, path) {
+  await page.locator("#scene").screenshot({ path });
+}
 
 try {
   await mkdir("artifacts", { recursive: true });
   await sleep(900);
-
   browser = await chromium.launch({
     headless: true,
-    args: [
-      "--no-sandbox",
-      "--enable-webgl",
-      "--ignore-gpu-blocklist",
-      "--use-gl=angle",
-      "--use-angle=swiftshader"
-    ]
+    args: ["--no-sandbox", "--enable-webgl", "--ignore-gpu-blocklist", "--use-gl=angle", "--use-angle=swiftshader"]
   });
 
-  const page = await browser.newPage({
-    viewport: { width: 1600, height: 900 },
-    deviceScaleFactor: 1
-  });
+  // Desktop: overview, first-person movement, jump, POI shortcuts and minimap.
+  const desktop = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 });
+  const desktopPageErrors = [];
+  const desktopConsoleErrors = [];
+  desktop.on("pageerror", error => desktopPageErrors.push(error.message));
+  desktop.on("console", message => { if (message.type() === "error") desktopConsoleErrors.push(message.text()); });
 
-  const pageErrors = [];
-  const consoleErrors = [];
-  page.on("pageerror", error => pageErrors.push(error.message));
-  page.on("console", message => {
-    if (message.type() === "error") consoleErrors.push(message.text());
-  });
-
-  const response = await page.goto(baseURL + "?qa=1", {
-    waitUntil: "domcontentloaded",
-    timeout: 60000
-  });
-  if (!response || !response.ok()) {
-    throw new Error("A página local não respondeu corretamente.");
-  }
-
-  await page.waitForFunction(() => window.CARVAHALL_READY === true, {
-    timeout: 60000
-  });
-  // Dá tempo para o primeiro frame e coleta diagnóstico mesmo se o loop travar.
-  await sleep(5000);
-  const earlyDiagnostics = await page.evaluate(() => ({
+  await waitForScene(desktop, "desktop");
+  const overview = await desktop.evaluate(() => ({
     ready: window.CARVAHALL_READY,
-    loadedModules: window.CARVAHALL_LOADED_MODULES || [],
-    frames: window.CARVAHALL_RENDERED_FRAMES || 0,
-    runtimeErrors: window.CARVAHALL_RUNTIME_ERRORS || [],
-    canvas: (() => {
-      const element = document.querySelector("canvas.webgl");
-      return element ? { width: element.width, height: element.height } : null;
-    })()
-  }));
-  if (earlyDiagnostics.frames < 3) {
-    throw new Error("A cena não iniciou o loop de renderização: " + JSON.stringify({
-      ...earlyDiagnostics,
-      pageErrors,
-      consoleErrors
-    }));
-  }
-
-  const initial = await page.evaluate(() => ({
-    ready: window.CARVAHALL_READY,
-    loadedModules: window.CARVAHALL_LOADED_MODULES || [],
-    frames: window.CARVAHALL_RENDERED_FRAMES || 0,
-    stats: window.CARVAHALL_RENDER_STATS || null,
-    runtimeErrors: window.CARVAHALL_RUNTIME_ERRORS || [],
-    marketVisible: window.CARVAHALL_MARKET_VISIBLE,
-    canvas: (() => {
-      const element = document.querySelector("canvas.webgl");
-      return element ? { width: element.width, height: element.height } : null;
-    })()
-  }));
-
-  if (initial.loadedModules.length !== 9) {
-    throw new Error("Nem todos os nove módulos foram carregados: " + initial.loadedModules.length);
-  }
-  if (!initial.canvas || initial.canvas.width < 100 || initial.canvas.height < 100) {
-    throw new Error("Canvas WebGL ausente ou sem dimensões válidas.");
-  }
-  if (!initial.stats || initial.stats.drawCalls < 1 || initial.stats.triangles < 1) {
-    throw new Error("O loop executou, mas não há geometria 3D reportada no frame.");
-  }
-  if (initial.runtimeErrors.length || pageErrors.length) {
-    throw new Error("Erros de execução: " + JSON.stringify({
-      runtimeErrors: initial.runtimeErrors,
-      pageErrors
-    }));
-  }
-
-  // Captura da cena-base, sem o cartão inicial.
-  await page.locator("#start").evaluate(element => {
-    element.style.display = "none";
-  });
-  await sleep(1200);
-  await saveCanvas(page, "artifacts/carvahall-evening.png");
-
-  // Capturas internas: os quatro estabelecimentos precisam ter teto, paredes,
-  // chão e mobiliário legível a partir da posição de exploração.
-  const interiors = [
-    ["Taverna (nome não indicado)", "carvahall-interior-tavern.png"],
-    ["Açougue de Sloan", "carvahall-interior-butcher.png"],
-    ["Forja de Horst", "carvahall-interior-forge.png"],
-    ["Tanoaria de Gedric", "carvahall-interior-tannery.png"]
-  ];
-  for (const [buildingName, fileName] of interiors) {
-    await page.evaluate(name => {
-      const building = BUILDINGS.find(item => item.name === name);
-      if (!building) throw new Error("Construção não encontrada para captura: " + name);
-      placePlayer(building.x, building.z, building.rot, 0);
-    }, buildingName);
-    await sleep(700);
-    await saveCanvas(page, "artifacts/" + fileName);
-  }
-
-  // Captura frontal da catarata a partir do vale, olhando para a escarpa.
-  await page.evaluate(() => placePlayer(-96, -505, .36, .20));
-  await sleep(900);
-  await saveCanvas(page, "artifacts/carvahall-waterfall.png");
-
-  // Ativa a feira e avança os pontos até a área do acampamento.
-  await page.keyboard.press("t");
-  await page.waitForFunction(() => window.CARVAHALL_MARKET_VISIBLE === true, {
-    timeout: 5000
-  });
-  for (let i = 0; i < 4; i++) await page.keyboard.press("m");
-  await sleep(1600);
-  await saveCanvas(page, "artifacts/carvahall-winter-market.png");
-
-  const finalState = await page.evaluate(() => ({
-    marketVisible: window.CARVAHALL_MARKET_VISIBLE,
     frames: window.CARVAHALL_RENDERED_FRAMES,
-    stats: window.CARVAHALL_RENDER_STATS
+    stats: window.CARVAHALL_RENDER_STATS,
+    canvas: { width: document.querySelector("#scene").width, height: document.querySelector("#scene").height }
   }));
-
-  if (pageErrors.length) {
-    throw new Error("Erros de página: " + JSON.stringify(pageErrors));
+  if (!overview.stats || overview.stats.drawCalls < 1 || overview.stats.triangles < 1000) {
+    throw new Error("Desktop: a cena não produziu geometria 3D válida: " + JSON.stringify(overview));
   }
+  if (overview.canvas.width < 100 || overview.canvas.height < 100) throw new Error("Desktop: canvas sem dimensões.");
+  await saveCanvas(desktop, "artifacts/carvahall-prototype-overview.png");
+
+  await desktop.locator("#enter").click();
+  await desktop.waitForFunction(() => window.CARVAHALL_API && window.CARVAHALL_API.getPlayer().started);
+  const beforeMove = await desktop.evaluate(() => window.CARVAHALL_API.getPlayer());
+  await desktop.keyboard.down("w");
+  await sleep(650);
+  await desktop.keyboard.up("w");
+  const afterMove = await desktop.evaluate(() => window.CARVAHALL_API.getPlayer());
+  if (Math.hypot(afterMove.x - beforeMove.x, afterMove.z - beforeMove.z) < 1) {
+    throw new Error("Desktop: WASD não moveu o jogador.");
+  }
+
+  await desktop.keyboard.press("Space");
+  await sleep(130);
+  const duringJump = await desktop.evaluate(() => window.CARVAHALL_API.getPlayer().jumpHeight);
+  if (!(duringJump > 0.2)) throw new Error("Desktop: o pulo não ganhou altura; altura=" + duringJump);
+  await sleep(850);
+  const afterJump = await desktop.evaluate(() => window.CARVAHALL_API.getPlayer().jumpHeight);
+  if (afterJump > 0.05) throw new Error("Desktop: o jogador não voltou ao chão; altura=" + afterJump);
+
+  await desktop.keyboard.press("h");
+  const atVillage = await desktop.evaluate(() => window.CARVAHALL_API.getPlayer());
+  if (Math.abs(atVillage.x - 65) > 0.1 || Math.abs(atVillage.z - 35) > 0.1) {
+    throw new Error("Desktop: atalho H não levou ao centro da vila: " + JSON.stringify(atVillage));
+  }
+  await desktop.keyboard.press("Tab");
+  const mapHidden = await desktop.locator("#mapBox").evaluate(el => getComputedStyle(el).display === "none");
+  if (!mapHidden) throw new Error("Desktop: Tab não ocultou o minimapa.");
+  await desktop.keyboard.press("Tab");
+  await sleep(900);
+  await saveCanvas(desktop, "artifacts/carvahall-prototype-first-person.png");
+  await checkNoErrors(desktop, "Desktop", desktopPageErrors, desktopConsoleErrors);
+
+  // Mobile landscape: same scene, touch UI and landscape guidance.
+  const mobileContext = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true
+  });
+  const mobile = await mobileContext.newPage();
+  const mobilePageErrors = [];
+  const mobileConsoleErrors = [];
+  mobile.on("pageerror", error => mobilePageErrors.push(error.message));
+  mobile.on("console", message => { if (message.type() === "error") mobileConsoleErrors.push(message.text()); });
+
+  await waitForScene(mobile, "mobile-landscape");
+  const mobileUI = await mobile.evaluate(() => ({
+    ready: window.CARVAHALL_READY,
+    frames: window.CARVAHALL_RENDERED_FRAMES,
+    stats: window.CARVAHALL_RENDER_STATS,
+    controls: getComputedStyle(document.querySelector("#mobileControls")).display,
+    rotate: getComputedStyle(document.querySelector("#mobileRotate")).display,
+    map: getComputedStyle(document.querySelector("#mapBox")).display
+  }));
+  if (mobileUI.controls === "none") throw new Error("Mobile: os controles de toque não apareceram em 844×390.");
+  if (mobileUI.rotate !== "none") throw new Error("Mobile: o aviso de girar o aparelho apareceu em landscape.");
+  if (!mobileUI.stats || mobileUI.stats.drawCalls < 1 || mobileUI.stats.triangles < 1000) {
+    throw new Error("Mobile: cena 3D sem geometria: " + JSON.stringify(mobileUI));
+  }
+  await mobile.locator("#enter").tap();
+  await mobile.waitForFunction(() => window.CARVAHALL_API && window.CARVAHALL_API.getPlayer().started);
+  await sleep(1000);
+  await saveCanvas(mobile, "artifacts/carvahall-prototype-mobile-landscape.png");
+  await checkNoErrors(mobile, "Mobile", mobilePageErrors, mobileConsoleErrors);
 
   console.log(JSON.stringify({
     result: "PASS",
-    initial,
-    finalState,
-    consoleErrors
+    desktop: overview,
+    movement: { before: beforeMove, after: afterMove },
+    jump: { peakSample: duringJump, landedHeight: afterJump },
+    shortcutH: atVillage,
+    mobile: mobileUI
   }, null, 2));
+
+  await mobileContext.close();
+  await desktop.close();
 } catch (error) {
   console.error(error);
   process.exitCode = 1;
