@@ -175,6 +175,29 @@ const foamMat=new THREE.MeshBasicMaterial({color:0xe4e0cf,transparent:true,opaci
 const warmWindow=new THREE.MeshStandardMaterial({color:0xffd58a,emissive:0xffaa50,emissiveIntensity:1.3,roughness:.4});
 const darkWindow=new THREE.MeshStandardMaterial({color:0x493c2c,roughness:.9});
 const smokeMaterial=new THREE.MeshBasicMaterial({color:0xdcd8cc,transparent:true,opacity:.28,depthWrite:false});
+function loadLocalPbr(material, assetId, repeatX=1, repeatY=1){
+ const base="./assets/polyhaven/"+assetId+"/";
+ const loader=new THREE.TextureLoader();
+ const configure=(texture,isColor)=>{
+  texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+  texture.repeat.set(repeatX,repeatY);
+  texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  if(isColor)texture.colorSpace=THREE.SRGBColorSpace;
+  return texture;
+ };
+ loader.load(base+"diffuse.jpg",texture=>{material.map=configure(texture,true);material.color.set(0xffffff);material.needsUpdate=true;},undefined,err=>console.warn("PBR diffuse unavailable:",assetId,err));
+ loader.load(base+"rough.jpg",texture=>{material.roughnessMap=configure(texture,false);material.roughness=1;material.needsUpdate=true;},undefined,err=>console.warn("PBR roughness unavailable:",assetId,err));
+ loader.load(base+"normal.jpg",texture=>{material.normalMap=configure(texture,false);material.normalScale.set(.55,.55);material.needsUpdate=true;},undefined,err=>console.warn("PBR normal unavailable:",assetId,err));
+}
+
+loadLocalPbr(timber,"rough_wood",2,1);
+loadLocalPbr(timberDark,"rough_wood",2,1);
+loadLocalPbr(roofShingle,"roof_planks",2,2);
+loadLocalPbr(roofThatch,"riet_01",2,2);
+loadLocalPbr(dirt,"dirt",7,7);
+loadLocalPbr(stone,"rock_ground",2,2);
+loadLocalPbr(rockMaterial,"rock_face",2,2);
+
 
 function terrainGeometry(x0,z0,x1,z1,segmentsX,segmentsZ,plateau=false){
  const positions=[],colors=[],indices=[];
