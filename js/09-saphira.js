@@ -375,7 +375,7 @@
     cameraMode='third-person'; window.CARVAHALL_CAMERA_MODE=cameraMode;
     document.body.classList.remove('first-person');
     scene.updateMatrixWorld(true); saphiraRoot.updateMatrixWorld(true);
-    saphiraRoot.add(eragonRoot);
+    riderSocket.add(eragonRoot);
     eragonRoot.position.set(0,-Math.max(.68,eragonHeight*.50),-.12);
     eragonRoot.rotation.set(0,Math.PI,0);
     eragonRoot.scale.setScalar(.92); eragonRoot.visible=true;
@@ -436,6 +436,7 @@
     if (!mounted) {
       const distance=Math.hypot(jogador.pos.x-saphiraRoot.position.x,jogador.pos.z-saphiraRoot.position.z);
       if (distance<12 && window.CARVAHALL_ERAGON_READY) setPrompt('E — Montar em Saphira',true);
+      if (mobileMountButton) mobileMountButton.textContent=distance<12?'MONTAR':'IR ATÉ SAPHIRA';
       else if (lastHudText==='E — Montar em Saphira') setPrompt('',false);
       return;
     }
@@ -607,7 +608,7 @@
   mobileMountButton.addEventListener('click',()=>{
     if (!loaded) return;
     if (mounted) {
-      if (flightState==='grounded') dismountSaphira();
+      if (flightState==='grounded') { dismountSaphira(); mobileMountButton.textContent='IR ATÉ SAPHIRA'; }
       else setPrompt('Pouse Saphira para desmontar',true);
     } else {
       const distance=Math.hypot(jogador.pos.x-saphiraRoot.position.x,jogador.pos.z-saphiraRoot.position.z);
