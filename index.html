@@ -42,7 +42,7 @@ button.primary{background:#b18a55;color:#1f211e;border-color:#d9bc8d}
 #toast{position:absolute;left:50%;top:22%;transform:translate(-50%,-10px);z-index:8;opacity:0;transition:.25s;font:12px Arial,sans-serif;color:#fff0d4;background:rgba(26,29,25,.82);border:1px solid var(--line);padding:10px 16px;border-radius:20px;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #mapBox.hidden{display:none}
-@media(max-width:800px){
+@media(max-width:900px){
  #topbar{left:12px;top:10px}#topbar h1{font-size:17px}#topbar p{font-size:9px}
  #hud{display:none}#mapBox{width:116px;height:116px;right:10px;top:10px;bottom:auto;border-radius:9px}
  #mapCaption{font-size:7px}#prompt{bottom:12px;font-size:9px;padding:7px 11px;max-width:78vw;overflow:hidden;text-overflow:ellipsis}
@@ -50,7 +50,7 @@ button.primary{background:#b18a55;color:#1f211e;border-color:#d9bc8d}
  #mobileControls{display:block}
  #introCard{margin:0;width:min(530px,94vw)}#introCard h2{font-size:42px}#introCard p{font-size:12px}
 }
-@media(orientation:portrait) and (max-width:800px){
+@media(orientation:portrait) and (max-width:900px){
  #mobileRotate{display:flex}
 }
 </style>
@@ -107,7 +107,7 @@ scene.background=new THREE.Color(0xb6b8ad);
 scene.fog=new THREE.FogExp2(0xc6c1b1,0.00142);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1800);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"high-performance"});
-const isMobile=matchMedia("(max-width: 800px)").matches;
+const isMobile=matchMedia("(max-width: 900px), (pointer: coarse)").matches;
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,isMobile?1.35:1.7));
 renderer.setSize(innerWidth,innerHeight,false);
 renderer.shadowMap.enabled=true;
@@ -516,7 +516,7 @@ function animate(now){
 window.addEventListener("error",e=>reportError(e.error||e.message));
 window.addEventListener("unhandledrejection",e=>reportError(e.reason));
 window.addEventListener("resize",()=>{
- camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(max-width: 800px)").matches?1.35:1.7));renderer.setSize(innerWidth,innerHeight,false);
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(max-width: 900px), (pointer: coarse)").matches?1.35:1.7));renderer.setSize(innerWidth,innerHeight,false);
 });
 drawMap();
 requestAnimationFrame(animate);
