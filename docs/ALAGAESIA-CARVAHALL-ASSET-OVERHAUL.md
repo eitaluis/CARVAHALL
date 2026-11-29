@@ -4,7 +4,7 @@
 **Escopo autorizado pelo usuário:** elevar a qualidade de *todos* os elementos visíveis, do primeiro plano ao horizonte; nenhuma família visual deve permanecer como placeholder final.  
 **Direção artística já aprovada:** A+B — realismo cinematográfico naturalista com construção documental.  
 **Implantação aérea:** aprovada.  
-**Status:** inventário e primeira pesquisa de candidatos concluídos; assets ainda não baixados nem integrados. As opções desta prancha precisam ser aprovadas antes da integração.
+**Status:** seleção inicial aprovada pelo usuário em 2026-11-29. Pipeline de importação local criado; download/verificação dos mapas PBR está em execução no GitHub Actions. A integração inicial no `index.html` já aponta para os arquivos locais, mantendo os materiais procedurais como fallback até os downloads terminarem.
 
 ---
 
@@ -133,7 +133,15 @@ Os modelos de árvores acima são bons exemplos de por que “gratuito e CC0” 
 - Preservar a mesma composição e conteúdo do mundo em desktop/mobile; apenas qualidade adaptativa de LOD/resolução/sombras e UI pode variar tecnicamente, sem criar uma vila diferente.
 - Criar manifest de assets com autor, URL, licença exata, hash, formato, dimensão física, triângulos, textura/resolução, LOD e objeto/família que usa o asset.
 
-## 7. Critérios para uma família ser considerada pronta
+## 7. Integração inicial aprovada (2026-11-29)
+
+O usuário aprovou a seleção inicial Poly Haven CC0. O importador reprodutível está em `scripts/import-polyhaven-assets.py`; o workflow `.github/workflows/import-polyhaven-assets.yml` baixa as variantes 2K JPG pela API oficial, confere MD5 e grava os arquivos localmente em `assets/polyhaven/`, além de gerar `assets/polyhaven/manifest.json` com autor, URL, resolução, bytes e hash. O manifesto aprovado de importação está em `assets/import-manifest.json`.
+
+A primeira integração do runtime em `index.html` troca os mapas canvas de madeira, shingles, palha, terra e pedra por mapas locais diffuse, roughness e normal (OpenGL) assim que carregados. O material procedural continua como fallback se algum arquivo não existir. Esta é apenas a primeira camada de materiais: não substitui ainda geometria, árvores, arbustos, rochas hero, água, cataratas, céu, montanhas, horizonte ou Eragon.
+
+**Aprovação não equivale a QA:** a integração só será considerada concluída depois que o workflow baixar e validar os arquivos, o browser confirmar os caminhos, e os testes desktop/mobile passarem. A inspeção visual de cada família e distância ainda exige revisão do usuário.
+
+## 8. Critérios para uma família ser considerada pronta
 
 Uma família só passa para **REVISADO VISUALMENTE** quando:
 
