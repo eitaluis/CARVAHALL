@@ -1,0 +1,101 @@
+name: Generate Eragon with Ara 3D
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "assets/characters/eragon.params.json"
+      - ".github/workflows/generate-eragon-ara.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: generate-eragon-ara
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ARA3D_VERSION: "0.20.0"
+      ARA3D_CACHE: ${{ github.workspace }}/.ara3d-cache
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Restore Ara character-data cache
+        uses: actions/cache@v4
+        with:
+          path: .ara3d-cache
+          key: ara3d-data-${{ env.ARA3D_VERSION }}-${{ runner.os }}
+
+      - name: Generate high-detail Eragon GLB
+        run: |
+          npx --yes "ara3d@${ARA3D_VERSION}" export \
+            --params assets/characters/eragon.params.json \
+            --formats glb --animations idle,walk,run,jump \
+            --detail high --out /tmp/eragon-high
+          mkdir -p assets/characters/generated/high
+          source_file="$(find /tmp/eragon-high -maxdepth 1 -type f -iname '*.glb' -print -quit)"
+          test -n "$source_file"
+          cp "$source_file" assets/characters/generated/high/eragon.glb
+
+      - name: Generate mobile-detail Eragon GLB
+        run: |
+          npx --yes "ara3d@${ARA3D_VERSION}" export \
+            --params assets/characters/eragon.params.json \
+            --formats glb --animations idle,walk,run,jump \
+            --detail medium --out /tmp/eragon-medium
+          mkdir -p assets/characters/generated/medium
+          source_file="$(find /tmp/eragon-medium -maxdepth 1 -type f -iname '*.glb' -print -quit)"
+          test -n "$source_file"
+          cp "$source_file" assets/characters/generated/medium/eragon.glb
+
+      - name: Record generation provenance and hashes
+        run: |
+          high_size="$(wc -c < assets/characters/generated/high/eragon.glb | tr -d ' ')"
+          medium_size="$(wc -c < assets/characters/generated/medium/eragon.glb | tr -d ' ')"
+          high_sha="$(sha256sum assets/characters/generated/high/eragon.glb | cut -d ' ' -f 1)"
+          medium_sha="$(sha256sum assets/characters/generated/medium/eragon.glb | cut -d ' ' -f 1)"
+          cat > assets/characters/generated/manifest.json <<EOF
+          {
+            "character": "Eragon",
+            "generator": "Ara 3D Gen",
+            "version": "${ARA3D_VERSION}",
+            "source": "https://github.com/olatunde85/3d-gen",
+            "generatorLicense": "MIT",
+            "characterDataLicense": "CC0 MakeHuman",
+            "animationSource": "CMU Graphics Lab Motion Capture Database",
+            "ageYears": 15,
+            "defaultCamera": "third-person",
+            "clips": ["idle", "walk", "run", "jump"],
+            "files": {
+              "high/eragon.glb": {"bytes": ${high_size}, "sha256": "${high_sha}"},
+              "medium/eragon.glb": {"bytes": ${medium_size}, "sha256": "${medium_sha}"}
+            }
+          }
+          EOF
+
+      - name: Commit generated Ara models
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/characters/generated
+          if git diff --cached --quiet; then
+            echo "Ara 3D Eragon assets are unchanged."
+          else
+            git commit -m "Generate Eragon character with Ara 3D 0.20.0"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
