@@ -6,10 +6,10 @@ scene.fog = new THREE.Fog(0xbfc0b6, 260, 1320);
 const camera = new THREE.PerspectiveCamera(68, innerWidth/innerHeight, 0.1, 2800);
 camera.rotation.order = 'YXZ';
 const qaMode = new URLSearchParams(location.search).has('qa');
-const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance', preserveDrawingBuffer:qaMode });
+const renderer = new THREE.WebGLRenderer({ antialias:!qaMode, powerPreference:'high-performance', preserveDrawingBuffer:qaMode });
 renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.3));
-renderer.shadowMap.enabled = true;
+renderer.setPixelRatio(Math.min(devicePixelRatio, qaMode ? .55 : 1.3));
+renderer.shadowMap.enabled = !qaMode;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 // A arquitetura e a paisagem são estáticas: calcula sombras uma vez e reutiliza.
 renderer.shadowMap.autoUpdate = false;
