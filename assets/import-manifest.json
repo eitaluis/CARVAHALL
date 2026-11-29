@@ -1,0 +1,16 @@
+{
+  "approval": "User approved initial Poly Haven CC0 material selection on 2026-11-29",
+  "branch": "alagaesia/carvahall-rebuild",
+  "resolution": "2k",
+  "maps": ["diffuse", "rough", "normal (OpenGL)"],
+  "assets": [
+    "rough_wood",
+    "roof_planks",
+    "riet_01",
+    "dirt",
+    "dry_ground_01",
+    "rock_ground",
+    "rock_face"
+  ],
+  "note": "This file triggers the import workflow. Downloaded binary files and their checksums are recorded in assets/polyhaven/manifest.json."
+}
