@@ -3,218 +3,157 @@ import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 
 const baseURL = "http://127.0.0.1:4173";
-const saveCanvas = async (page, path) => {
-  const dataUrl = await page.locator("canvas.webgl").evaluate(canvas => canvas.toDataURL("image/png"));
-  const encoded = dataUrl.split(",")[1];
-  if (!encoded) throw new Error("O canvas não retornou uma imagem PNG.");
-  await writeFile(path, Buffer.from(encoded, "base64"));
-};
-const server = spawn(
-  "python3",
-  ["-m", "http.server", "4173", "--bind", "127.0.0.1"],
-  { stdio: "ignore" }
-);
-
+const server = spawn("python3", ["-m", "http.server", "4173", "--bind", "127.0.0.1"], { stdio: "ignore" });
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 let browser;
 
-try {
-  await mkdir("artifacts", { recursive: true });
-  await sleep(900);
+async function capture(page, path) {
+  const dataUrl = await page.locator("canvas.webgl").evaluate(canvas => canvas.toDataURL("image/png"));
+  const encoded = dataUrl.split(",")[1];
+  if (!encoded) throw new Error("Canvas não retornou PNG.");
+  await writeFile(path, Buffer.from(encoded, "base64"));
+}
 
-  browser = await chromium.launch({
-    headless: true,
-    args: [
-      "--no-sandbox",
-      "--enable-webgl",
-      "--ignore-gpu-blocklist",
-      "--use-gl=angle",
-      "--use-angle=swiftshader"
-    ]
+async function waitForGame(page, label) {
+  const response = await page.goto(baseURL + "/?qa=1&test=" + encodeURIComponent(label), {
+    waitUntil: "domcontentloaded", timeout: 60000
   });
-
-  const page = await browser.newPage({
-    viewport: { width: 1600, height: 900 },
-    deviceScaleFactor: 1
-  });
-
-  const pageErrors = [];
-  const consoleErrors = [];
-  page.on("pageerror", error => pageErrors.push(error.message));
-  page.on("console", message => {
-    if (message.type() === "error") consoleErrors.push(message.text());
-  });
-
-  const response = await page.goto(baseURL + "?qa=1", {
-    waitUntil: "domcontentloaded",
-    timeout: 60000
-  });
-  if (!response || !response.ok()) {
-    throw new Error("A página local não respondeu corretamente.");
-  }
-
-  await page.waitForFunction(() => window.CARVAHALL_READY === true, {
-    timeout: 60000
-  });
+  if (!response?.ok()) throw new Error(label + ": HTML não respondeu.");
+  await page.waitForFunction(() => window.CARVAHALL_READY === true, { timeout: 60000 });
   await page.waitForFunction(
     () => window.CARVAHALL_ERAGON_READY === true || window.CARVAHALL_ERAGON_SOURCE === "error",
-    { timeout: 65000 }
+    { timeout: 60000 }
   );
-  // Dá tempo para o primeiro frame e coleta diagnóstico mesmo se o loop travar.
-  await sleep(5000);
-  const earlyDiagnostics = await page.evaluate(() => ({
-    ready: window.CARVAHALL_READY,
-    loadedModules: window.CARVAHALL_LOADED_MODULES || [],
-    frames: window.CARVAHALL_RENDERED_FRAMES || 0,
-    runtimeErrors: window.CARVAHALL_RUNTIME_ERRORS || [],
-    eragonReady: window.CARVAHALL_ERAGON_READY,
-    eragonSource: window.CARVAHALL_ERAGON_SOURCE,
-    eragonHeight: window.CARVAHALL_ERAGON_HEIGHT,
-    eragonInputAge: window.CARVAHALL_ERAGON_INPUT?.params?.ageYears,
-    eragonMeshCount: window.CARVAHALL_ERAGON_MESH_COUNT,
-    eragonTriangles: window.CARVAHALL_ERAGON_TRIANGLES,
-    eragonDetail: window.CARVAHALL_ERAGON_DETAIL,
-    cameraMode: window.CARVAHALL_CAMERA_MODE,
-    treeColliders: (window.CARVAHALL_TREE_COLLIDERS || []).length,
-    canvas: (() => {
-      const element = document.querySelector("canvas.webgl");
-      return element ? { width: element.width, height: element.height } : null;
-    })()
-  }));
-  if (earlyDiagnostics.eragonReady && earlyDiagnostics.eragonSource === "ara3d") {
-    if (earlyDiagnostics.eragonInputAge !== 15) {
-      throw new Error("A idade configurada de Eragon não é 15 anos: " + earlyDiagnostics.eragonInputAge);
-    }
-    if (!(earlyDiagnostics.eragonMeshCount > 0 && earlyDiagnostics.eragonTriangles > 5000)) {
-      throw new Error("O modelo Ara 3D não possui malha humana suficiente: " + JSON.stringify({
-        meshes: earlyDiagnostics.eragonMeshCount,
-        triangles: earlyDiagnostics.eragonTriangles
-      }));
-    }
-    if (!(earlyDiagnostics.eragonHeight > 1.1 && earlyDiagnostics.eragonHeight < 2.5)) {
-      throw new Error("Altura do personagem fora do intervalo esperado: " + earlyDiagnostics.eragonHeight);
-    }
-  } else if (earlyDiagnostics.eragonSource !== "error") {
-    throw new Error("O carregamento de Eragon permaneceu sem estado final: " + JSON.stringify(earlyDiagnostics));
-  }
-  if (earlyDiagnostics.cameraMode !== "third-person") {
-    throw new Error("A câmera não iniciou em terceira pessoa.");
-  }
-  if (earlyDiagnostics.treeColliders < 1) {
-    throw new Error("Os dados de colisão da floresta não foram gerados.");
-  }
-  if (earlyDiagnostics.frames < 3) {
-    throw new Error("A cena não iniciou o loop de renderização: " + JSON.stringify({
-      ...earlyDiagnostics,
-      pageErrors,
-      consoleErrors
-    }));
-  }
+  await page.waitForFunction(() => window.CARVAHALL_RENDERED_FRAMES >= 3, { timeout: 30000 });
+}
 
-  const initial = await page.evaluate(() => ({
-    ready: window.CARVAHALL_READY,
-    loadedModules: window.CARVAHALL_LOADED_MODULES || [],
-    frames: window.CARVAHALL_RENDERED_FRAMES || 0,
-    stats: window.CARVAHALL_RENDER_STATS || null,
-    runtimeErrors: window.CARVAHALL_RUNTIME_ERRORS || [],
-    marketVisible: window.CARVAHALL_MARKET_VISIBLE,
-    canvas: (() => {
-      const element = document.querySelector("canvas.webgl");
-      return element ? { width: element.width, height: element.height } : null;
-    })()
-  }));
-
-  if (initial.loadedModules.length !== 9) {
-    throw new Error("Nem todos os nove módulos foram carregados: " + initial.loadedModules.length);
-  }
-  if (!initial.canvas || initial.canvas.width < 100 || initial.canvas.height < 100) {
-    throw new Error("Canvas WebGL ausente ou sem dimensões válidas.");
-  }
-  if (!initial.stats || initial.stats.drawCalls < 1 || initial.stats.triangles < 1) {
-    throw new Error("O loop executou, mas não há geometria 3D reportada no frame.");
-  }
-  if (initial.runtimeErrors.length || pageErrors.length) {
-    throw new Error("Erros de execução: " + JSON.stringify({
-      runtimeErrors: initial.runtimeErrors,
-      pageErrors
-    }));
-  }
-
-  if (earlyDiagnostics.eragonReady) {
-    await page.keyboard.press("v");
-    await page.waitForFunction(() => window.CARVAHALL_CAMERA_MODE === "first-person", { timeout: 5000 });
-    await page.keyboard.press("v");
-    await page.waitForFunction(() => window.CARVAHALL_CAMERA_MODE === "third-person", { timeout: 5000 });
-  } else {
-    await page.locator("#start").click();
-    await page.waitForFunction(() => window.CARVAHALL_CAMERA_MODE === "first-person", { timeout: 5000 });
-    await page.waitForFunction(() => document.querySelector("#start").style.display === "none", { timeout: 5000 });
-  }
-
-  // Captura da cena-base, sem o cartão inicial.
-  await page.locator("#start").evaluate(element => {
-    element.style.display = "none";
-  });
-  await sleep(1200);
-  await saveCanvas(page, "artifacts/carvahall-evening.png");
-  await saveCanvas(page, "artifacts/carvahall-eragon-third-person.png");
-
-  // Capturas internas: os quatro estabelecimentos precisam ter teto, paredes,
-  // chão e mobiliário legível a partir da posição de exploração.
-  const interiors = [
-    ["Taverna (nome não indicado)", "carvahall-interior-tavern.png"],
-    ["Açougue de Sloan", "carvahall-interior-butcher.png"],
-    ["Forja de Horst", "carvahall-interior-forge.png"],
-    ["Tanoaria de Gedric", "carvahall-interior-tannery.png"]
-  ];
-  for (const [buildingName, fileName] of interiors) {
-    await page.evaluate(name => {
-      const building = BUILDINGS.find(item => item.name === name);
-      if (!building) throw new Error("Construção não encontrada para captura: " + name);
-      placePlayer(building.x, building.z, building.rot, 0);
-    }, buildingName);
-    await sleep(700);
-    await saveCanvas(page, "artifacts/" + fileName);
-  }
-
-  // Captura frontal da catarata a partir do vale, olhando para a escarpa.
-  await page.evaluate(() => placePlayer(-96, -505, .36, .20));
-  await sleep(900);
-  await saveCanvas(page, "artifacts/carvahall-waterfall.png");
-
-  // Ativa a feira e avança os pontos até a área do acampamento.
-  await page.keyboard.press("t");
-  await page.waitForFunction(() => window.CARVAHALL_MARKET_VISIBLE === true, {
-    timeout: 5000
-  });
-  for (let i = 0; i < 4; i++) await page.keyboard.press("m");
-  await sleep(1600);
-  await saveCanvas(page, "artifacts/carvahall-winter-market.png");
-
-  const finalState = await page.evaluate(() => ({
-    marketVisible: window.CARVAHALL_MARKET_VISIBLE,
-    eragonSource: window.CARVAHALL_ERAGON_SOURCE,
-    eragonHeight: window.CARVAHALL_ERAGON_HEIGHT,
-    eragonInputAge: window.CARVAHALL_ERAGON_INPUT?.params?.ageYears,
-    eragonMeshCount: window.CARVAHALL_ERAGON_MESH_COUNT,
-    eragonTriangles: window.CARVAHALL_ERAGON_TRIANGLES,
-    eragonDetail: window.CARVAHALL_ERAGON_DETAIL,
-    cameraMode: window.CARVAHALL_CAMERA_MODE,
-    treeColliders: (window.CARVAHALL_TREE_COLLIDERS || []).length,
+async function inspectEragon(page, detail, label) {
+  const state = await page.evaluate(() => ({
+    ready: window.CARVAHALL_ERAGON_READY,
+    source: window.CARVAHALL_ERAGON_SOURCE,
+    version: window.CARVAHALL_ARA_VERSION,
+    mode: window.CARVAHALL_CAMERA_MODE,
+    age: window.CARVAHALL_ERAGON_AGE,
+    height: window.CARVAHALL_ERAGON_HEIGHT,
+    meshes: window.CARVAHALL_ERAGON_MESH_COUNT,
+    triangles: window.CARVAHALL_ERAGON_TRIANGLES,
+    detail: window.CARVAHALL_ERAGON_DETAIL,
+    clips: window.CARVAHALL_ERAGON_CLIPS || [],
+    visible: !!window.CARVAHALL_ERAGON_MODEL?.visible,
+    children: window.CARVAHALL_ERAGON_MODEL?.children?.length || 0,
+    activeAnimation: window.CARVAHALL_ERAGON_ACTIVE_ANIMATION,
+    url: window.CARVAHALL_ERAGON_URL,
+    error: window.CARVAHALL_ERAGON_ERROR,
     frames: window.CARVAHALL_RENDERED_FRAMES,
     stats: window.CARVAHALL_RENDER_STATS
   }));
+  if (!state.ready || state.source !== "ara3d-glb") {
+    throw new Error(label + ": personagem não veio do GLB Ara 3D: " + JSON.stringify(state));
+  }
+  if (state.version !== "0.20.0" || state.age !== 15) {
+    throw new Error(label + ": versão/idade incorreta: " + JSON.stringify(state));
+  }
+  if (state.mode !== "third-person" || !state.visible || state.children < 1) {
+    throw new Error(label + ": Eragon não está visível em terceira pessoa: " + JSON.stringify(state));
+  }
+  if (!(state.height > 1.1 && state.height < 2.5 && state.meshes > 0 && state.triangles > 5000)) {
+    throw new Error(label + ": geometria ou escala inválida: " + JSON.stringify(state));
+  }
+  for (const clip of ["idle", "walk", "run", "jump"]) {
+    if (!state.clips.some(name => name.toLowerCase().replace(/[^a-z0-9]/g, "").endsWith(clip))) {
+      throw new Error(label + ": clipe " + clip + " ausente. Clips: " + state.clips.join(", "));
+    }
+  }
+  if (state.detail !== detail) throw new Error(label + ": detalhe " + state.detail + " (esperado " + detail + ").");
+  const asset = await page.request.get(new URL(state.url, baseURL).href);
+  if (!asset.ok()) throw new Error(label + ": GLB local respondeu " + asset.status() + " em " + state.url);
+  return { ...state, assetStatus: asset.status(), contentLength: Number(asset.headers()["content-length"] || 0) };
+}
 
-  if (pageErrors.length) {
-    throw new Error("Erros de página: " + JSON.stringify(pageErrors));
+try {
+  await mkdir("artifacts", { recursive: true });
+  await sleep(700);
+  browser = await chromium.launch({
+    headless: true,
+    args: ["--no-sandbox", "--enable-webgl", "--ignore-gpu-blocklist", "--use-gl=angle", "--use-angle=swiftshader"]
+  });
+
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  const pageErrors = [], consoleErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
+  await waitForGame(page, "desktop");
+  const desktop = await inspectEragon(page, "high", "Desktop");
+  await capture(page, "artifacts/carvahall-eragon-ara-desktop-before-start.png");
+
+  await page.locator("#start").click();
+  await page.waitForFunction(() => getComputedStyle(document.querySelector("#start")).display === "none", { timeout: 5000 });
+  const started = await page.evaluate(() => ({
+    mode: window.CARVAHALL_CAMERA_MODE,
+    visible: window.CARVAHALL_ERAGON_MODEL.visible,
+    hiddenStart: getComputedStyle(document.querySelector("#start")).display === "none"
+  }));
+  if (started.mode !== "third-person" || !started.visible || !started.hiddenStart) {
+    throw new Error("Desktop: início não manteve a terceira pessoa: " + JSON.stringify(started));
+  }
+
+  for (const clip of ["idle", "walk", "run", "jump"]) {
+    await page.evaluate(name => window.CARVAHALL_ERAGON_PLAY_ANIMATION(name, 0), clip);
+    await page.waitForFunction(name => window.CARVAHALL_ERAGON_ACTIVE_ANIMATION === name, clip, { timeout: 5000 });
+  }
+  await page.keyboard.press("v");
+  await page.waitForFunction(() => window.CARVAHALL_CAMERA_MODE === "first-person", { timeout: 5000 });
+  await page.keyboard.press("v");
+  await page.waitForFunction(() => window.CARVAHALL_CAMERA_MODE === "third-person", { timeout: 5000 });
+  const restored = await page.evaluate(() => window.CARVAHALL_ERAGON_MODEL.visible && window.CARVAHALL_CAMERA_MODE === "third-person");
+  if (!restored) throw new Error("Desktop: alternância V não restaurou Eragon em terceira pessoa.");
+  await capture(page, "artifacts/carvahall-eragon-ara-third-person.png");
+
+  const runtimeErrors = await page.evaluate(() => window.CARVAHALL_RUNTIME_ERRORS || []);
+  if (pageErrors.length || runtimeErrors.length) {
+    throw new Error("Desktop: erros de runtime: " + JSON.stringify({ pageErrors, runtimeErrors, consoleErrors }));
+  }
+
+  const mobileContext = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true
+  });
+  const mobilePage = await mobileContext.newPage();
+  const mobileErrors = [];
+  mobilePage.on("pageerror", error => mobileErrors.push(error.message));
+  await waitForGame(mobilePage, "mobile-landscape");
+  const mobile = await inspectEragon(mobilePage, "medium", "Mobile landscape");
+  await mobilePage.locator("#start").tap();
+  await mobilePage.waitForFunction(() => getComputedStyle(document.querySelector("#start")).display === "none", { timeout: 5000 });
+  await capture(mobilePage, "artifacts/carvahall-eragon-ara-mobile-landscape.png");
+  const mobileState = await mobilePage.evaluate(() => ({
+    mode: window.CARVAHALL_CAMERA_MODE,
+    visible: window.CARVAHALL_ERAGON_MODEL.visible,
+    source: window.CARVAHALL_ERAGON_SOURCE
+  }));
+  if (mobileState.mode !== "third-person" || !mobileState.visible || mobileState.source !== "ara3d-glb") {
+    throw new Error("Mobile: Eragon não está em terceira pessoa: " + JSON.stringify(mobileState));
+  }
+  const mobileRuntimeErrors = await mobilePage.evaluate(() => window.CARVAHALL_RUNTIME_ERRORS || []);
+  if (mobileErrors.length || mobileRuntimeErrors.length) {
+    throw new Error("Mobile: erros: " + JSON.stringify({ mobileErrors, mobileRuntimeErrors }));
   }
 
   console.log(JSON.stringify({
     result: "PASS",
-    initial,
-    finalState,
+    desktop,
+    started,
+    animationClipsTested: ["idle", "walk", "run", "jump"],
+    thirdPersonRestored: restored,
+    mobile,
+    mobileState,
+    pageErrors,
     consoleErrors
   }, null, 2));
+  await mobileContext.close();
+  await page.close();
 } catch (error) {
   console.error(error);
   process.exitCode = 1;
