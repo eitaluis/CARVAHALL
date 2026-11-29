@@ -34,5 +34,6 @@ jobs:
             echo "No asset changes."
           else
             git commit -m "Import approved Poly Haven CC0 PBR materials"
-            git push origin HEAD:alagaesia/carvahall-rebuild
+            git pull --rebase origin alagaesia/carvahall-rebuild
+          git push origin HEAD:alagaesia/carvahall-rebuild
           fi
