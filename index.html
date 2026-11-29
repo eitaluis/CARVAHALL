@@ -80,8 +80,11 @@
 <script type="module">
 import * as THREE from "three";
 import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js";
 window.THREE = THREE;
+GLTFLoader.prototype.setMeshoptDecoder.call({parser:null}, MeshoptDecoder);
 window.CARVAHALL_GLTFLoader = GLTFLoader;
+window.CARVAHALL_MESHOPT_DECODER = MeshoptDecoder;
 window.CARVAHALL_ARA_VERSION = "0.20.0";
 window.CARVAHALL_ARA_MODEL_MODE = "pre-generated-local-glb";
 
