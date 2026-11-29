@@ -1,7 +1,7 @@
 # ALAGAESIA — Visual research board: Carvahall reset
 
 **Date:** 2026-11-28  
-**Status:** Direction A+B explicitly approved by the user on 2026-11-28; aerial layout still awaiting approval; no visual assets integrated.  
+**Status:** Direction A+B and the aerial settlement layout explicitly approved by the user on 2026-11-28; first blockout implemented; no third-party visual assets integrated.  
 **Project:** CARVAHALL / Palancar Valley / *Eragon*
 
 ## 1. Literary foundation
@@ -186,7 +186,7 @@ The book fixes the architectural and geographic vocabulary, but it does not pres
 
 **USER APPROVAL: A+B.** Direction A's cinematic naturalism is approved together with Direction B's documentary construction restraint. In practice: photorealistic/cinematic environmental quality, realistic scale and PBR materials, with architecture and settlement logic disciplined by the book and real construction references. The approval does not approve any specific asset, building design, layout coordinate or prototype.
 
-## 7. Next gate — aerial settlement layout
+## 7. Next gate — review of the first procedural blockout
 
 Before any scene geometry is built, present and approve:
 
