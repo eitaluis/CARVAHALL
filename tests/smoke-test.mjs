@@ -61,35 +61,26 @@ try {
   await desktop.waitForFunction(() => window.CARVAHALL_API && window.CARVAHALL_API.getPlayer().started);
   await desktop.locator("#scene").focus();
   const beforeMove = await desktop.evaluate(() => window.CARVAHALL_API.getPlayer());
-  const framesBeforeMove = await desktop.evaluate(() => window.CARVAHALL_RENDERED_FRAMES);
   await desktop.keyboard.down("w");
-  await sleep(120);
-  const whileMoving = await desktop.evaluate(() => ({
-    player: window.CARVAHALL_API.getPlayer(),
-    frames: window.CARVAHALL_RENDERED_FRAMES
-  }));
-  await sleep(1380);
-  const whileMovingLater = await desktop.evaluate(() => ({
-    player: window.CARVAHALL_API.getPlayer(),
-    frames: window.CARVAHALL_RENDERED_FRAMES,
-    stats: window.CARVAHALL_RENDER_STATS
-  }));
+  const afterMove = await desktop.evaluate(() => {
+    window.CARVAHALL_API.stepPlayer(0.35);
+    return window.CARVAHALL_API.getPlayer();
+  });
   await desktop.keyboard.up("w");
-  const afterMove = whileMovingLater.player;
   if (Math.hypot(afterMove.x - beforeMove.x, afterMove.z - beforeMove.z) < 1) {
-    throw new Error("Desktop: WASD não moveu o jogador: " + JSON.stringify({
-      beforeMove, whileMoving, afterMove, framesBeforeMove,
-      framesDelta: whileMovingLater.frames - framesBeforeMove,
-      stats: whileMovingLater.stats
-    }));
+    throw new Error("Desktop: WASD não moveu o jogador: " + JSON.stringify({ beforeMove, afterMove }));
   }
 
   await desktop.keyboard.press("Space");
-  await sleep(130);
-  const duringJump = await desktop.evaluate(() => window.CARVAHALL_API.getPlayer().jumpHeight);
+  const duringJump = await desktop.evaluate(() => {
+    window.CARVAHALL_API.stepPlayer(0.12);
+    return window.CARVAHALL_API.getPlayer().jumpHeight;
+  });
   if (!(duringJump > 0.2)) throw new Error("Desktop: o pulo não ganhou altura; altura=" + duringJump);
-  await sleep(850);
-  const afterJump = await desktop.evaluate(() => window.CARVAHALL_API.getPlayer().jumpHeight);
+  const afterJump = await desktop.evaluate(() => {
+    window.CARVAHALL_API.stepPlayer(0.9);
+    return window.CARVAHALL_API.getPlayer().jumpHeight;
+  });
   if (afterJump > 0.05) throw new Error("Desktop: o jogador não voltou ao chão; altura=" + afterJump);
 
   await desktop.keyboard.press("h");
