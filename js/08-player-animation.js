@@ -244,6 +244,9 @@ function playEragonAnimation(name,fade=.16){
   activeEragonAction=next;
   window.CARVAHALL_ERAGON_ACTIVE_ANIMATION=name;
 }
+
+// Inicia o carregamento do GLB Ara local assim que a cena e os módulos estão prontos.
+prepareEragon();
 function beginEragonJump(){
   if(!eragonMixer||!eragonCharacter||!eragonActions.jump)return;
   eragonJumping=true;
