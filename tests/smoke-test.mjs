@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 
-// Cache-busted Ara low GLB Meshopt/WebP delivery; validate decoder and startup model.
+// Cache-busted Ara low GLB with WebP textures; validate local model startup.
 const baseURL = "http://127.0.0.1:4173";
 const server = spawn("python3", ["-m", "http.server", "4173", "--bind", "127.0.0.1"], { stdio: "ignore" });
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -91,7 +91,6 @@ async function inspectEragon(page, detail, label) {
     ready: window.CARVAHALL_ERAGON_READY,
     source: window.CARVAHALL_ERAGON_SOURCE,
     version: window.CARVAHALL_ARA_VERSION,
-    meshopt: !!window.CARVAHALL_MESHOPT_DECODER,
     mode: window.CARVAHALL_CAMERA_MODE,
     age: window.CARVAHALL_ERAGON_AGE,
     height: window.CARVAHALL_ERAGON_HEIGHT,
@@ -110,7 +109,7 @@ async function inspectEragon(page, detail, label) {
   if (!state.ready || state.source !== "ara3d-glb") {
     throw new Error(label + ": personagem não veio do GLB Ara 3D: " + JSON.stringify(state));
   }
-  if (state.version !== "0.20.0" || state.age !== 15 || !state.meshopt) {
+  if (state.version !== "0.20.0" || state.age !== 15) {
     throw new Error(label + ": versão/idade incorreta: " + JSON.stringify(state));
   }
   if (state.mode !== "third-person" || !state.visible || state.children < 1) {
