@@ -521,7 +521,7 @@ window.addEventListener("resize",()=>{
 drawMap();
 requestAnimationFrame(animate);
 window.CARVAHALL_READY=true;
-window.CARVAHALL_API={startGame,goToPoint,points,groundY};
+window.CARVAHALL_API={startGame,goToPoint,points,groundY,getPlayer:()=>({x:player.x,z:player.z,jumpHeight:player.jumpHeight,started:player.started})};
 })();
 </script>
 </body>
