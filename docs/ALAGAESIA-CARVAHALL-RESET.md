@@ -93,7 +93,7 @@ The Setesdal and Østerdalen examples include turf roofs and historical details 
 
 ## 5A. Visual research board
 
-The expanded reference board and technical candidate audit are in [docs/ALAGAESIA-VISUAL-RESEARCH-BOARD.md](ALAGAESIA-VISUAL-RESEARCH-BOARD.md). This is the working packet for the next approval gate; no visual direction is approved by its existence.
+The expanded reference board and technical candidate audit are in [docs/ALAGAESIA-VISUAL-RESEARCH-BOARD.md](ALAGAESIA-VISUAL-RESEARCH-BOARD.md). The user approved art direction **A+B** (cinematic naturalism + documentary construction restraint) on 2026-11-28. The proposed aerial settlement plan is in [docs/ALAGAESIA-CARVAHALL-LAYOUT-PROPOSAL.md](ALAGAESIA-CARVAHALL-LAYOUT-PROPOSAL.md) and is awaiting approval.
 
 ## 6. ALAGAESIA production phases
 
@@ -101,7 +101,7 @@ The expanded reference board and technical candidate audit are in [docs/ALAGAESI
 - [x] **Phase 0 — initial source audit:** inspect the old code/docs and locate the main Carvahall passages in the supplied books.
 - [x] **Phase 1 — full research board:** book baseline, official geography reference, historical analogues, game-environment style comparisons and open-source code candidates documented in `docs/ALAGAESIA-VISUAL-RESEARCH-BOARD.md`.
 - [x] **Phase 2 — visual direction approval:** user approved the combination A+B on 2026-11-28 — cinematic naturalism with documentary construction restraint. This approves the art direction only, not the layout or individual assets.
-- [ ] **Phase 3 — settlement layout approval:** aerial proposal prepared in `docs/ALAGAESIA-CARVAHALL-LAYOUT-PROPOSAL.md`; requires user approval before implementation.
+- [ ] **Phase 3 — settlement layout approval:** proposal prepared in `docs/ALAGAESIA-CARVAHALL-LAYOUT-PROPOSAL.md`; awaiting user approval before implementation.
 - [ ] **Phase 4 — landscape prototype:** implement terrain, valley silhouette, river, falls, sky, lighting and vegetation only after approval.
 - [ ] **Phase 5 — village architecture:** build and validate the approved house language, street composition and individually grounded establishments.
 - [ ] **Phase 6 — living environment:** inhabitants, smoke, windows, sounds, work areas, props and interactions.
@@ -111,4 +111,4 @@ The expanded reference board and technical candidate audit are in [docs/ALAGAESI
 
 ## 7. Current gate
 
-Research and repository preparation are underway. **Art direction A+B is approved. The aerial layout remains unapproved; no new village design, downloaded asset, model, coordinates or prototype have been implemented.** The next gate is the user's approval or correction of the layout proposal.
+Research and repository preparation are underway. **Art direction A+B is approved. The aerial layout remains unapproved; no new village geometry, downloaded asset, model, coordinates or prototype have been implemented.** The next gate is the user's approval or correction of the layout proposal.
