@@ -12,6 +12,6 @@
   "files": {
     "high/eragon.glb": {"bytes": 15137792, "sha256": "9ee991c073c19c7e95381ca98ef1ca38645b656b85e394cb106053e3f0a9bbff"},
     "medium/eragon.glb": {"bytes": 9651508, "sha256": "abb1010ad033bab28ea9cb128b4edc0d041dd8ec783b2ac04673d3044e535055"},
-    "low/eragon.glb": {"bytes": 8771460, "sha256": "8e0c787e911585e5457d460cf06211116219213d245dc1d4426c3f7fc5956c33"}
+    "low/eragon.glb": {"bytes": 1641916, "sha256": "7f94a5144928886988dc8af71c270c982c1e68a76979644e9d1d7865eeb54330"}
   }
 }
