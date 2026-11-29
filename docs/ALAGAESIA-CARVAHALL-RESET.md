@@ -100,8 +100,8 @@ The expanded reference board and technical candidate audit are in [docs/ALAGAESI
 - [x] **Phase 0 — agent and repository protection:** create ALAGAESIA skill, agent instructions, archive branch and dedicated rebuild branch.
 - [x] **Phase 0 — initial source audit:** inspect the old code/docs and locate the main Carvahall passages in the supplied books.
 - [x] **Phase 1 — full research board:** book baseline, official geography reference, historical analogues, game-environment style comparisons and open-source code candidates documented in `docs/ALAGAESIA-VISUAL-RESEARCH-BOARD.md`.
-- [ ] **Phase 2 — visual direction approval:** present distinct village/environment directions, actual references and trade-offs; wait for approval.
-- [ ] **Phase 3 — settlement layout approval:** propose an aerial map with relative placement of river, village, falls, fields, outskirts and major buildings; label every inferred coordinate.
+- [x] **Phase 2 — visual direction approval:** user approved the combination A+B on 2026-11-28 — cinematic naturalism with documentary construction restraint. This approves the art direction only, not the layout or individual assets.
+- [ ] **Phase 3 — settlement layout approval:** aerial proposal prepared in `docs/ALAGAESIA-CARVAHALL-LAYOUT-PROPOSAL.md`; requires user approval before implementation.
 - [ ] **Phase 4 — landscape prototype:** implement terrain, valley silhouette, river, falls, sky, lighting and vegetation only after approval.
 - [ ] **Phase 5 — village architecture:** build and validate the approved house language, street composition and individually grounded establishments.
 - [ ] **Phase 6 — living environment:** inhabitants, smoke, windows, sounds, work areas, props and interactions.
@@ -111,4 +111,4 @@ The expanded reference board and technical candidate audit are in [docs/ALAGAESI
 
 ## 7. Current gate
 
-Research and repository preparation are underway. **No new village design, downloaded asset, model, layout or implementation has been approved.** The next user-facing deliverable is the Phase 1 reference board, followed by an explicit choice/approval before visual construction.
+Research and repository preparation are underway. **Art direction A+B is approved. The aerial layout remains unapproved; no new village design, downloaded asset, model, coordinates or prototype have been implemented.** The next gate is the user's approval or correction of the layout proposal.
