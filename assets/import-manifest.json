@@ -12,5 +12,6 @@
     "rock_ground",
     "rock_face"
   ],
+  "revision": 2,
   "note": "This file triggers the import workflow. Downloaded binary files and their checksums are recorded in assets/polyhaven/manifest.json."
 }
