@@ -1,6 +1,23 @@
-# Carvahall — Eragon
+# CARVAHALL — ALAGAESIA
 
-Reconstrução 3D explorável de Carvahall, no vale Palancar, baseada **exclusivamente em *Eragon*, de Christopher Paolini**.
+Reconstrução 3D explorável de Carvahall, no vale Palancar, baseada no mundo de *Eragon*, de Christopher Paolini.
+
+> **RESET VISUAL EM ANDAMENTO — 28/11/2026**
+>
+> Este repositório está passando por uma reconstrução completa da vila. A aparência, implantação, distribuição dos edifícios, materiais, iluminação, vegetação e composição da versão anterior **não são uma direção aprovada e não devem ser reutilizadas automaticamente**.
+>
+> - Agente obrigatório: [`AGENTS.md`](AGENTS.md)
+> - Skill operacional: [`SKILL.md`](SKILL.md)
+> - Documento de reinício: [`docs/ALAGAESIA-CARVAHALL-RESET.md`](docs/ALAGAESIA-CARVAHALL-RESET.md)
+> - Prancha de pesquisa visual e técnica: [`docs/ALAGAESIA-VISUAL-RESEARCH-BOARD.md`](docs/ALAGAESIA-VISUAL-RESEARCH-BOARD.md)
+>
+> O trabalho novo ocorre na branch `alagaesia/carvahall-rebuild`. A versão anterior está preservada em `archive/pre-alagaesia-reset-20261128`. A branch `main` não foi alterada.
+>
+> **Aprovação atual:** nenhuma direção visual, planta da vila, asset ou protótipo novo foi aprovado. A próxima etapa é a aprovação da direção visual e da implantação geral.
+
+## Histórico da build anterior (pré-reset)
+
+A seção abaixo documenta o protótipo legado preservado para consulta técnica. Suas decisões visuais e coordenadas não são a base automática da reconstrução.
 
 ## Abrir
 https://eitaluis.github.io/CARVAHALL/
