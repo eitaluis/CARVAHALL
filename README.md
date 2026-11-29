@@ -113,3 +113,10 @@ A exploração passa a usar Eragon em terceira pessoa. O módulo do jogador gera
 - Traços físicos não determinados no primeiro livro (como cabelo, olhos e cores da roupa) são escolhas interpretativas, registradas em `docs/personagem-eragon-terceira-pessoa.md`.
 
 A dependência Ara é carregada pelo import map, com Three.js 0.160.0. O código do gerador é MIT e os dados de personagens vêm do MakeHuman sob CC0; as capturas de movimento são creditadas ao CMU Graphics Lab. Se o serviço externo falhar, a cena exibe o erro e não substitui Eragon por um boneco provisório. O personagem usado tem 15 anos, conforme a apresentação oficial do primeiro livro.
+
+
+## Saphira — pesquisa de asset e montaria
+
+A pesquisa inicial está registrada em [docs/saphira-asset-research.md](docs/saphira-asset-research.md). A primeira candidata técnica é a amostra de dragão quadrúpede do AFK.ai: GLB de 2,3 MB, 100 articulações, 19 animações e licença CC0. A aparência ainda precisa ser inspecionada; não está aprovada como Saphira. O plano compara alternativas comerciais e documenta a integração de sela, rider socket, montagem, voo e pouso.
+
+Nenhum modelo placeholder foi adicionado. A fase só passa para implementação de runtime depois da inspeção do GLB e aprovação visual do modelo.
