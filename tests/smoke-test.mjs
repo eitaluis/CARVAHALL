@@ -61,12 +61,27 @@ try {
   await desktop.waitForFunction(() => window.CARVAHALL_API && window.CARVAHALL_API.getPlayer().started);
   await desktop.locator("#scene").focus();
   const beforeMove = await desktop.evaluate(() => window.CARVAHALL_API.getPlayer());
+  const framesBeforeMove = await desktop.evaluate(() => window.CARVAHALL_RENDERED_FRAMES);
   await desktop.keyboard.down("w");
-  await sleep(650);
+  await sleep(120);
+  const whileMoving = await desktop.evaluate(() => ({
+    player: window.CARVAHALL_API.getPlayer(),
+    frames: window.CARVAHALL_RENDERED_FRAMES
+  }));
+  await sleep(1380);
+  const whileMovingLater = await desktop.evaluate(() => ({
+    player: window.CARVAHALL_API.getPlayer(),
+    frames: window.CARVAHALL_RENDERED_FRAMES,
+    stats: window.CARVAHALL_RENDER_STATS
+  }));
   await desktop.keyboard.up("w");
-  const afterMove = await desktop.evaluate(() => window.CARVAHALL_API.getPlayer());
+  const afterMove = whileMovingLater.player;
   if (Math.hypot(afterMove.x - beforeMove.x, afterMove.z - beforeMove.z) < 1) {
-    throw new Error("Desktop: WASD não moveu o jogador: " + JSON.stringify({ beforeMove, afterMove }));
+    throw new Error("Desktop: WASD não moveu o jogador: " + JSON.stringify({
+      beforeMove, whileMoving, afterMove, framesBeforeMove,
+      framesDelta: whileMovingLater.frames - framesBeforeMove,
+      stats: whileMovingLater.stats
+    }));
   }
 
   await desktop.keyboard.press("Space");
