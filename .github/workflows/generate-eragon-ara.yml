@@ -83,6 +83,36 @@ jobs:
           test -s /tmp/eragon-low-optimized.glb
           mv /tmp/eragon-low-optimized.glb assets/characters/generated/low/eragon.glb
 
+      - name: Verify optimized GLB extensions and Ara animations
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const file = fs.readFileSync('assets/characters/generated/low/eragon.glb');
+          if (file.toString('ascii', 0, 4) !== 'glTF') throw new Error('Invalid GLB header');
+          const jsonLength = file.readUInt32LE(12);
+          const jsonType = file.readUInt32LE(16);
+          if (jsonType !== 0x4E4F534A) throw new Error('GLB JSON chunk missing');
+          const json = JSON.parse(file.toString('utf8', 20, 20 + jsonLength));
+          const report = {
+            bytes: file.length,
+            extensionsUsed: json.extensionsUsed || [],
+            extensionsRequired: json.extensionsRequired || [],
+            meshes: json.meshes?.length || 0,
+            nodes: json.nodes?.length || 0,
+            animations: (json.animations || []).map(animation => animation.name)
+          };
+          console.log(JSON.stringify(report, null, 2));
+          const normalized = report.animations.map(name => name.toLowerCase().replace(/[^a-z0-9]/g, ''));
+          for (const clip of ['idle', 'walk', 'run', 'jump']) {
+            if (!normalized.some(name => name === clip || name.endsWith(clip))) {
+              throw new Error('Required Ara animation missing: ' + clip);
+            }
+          }
+          if (report.meshes < 1) throw new Error('Optimized Ara model has no meshes');
+          if (report.extensionsRequired.includes('EXT_meshopt_compression')) {
+            throw new Error('Unexpected Meshopt extension in the WebP-only delivery variant');
+          }
+          NODE
       - name: Record generation provenance and hashes
         run: |
           high_size="$(wc -c < assets/characters/generated/high/eragon.glb | tr -d ' ')"
