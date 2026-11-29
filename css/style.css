@@ -25,3 +25,18 @@
   #help { position:fixed; top:50%; right:12px; transform:translateY(-50%); z-index:5; width:205px; padding:10px 12px; border:1px solid rgba(196,165,115,.36); border-radius:7px; background:rgba(24,23,18,.73); color:#d8c9af; font-size:9px; line-height:1.55; pointer-events:none; }
   #help b { color:#e5c18a; }
   @media (max-width:720px) { #hud { max-width:calc(100vw - 20px); font-size:9px; } #help { display:none; } #phase { top:auto; bottom:244px; right:10px; } #coords { display:none; } #layout-note { bottom:236px; left:auto; right:10px; transform:none; max-width:calc(100vw - 250px); white-space:normal; } #map-wrap { width:180px; height:180px; } #map-legend { width:180px; bottom:194px; } }
+
+/* Eragon / terceira pessoa — build 20261128-10. */
+#crosshair { display:none; }
+body.first-person #crosshair { display:block; }
+#character-state {
+  display:block;
+  color:#d7bd91;
+  margin-top:12px;
+  font-size:11px;
+  line-height:1.45;
+}
+#resume { pointer-events:auto; }
+@media (max-width:720px) {
+  #character-state { font-size:10px; }
+}
