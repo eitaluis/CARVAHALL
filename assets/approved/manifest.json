@@ -1,0 +1,656 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedBy": "scripts/import-approved-assets.py",
+  "approvedOn": "2026-11-30",
+  "assetCount": 7,
+  "fileCount": 17,
+  "assets": [
+    {
+      "assetId": "tevy-norway-spruce",
+      "creator": "Tevy",
+      "license": "CC0 1.0",
+      "sourcePage": "https://tevy.dev/models/norway-spruce",
+      "sourceUrl": "https://tevy.dev/models/norway-spruce/v1/lod0.glb",
+      "path": "assets/approved/tevy/norway-spruce/lod0.glb",
+      "format": "glb",
+      "bytes": 4735960,
+      "sha256": "63d364cdec9bbcef366c25ed0397d17f3cff57d3e62cf8aff2ce06fc987fbbf7",
+      "validation": {
+        "glbVersion": 2,
+        "asset": {
+          "generator": "tevy.dev",
+          "version": "2.0",
+          "copyright": "CC0 1.0, https://tevy.dev"
+        },
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_specular",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "sceneCount": 1,
+        "nodeCount": 3,
+        "meshCount": 3,
+        "materialCount": 4,
+        "animationNames": [],
+        "nodeNames": [
+          "branches",
+          "needles",
+          "trunk"
+        ],
+        "triangleCountFromAccessors": 41432,
+        "assetCopyright": "CC0 1.0, https://tevy.dev"
+      }
+    },
+    {
+      "assetId": "tevy-norway-spruce",
+      "creator": "Tevy",
+      "license": "CC0 1.0",
+      "sourcePage": "https://tevy.dev/models/norway-spruce",
+      "sourceUrl": "https://tevy.dev/models/norway-spruce/v1/lod1.glb",
+      "path": "assets/approved/tevy/norway-spruce/lod1.glb",
+      "format": "glb",
+      "bytes": 1837856,
+      "sha256": "1a99b9b1d8c5307337c204e4db26cecaf6493e4c2e11f51f6254d822dd1e6d07",
+      "validation": {
+        "glbVersion": 2,
+        "asset": {
+          "generator": "tevy.dev",
+          "version": "2.0",
+          "copyright": "CC0 1.0, https://tevy.dev"
+        },
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_specular",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "sceneCount": 1,
+        "nodeCount": 3,
+        "meshCount": 3,
+        "materialCount": 3,
+        "animationNames": [],
+        "nodeNames": [
+          "branches_lod1",
+          "needles_lod1",
+          "trunk_lod1"
+        ],
+        "triangleCountFromAccessors": 14282,
+        "assetCopyright": "CC0 1.0, https://tevy.dev"
+      }
+    },
+    {
+      "assetId": "tevy-norway-spruce",
+      "creator": "Tevy",
+      "license": "CC0 1.0",
+      "sourcePage": "https://tevy.dev/models/norway-spruce",
+      "sourceUrl": "https://tevy.dev/models/norway-spruce/v1/lod2.glb",
+      "path": "assets/approved/tevy/norway-spruce/lod2.glb",
+      "format": "glb",
+      "bytes": 507592,
+      "sha256": "2dbb026f880470e94924e9eb99acba144a7486ecc27908487235a1558b91285f",
+      "validation": {
+        "glbVersion": 2,
+        "asset": {
+          "generator": "tevy.dev",
+          "version": "2.0",
+          "copyright": "CC0 1.0, https://tevy.dev"
+        },
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_specular",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "sceneCount": 1,
+        "nodeCount": 2,
+        "meshCount": 2,
+        "materialCount": 2,
+        "animationNames": [],
+        "nodeNames": [
+          "needles_lod2",
+          "trunk_lod2"
+        ],
+        "triangleCountFromAccessors": 2520,
+        "assetCopyright": "CC0 1.0, https://tevy.dev"
+      }
+    },
+    {
+      "assetId": "tevy-wild-grass-clump",
+      "creator": "Tevy",
+      "license": "CC0 1.0",
+      "sourcePage": "https://tevy.dev/models/grass-clump",
+      "sourceUrl": "https://tevy.dev/models/grass-clump/v1/lod0.glb",
+      "path": "assets/approved/tevy/grass-clump/lod0.glb",
+      "format": "glb",
+      "bytes": 882196,
+      "sha256": "c29abb5fec295815a295a92df096ceb0522e72c43d0bda3d7e7b4f4363ca4fb3",
+      "validation": {
+        "glbVersion": 2,
+        "asset": {
+          "generator": "tevy.dev",
+          "version": "2.0",
+          "copyright": "CC0 1.0, https://tevy.dev"
+        },
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_specular",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "sceneCount": 1,
+        "nodeCount": 1,
+        "meshCount": 1,
+        "materialCount": 1,
+        "animationNames": [],
+        "nodeNames": [
+          "grass"
+        ],
+        "triangleCountFromAccessors": 4916,
+        "assetCopyright": "CC0 1.0, https://tevy.dev"
+      }
+    },
+    {
+      "assetId": "tevy-wild-grass-clump",
+      "creator": "Tevy",
+      "license": "CC0 1.0",
+      "sourcePage": "https://tevy.dev/models/grass-clump",
+      "sourceUrl": "https://tevy.dev/models/grass-clump/v1/lod1.glb",
+      "path": "assets/approved/tevy/grass-clump/lod1.glb",
+      "format": "glb",
+      "bytes": 264404,
+      "sha256": "4da6d57ecf7138e85524ba459d72ff907f227892914afe9dc828a616af92110b",
+      "validation": {
+        "glbVersion": 2,
+        "asset": {
+          "generator": "tevy.dev",
+          "version": "2.0",
+          "copyright": "CC0 1.0, https://tevy.dev"
+        },
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_specular",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "sceneCount": 1,
+        "nodeCount": 1,
+        "meshCount": 1,
+        "materialCount": 1,
+        "animationNames": [],
+        "nodeNames": [
+          "grass_lod1"
+        ],
+        "triangleCountFromAccessors": 718,
+        "assetCopyright": "CC0 1.0, https://tevy.dev"
+      }
+    },
+    {
+      "assetId": "tevy-wild-grass-clump",
+      "creator": "Tevy",
+      "license": "CC0 1.0",
+      "sourcePage": "https://tevy.dev/models/grass-clump",
+      "sourceUrl": "https://tevy.dev/models/grass-clump/v1/lod2.glb",
+      "path": "assets/approved/tevy/grass-clump/lod2.glb",
+      "format": "glb",
+      "bytes": 505872,
+      "sha256": "52ae22acce7853d468307bd1ba2c3b4f90a9dba33724d764cc44e02fa412d870",
+      "validation": {
+        "glbVersion": 2,
+        "asset": {
+          "generator": "tevy.dev",
+          "version": "2.0",
+          "copyright": "CC0 1.0, https://tevy.dev"
+        },
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_specular",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "sceneCount": 1,
+        "nodeCount": 1,
+        "meshCount": 1,
+        "materialCount": 1,
+        "animationNames": [],
+        "nodeNames": [
+          "grass_lod2"
+        ],
+        "triangleCountFromAccessors": 72,
+        "assetCopyright": "CC0 1.0, https://tevy.dev"
+      }
+    },
+    {
+      "assetId": "tevy-meadow-grass-patch",
+      "creator": "Tevy",
+      "license": "CC0 1.0",
+      "sourcePage": "https://tevy.dev/models/meadow-grass-patch",
+      "sourceUrl": "https://tevy.dev/models/meadow-grass-patch/v1/lod0.glb",
+      "path": "assets/approved/tevy/meadow-grass-patch/lod0.glb",
+      "format": "glb",
+      "bytes": 928372,
+      "sha256": "9eae3876877776adb5e52a6a627b2567e205a9c4a608a68a9dbbbc1a485c36c8",
+      "validation": {
+        "glbVersion": 2,
+        "asset": {
+          "generator": "tevy.dev",
+          "version": "2.0",
+          "copyright": "CC0 1.0, https://tevy.dev"
+        },
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_specular",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "sceneCount": 1,
+        "nodeCount": 1,
+        "meshCount": 1,
+        "materialCount": 1,
+        "animationNames": [],
+        "nodeNames": [
+          "meadow_grass"
+        ],
+        "triangleCountFromAccessors": 11024,
+        "assetCopyright": "CC0 1.0, https://tevy.dev"
+      }
+    },
+    {
+      "assetId": "tevy-meadow-grass-patch",
+      "creator": "Tevy",
+      "license": "CC0 1.0",
+      "sourcePage": "https://tevy.dev/models/meadow-grass-patch",
+      "sourceUrl": "https://tevy.dev/models/meadow-grass-patch/v1/lod1.glb",
+      "path": "assets/approved/tevy/meadow-grass-patch/lod1.glb",
+      "format": "glb",
+      "bytes": 309904,
+      "sha256": "278a721e1384ed22e443a562ba1113ad7142e2da43e8412b5afe116bda511f82",
+      "validation": {
+        "glbVersion": 2,
+        "asset": {
+          "generator": "tevy.dev",
+          "version": "2.0",
+          "copyright": "CC0 1.0, https://tevy.dev"
+        },
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_specular",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "sceneCount": 1,
+        "nodeCount": 1,
+        "meshCount": 1,
+        "materialCount": 1,
+        "animationNames": [],
+        "nodeNames": [
+          "meadow_grass_lod1"
+        ],
+        "triangleCountFromAccessors": 2030,
+        "assetCopyright": "CC0 1.0, https://tevy.dev"
+      }
+    },
+    {
+      "assetId": "tevy-meadow-grass-patch",
+      "creator": "Tevy",
+      "license": "CC0 1.0",
+      "sourcePage": "https://tevy.dev/models/meadow-grass-patch",
+      "sourceUrl": "https://tevy.dev/models/meadow-grass-patch/v1/lod2.glb",
+      "path": "assets/approved/tevy/meadow-grass-patch/lod2.glb",
+      "format": "glb",
+      "bytes": 86080,
+      "sha256": "d5788fadc048c9f7817f2b087e0ac0067373eef83c1bdad3fe0b7260020a9ae7",
+      "validation": {
+        "glbVersion": 2,
+        "asset": {
+          "generator": "tevy.dev",
+          "version": "2.0",
+          "copyright": "CC0 1.0, https://tevy.dev"
+        },
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_specular",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "sceneCount": 1,
+        "nodeCount": 1,
+        "meshCount": 1,
+        "materialCount": 1,
+        "animationNames": [],
+        "nodeNames": [
+          "meadow_grass_lod2"
+        ],
+        "triangleCountFromAccessors": 304,
+        "assetCopyright": "CC0 1.0, https://tevy.dev"
+      }
+    },
+    {
+      "assetId": "tevy-forested-mountain-ridge",
+      "creator": "Tevy",
+      "license": "CC0 1.0",
+      "sourcePage": "https://tevy.dev/models/mountain-ridge",
+      "sourceUrl": "https://tevy.dev/models/mountain-ridge/v1/lod0.glb",
+      "path": "assets/approved/tevy/mountain-ridge/lod0.glb",
+      "format": "glb",
+      "bytes": 1433464,
+      "sha256": "3f0fdc6e6a08c7e8fa72b90b8cbf15f28460dc2901c55d5b84a931a76e33c418",
+      "validation": {
+        "glbVersion": 2,
+        "asset": {
+          "generator": "tevy.dev",
+          "version": "2.0",
+          "copyright": "CC0 1.0, https://tevy.dev"
+        },
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_specular",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "sceneCount": 1,
+        "nodeCount": 1,
+        "meshCount": 1,
+        "materialCount": 1,
+        "animationNames": [],
+        "nodeNames": [
+          "mountain-ridge"
+        ],
+        "triangleCountFromAccessors": 39999,
+        "assetCopyright": "CC0 1.0, https://tevy.dev"
+      }
+    },
+    {
+      "assetId": "tevy-forested-mountain-ridge",
+      "creator": "Tevy",
+      "license": "CC0 1.0",
+      "sourcePage": "https://tevy.dev/models/mountain-ridge",
+      "sourceUrl": "https://tevy.dev/models/mountain-ridge/v1/lod1.glb",
+      "path": "assets/approved/tevy/mountain-ridge/lod1.glb",
+      "format": "glb",
+      "bytes": 437656,
+      "sha256": "6f9730643a1618e2466c5989beaa981eafd79ea4d2cff5918e992ccd3515a071",
+      "validation": {
+        "glbVersion": 2,
+        "asset": {
+          "generator": "tevy.dev",
+          "version": "2.0",
+          "copyright": "CC0 1.0, https://tevy.dev"
+        },
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_specular",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "sceneCount": 1,
+        "nodeCount": 1,
+        "meshCount": 1,
+        "materialCount": 1,
+        "animationNames": [],
+        "nodeNames": [
+          "mountain-ridge"
+        ],
+        "triangleCountFromAccessors": 11999,
+        "assetCopyright": "CC0 1.0, https://tevy.dev"
+      }
+    },
+    {
+      "assetId": "tevy-forested-mountain-ridge",
+      "creator": "Tevy",
+      "license": "CC0 1.0",
+      "sourcePage": "https://tevy.dev/models/mountain-ridge",
+      "sourceUrl": "https://tevy.dev/models/mountain-ridge/v1/lod2.glb",
+      "path": "assets/approved/tevy/mountain-ridge/lod2.glb",
+      "format": "glb",
+      "bytes": 139668,
+      "sha256": "d50373f2ed4f043b315f23080d467d104cdd2ff34603c1706fe482edafa82714",
+      "validation": {
+        "glbVersion": 2,
+        "asset": {
+          "generator": "tevy.dev",
+          "version": "2.0",
+          "copyright": "CC0 1.0, https://tevy.dev"
+        },
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_specular",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "sceneCount": 1,
+        "nodeCount": 1,
+        "meshCount": 1,
+        "materialCount": 1,
+        "animationNames": [],
+        "nodeNames": [
+          "mountain-ridge"
+        ],
+        "triangleCountFromAccessors": 3000,
+        "assetCopyright": "CC0 1.0, https://tevy.dev"
+      }
+    },
+    {
+      "assetId": "tevy-meadow-ground",
+      "creator": "Tevy",
+      "license": "CC0 1.0",
+      "sourcePage": "https://tevy.dev/materials/meadow-ground",
+      "sourceUrl": "https://tevy.dev/materials/meadow-ground/v1/color-1k.ktx2",
+      "path": "assets/approved/tevy/meadow-ground/color-1k.ktx2",
+      "format": "ktx2",
+      "bytes": 260142,
+      "sha256": "d8c4cc22fe163b5f81eb93e1fdd1c83f91f3861083be2616ec699654218067ac",
+      "validation": {
+        "ktx2Identifier": true
+      }
+    },
+    {
+      "assetId": "tevy-meadow-ground",
+      "creator": "Tevy",
+      "license": "CC0 1.0",
+      "sourcePage": "https://tevy.dev/materials/meadow-ground",
+      "sourceUrl": "https://tevy.dev/materials/meadow-ground/v1/normal-1k.ktx2",
+      "path": "assets/approved/tevy/meadow-ground/normal-1k.ktx2",
+      "format": "ktx2",
+      "bytes": 751392,
+      "sha256": "3d7c29e8c59f03fd6b1d0e9de87f8b6a536cfe6021628a2ba527439c19b0ad35",
+      "validation": {
+        "ktx2Identifier": true
+      }
+    },
+    {
+      "assetId": "tevy-meadow-ground",
+      "creator": "Tevy",
+      "license": "CC0 1.0",
+      "sourcePage": "https://tevy.dev/materials/meadow-ground",
+      "sourceUrl": "https://tevy.dev/materials/meadow-ground/v1/orm-1k.ktx2",
+      "path": "assets/approved/tevy/meadow-ground/orm-1k.ktx2",
+      "format": "ktx2",
+      "bytes": 562863,
+      "sha256": "a3a31cfbef4df1a1701a9ee627cfc62f0266c309a2a3dffead3e8a925f97cb07",
+      "validation": {
+        "ktx2Identifier": true
+      }
+    },
+    {
+      "assetId": "tevy-scattered-cumulus",
+      "creator": "Tevy",
+      "license": "CC0 1.0",
+      "sourcePage": "https://tevy.dev/skies/scattered-cumulus",
+      "sourceUrl": "https://tevy.dev/skies/scattered-cumulus/v1/2k.jpg",
+      "path": "assets/approved/tevy/scattered-cumulus/2k.jpg",
+      "format": "jpeg",
+      "bytes": 129516,
+      "sha256": "6b12493732f9c0935ce6ffb4fb5b84d3705f288604fef08207f0758b0c8879af",
+      "validation": {
+        "jpegMarkers": true
+      }
+    },
+    {
+      "assetId": "vinish-fire-dragon",
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "sourcePage": "https://vinish.dev/free-3d-models/dragons",
+      "sourceUrl": "https://vinish-models.pages.dev/dragons/fire-dragon.glb",
+      "path": "assets/approved/vinish/fire-dragon/fire-dragon.glb",
+      "format": "glb",
+      "bytes": 3171604,
+      "sha256": "63e30802e2f83e51e7133a9e99fc17907319bcdaa411d04e95677e92c1898705",
+      "validation": {
+        "glbVersion": 2,
+        "asset": {
+          "generator": "glTF-Transform v4.5.1",
+          "version": "2.0",
+          "copyright": "\"Fire Dragon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0",
+          "extras": {
+            "title": "Fire Dragon",
+            "author": "vinish.dev",
+            "license": "CC BY 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+            "source": "https://vinish.dev/free-3d-models/",
+            "credit": "\"Fire Dragon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+          }
+        },
+        "extensionsUsed": [
+          "KHR_materials_clearcoat"
+        ],
+        "extensionsRequired": [],
+        "sceneCount": 1,
+        "nodeCount": 57,
+        "meshCount": 1,
+        "materialCount": 9,
+        "animationNames": [
+          "Idle",
+          "Walk",
+          "Fly",
+          "Roar",
+          "Attack"
+        ],
+        "nodeNames": [
+          "Root",
+          "Hips",
+          "Spine",
+          "Chest",
+          "Neck1",
+          "Neck2",
+          "Neck3",
+          "Neck4",
+          "Head",
+          "Jaw",
+          "Tail1",
+          "Tail2",
+          "Tail3",
+          "Tail4",
+          "Tail5",
+          "Tail6",
+          "Tail7",
+          "Hind_Thigh_L",
+          "Hind_Shin_L",
+          "Hind_Ankle_L",
+          "Hind_Foot_L",
+          "Fore_Thigh_L",
+          "Fore_Shin_L",
+          "Fore_Ankle_L",
+          "Fore_Foot_L",
+          "Hind_Thigh_R",
+          "Hind_Shin_R",
+          "Hind_Ankle_R",
+          "Hind_Foot_R",
+          "Fore_Thigh_R",
+          "Fore_Shin_R",
+          "Fore_Ankle_R",
+          "Fore_Foot_R",
+          "Wing_Arm_L",
+          "Wing_Fore_L",
+          "Wing_Hand_L",
+          "Wing_Finger1_L",
+          "Wing_Finger1b_L",
+          "Wing_Finger2_L",
+          "Wing_Finger2b_L",
+          "Wing_Finger3_L",
+          "Wing_Finger3b_L",
+          "Wing_Finger4_L",
+          "Wing_Finger4b_L",
+          "Wing_Arm_R",
+          "Wing_Fore_R",
+          "Wing_Hand_R",
+          "Wing_Finger1_R",
+          "Wing_Finger1b_R",
+          "Wing_Finger2_R",
+          "Wing_Finger2b_R",
+          "Wing_Finger3_R",
+          "Wing_Finger3b_R",
+          "Wing_Finger4_R",
+          "Wing_Finger4b_R",
+          "Fire_Dragon_Body",
+          "Armature"
+        ],
+        "triangleCountFromAccessors": 68041,
+        "assetCopyright": "\"Fire Dragon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+      }
+    }
+  ],
+  "credits": [
+    "Fire Dragon by vinish.dev (https://vinish.dev/free-3d-models/dragons), CC BY 4.0. Recolored for Saphira; original model modified."
+  ]
+}
