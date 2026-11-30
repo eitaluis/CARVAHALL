@@ -8,7 +8,8 @@ const outdoor = (points) => points.map(([x, z, dwell = 6, yaw]) => ({
   position: [x, 0, z], dwell, mode: "idle", terrain: true, ...(yaw == null ? {} : { yaw })
 }));
 const indoor = (points) => points.map(([x, z, dwell = 7, mode = "idle", yaw]) => ({
-  position: [x, 0.14, z], dwell, mode, ...(yaw == null ? {} : { yaw })
+  position: [x, 0.14, z], dwell, mode, terrain: true, heightOffset: 0.16,
+  ...(yaw == null ? {} : { yaw })
 }));
 
 export const CARVAHALL_NPC_POPULATION = {
