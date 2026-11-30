@@ -16,7 +16,8 @@ export const CARVAHALL_NPC_POPULATION = {
   periodId: "eragon-before-razac-crisis",
   sourceBook: "Eragon",
   visualStatus: "Ara-GLB-archetypes-integrated-pending-visual-QA",
-  finalAssetsApproved: false,\n  candidateModelsIntegrated: true,
+  finalAssetsApproved: false,
+  candidateModelsIntegrated: true,
   settings: { visibleDistance: 165, simulationDistance: 112, maxActors: 12 },
   actors: [
     {
