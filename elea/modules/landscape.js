@@ -230,6 +230,12 @@ export function buildCarvahallLandscape(THREE, root, materials) {
     disableFallbackVegetation() {
       root.remove(trunks, crowns, grass);
     },
+    disableFallbackTrees() {
+      root.remove(trunks, crowns);
+    },
+    disableFallbackGrass() {
+      root.remove(grass);
+    },
     disableFallbackMountains() {
       for (const mountain of mountainFallbacks) root.remove(mountain);
     },
