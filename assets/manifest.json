@@ -40,6 +40,51 @@
       "license": "CC0-1.0",
       "status": "researched-rejected-as-residential-baseline",
       "fit": "Interior caminhável e partes móveis, mas dois pisos e enxaimel não correspondem ao perfil textual."
+    },
+    {
+      "id": "faezeh-medieval-farmer-outfits",
+      "name": "3D medieval outfits farmer character clothing",
+      "source": "https://www.cgtrader.com/3d-models/character/clothing/3d-medieval-outfits-farmer-character-clothing",
+      "creator": "Faezeh-najafi",
+      "license": "CGTrader Royalty Free",
+      "status": "researched-only-not-downloaded-or-purchased",
+      "fit": "Melhor silhueta realista encontrada: túnica longa, calças e ligaduras nas pernas; 3 outfits, thick/thin FBX/OBJ, 4K PBR, A-pose, fit Genesis 8. High-poly sem retopologia, arquivo informado 183 MB; exige retopo, weight transfer e proteção de fonte para distribuição."
+    },
+    {
+      "id": "quaternius-modular-character-outfits-fantasy",
+      "name": "Modular Character Outfits - Fantasy",
+      "source": "https://quaternius.itch.io/modular-character-outfits-fantasy",
+      "creator": "Quaternius",
+      "license": "CC0-1.0",
+      "status": "researched-only-not-downloaded-or-integrated",
+      "fit": "12 outfits/62 peças modulares, 3 variantes de textura, rig Humanoid/retarget; boa modularidade/licença pública. Estilo stylized/fantasy não corresponde diretamente ao alvo naturalista."
+    },
+    {
+      "id": "turbosquid-medieval-peasant-rigged-2376612",
+      "name": "Medieval Peasant Rigged",
+      "source": "https://www.turbosquid.com/3d-models/medieval-peasant-rigged-3d-model-2376612",
+      "creator": "3d_molier International",
+      "license": "TurboSquid Standard 3D Model License",
+      "status": "researched-reference-not-selected",
+      "fit": "Personagem completo realista com rosto visível, roupa rural, rig e PBR; 19,853 polygons, 19,021 vertices, $189; 3ds Max 2020; skeleton/compatibilidade Ara não verificados e restrições para WebGL/open redistribution."
+    },
+    {
+      "id": "grab3d-medieval-villager",
+      "name": "Medieval Villager",
+      "source": "https://grab3d.com/models/characters/medieval-villager/",
+      "creator": "Grab3D",
+      "license": "CC0-1.0",
+      "status": "researched-reference-not-selected-for-mobile",
+      "fit": "Personagem completo CC0, 1.75m, versões GLB/FBX/BLEND/USDZ/OBJ; rigged Walk/Run. Aparência stylized; 647,846 triangles high / 323,923 light. Exige grande simplificação para crowd mobile."
+    },
+    {
+      "id": "benny-medieval-village-npcs",
+      "name": "Medieval Village NPCs",
+      "source": "https://elliottfhotmailfr.itch.io/medieval-village-npcs",
+      "creator": "BennyTheHeal",
+      "license": "Commercial-use license with no standalone redistribution",
+      "status": "researched-rejected-as-art-direction",
+      "fit": "22 NPCs humanoides, 14 clips, 20 props, ~10k tris each, 1K; visual stylized and AI-assisted, no raw asset redistribution."
     }
   ],
   "proceduralModules": [
