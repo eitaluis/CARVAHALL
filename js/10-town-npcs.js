@@ -7,7 +7,7 @@
   scene.add(ROOT);
 
   const actors = [], byId = new Map(), queue = [];
-  let inFlight = 0, lastQueueScan = 0, successfulLoads = 0, failedLoads = 0;
+  let inFlight = 0, lastQueueScan = -2, successfulLoads = 0, failedLoads = 0;
   const MAX_CONCURRENT_LOADS = 2, LOAD_RADIUS = 245, MOVE_EPSILON = .16;
   const modelBase = './assets/characters/generated/npcs/';
   const normalize = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -70,7 +70,7 @@
     const log=new THREE.Mesh(new THREE.CylinderGeometry(.17,.19,1.18,12),bark);log.rotation.z=Math.PI/2;log.position.set(.04,1.05,0);g.add(log);
     for(let i=0;i<4;i++){const piece=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.75+(i%2)*.16,10),bark);piece.rotation.z=Math.PI/2;piece.position.set(-.9+(i%2)*.24,.18+Math.floor(i/2)*.22,.5+(i%2)*.18);g.add(piece);}
   }
-  const forgePoint=forge.localToWorld(new THREE.Vector3(-2.0,.59,1.0));
+  const forgePoint=forge.localToWorld(new THREE.Vector3(-2.0,.59,-.4));
   addAnvil({x:forgePoint.x,z:forgePoint.z});
   addChoppingBlock({x:154,z:-96});
 
@@ -151,7 +151,7 @@
       }
       inFlight--;
     },undefined,error=>{
-      actor.loading=false;actor.failed=true;actor.lastTry=0;failedLoads--;inFlight++;
+      actor.loading=false;actor.failed=true;actor.lastTry=0;failedLoads++;inFlight--;
       window.CARVAHALL_NPCS_ERROR=String(error||'Falha ao carregar modelo '+actor.def.id);
       console.warn('Modelo de NPC ainda indisponível:',actor.def.id,error);
     });
@@ -243,5 +243,5 @@
   window.CARVAHALL_NPCS_UPDATE=update;
   window.CARVAHALL_NPCS={version:VERSION,actors,root:ROOT};
   window.CARVAHALL_NPCS_READY=false;window.CARVAHALL_NPCS_ERROR=null;
-  queueNearby(10);
+  queueNearby(0);
 })();
