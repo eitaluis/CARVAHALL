@@ -485,7 +485,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
       box("horst-tool-head-" + i, x + 3.2 + i * 0.19, 2.12 + (i % 2) * 0.18, z - 0.52, 0.32, 0.12, 0.14, materials.iron);
     }
     const bellows = new THREE.Group();
-    bellows.position.set(x - 3.65, 0.86, z + 1.2);
+    bellows.position.set(x - 3.65, 0.86 + groundAt(x - 3.65, z + 1.2), z + 1.2);
     root.add(bellows);
     box("horst-bellows-body", 0, 0, 0, 1.15, 0.52, 0.72, materials.plank, bellows);
     const handle = box("horst-bellows-handle", 0.12, 0.58, 0.36, 0.16, 0.92, 0.16, materials.darkWood, bellows);
@@ -613,7 +613,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
   box("fisk-well-crossbeam", wellX, 3.03, wellZ, 2.45, 0.23, 0.25, materials.darkWood);
   cylinder("fisk-well-spindle", wellX + 1.14, 2.25, wellZ, 0.16, 0.16, 0.42, materials.iron, 10, root,
     new THREE.Euler(Math.PI / 2, 0, Math.PI / 2));
-  const crank = new THREE.Group(); crank.position.set(wellX + 1.35, 2.2, wellZ); root.add(crank);
+  const crank = new THREE.Group(); crank.position.set(wellX + 1.35, 2.2 + groundAt(wellX + 1.35, wellZ), wellZ); root.add(crank);
   box("fisk-well-crank-arm", 0, 0.18, 0, 0.12, 0.9, 0.12, materials.iron, crank);
   box("fisk-well-crank-handle", 0.32, 0.56, 0, 0.72, 0.12, 0.12, materials.darkWood, crank);
   const rope = cylinder("fisk-well-rope", wellX, 1.65, wellZ, 0.035, 0.035, 1.5, materials.darkWood, 6);
