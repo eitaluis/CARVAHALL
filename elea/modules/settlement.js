@@ -214,6 +214,32 @@ export function buildCarvahallBlockout(THREE, root, notify) {
   addBox("home-west-stove", -24.9, 0.56, -10.1, 0.95, 1.1, 0.85, metalMat, false);
   addCylinder("home-west-stove-pipe", -24.9, 1.55, -10.1, 0.13, 0.16, 0.95, metalMat, 8);
   addBox("home-west-shelf", -24.9, 1.3, -7.5, 1.1, 0.12, 0.28, propMat, false);
+  interactables.push({
+    id: "home-west-stove-inspect",
+    action: "inspect",
+    label: "Examinar fogão",
+    shortLabel: "FOGÃO",
+    prompt: "Examinar fogão a lenha · E",
+    position: new THREE.Vector3(-24.0, 0, -10.1),
+    maxDistance: 1.7,
+    onInteract() {
+      notify("Fogão a lenha e utensílios de cozinha — referência doméstica rural; composição interna ainda é interpretativa.");
+      return true;
+    }
+  });
+  interactables.push({
+    id: "home-west-shelf-inspect",
+    action: "inspect",
+    label: "Examinar prateleira",
+    shortLabel: "PRATELEIRA",
+    prompt: "Examinar prateleira · E",
+    position: new THREE.Vector3(-24.1, 0, -7.5),
+    maxDistance: 1.6,
+    onInteract() {
+      notify("Prateleira e objetos domésticos simples — elementos provisórios do interior.");
+      return true;
+    }
+  });
   addPoint("home-west-inside", "Interior da casa de teste A", "interior", -22, -8);
 
   const homeB = addShell({ id: "home-east", label: "Casa de morador — interior de teste B", x: 18, z: -18, width: 7.2, depth: 6.3 });
