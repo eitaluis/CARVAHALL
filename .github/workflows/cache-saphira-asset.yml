@@ -1,0 +1,54 @@
+name: Cache Saphira GLB asset
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/cache-saphira-asset.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  cache-asset:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Download and verify the inspected GLB
+        run: |
+          mkdir -p assets/dragons
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://vinish-models.pages.dev/dragons/fire-dragon.glb" \
+            --output assets/dragons/fire-dragon.glb
+          python3 - <<'PY'
+          import hashlib, pathlib, struct
+          path = pathlib.Path("assets/dragons/fire-dragon.glb")
+          data = path.read_bytes()
+          if len(data) < 20 or data[:4] != b"glTF":
+              raise SystemExit("Downloaded file is not a GLB")
+          version, declared_length = struct.unpack("<II", data[4:12])
+          if version != 2 or declared_length != len(data):
+              raise SystemExit("GLB header/length validation failed")
+          digest = hashlib.sha256(data).hexdigest()
+          expected = "63e30802e2f83e51e7133a9e99fc17907319bcdaa411d04e95677e92c1898705"
+          print(f"size={len(data)} sha256={digest}")
+          if digest != expected:
+              raise SystemExit("Downloaded GLB does not match the inspected user-uploaded file")
+          PY
+
+      - name: Commit verified model
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/dragons/fire-dragon.glb
+          if git diff --cached --quiet; then
+            echo "Verified GLB already exists in the repository."
+            exit 0
+          fi
+          git commit -m "Add verified Fire Dragon GLB for Saphira"
+          git push origin HEAD:main
