@@ -339,3 +339,28 @@ Em resposta à autorização para executar o teste técnico, foi configurado e e
 
 **Limite restante**
 Este é o corpo-base rigado que faltava. O outfit Red_Ilya ainda não recebeu skin weights nem foi combinado a esse corpo; o teste de deformação da roupa permanece pendente. O GLB é apenas referência de teste isolada, não personagem final e não está no runtime de Carvahall.
+
+
+## 16. Recuperação e validação do artefato Ara; bloqueio de skinning (30/11/2026)
+
+O artefato de CI do corpo Ara foi recuperado diretamente do GitHub Actions para o ambiente de trabalho e extraído com sucesso.
+
+**Artefato recuperado**
+- Workflow run: https://github.com/eitaluis/CARVAHALL/actions/runs/46491997121
+- Artifact: `ara3d-fit-test-body`, ID `15413310595`, ZIP de 3.003.085 bytes.
+- Conteúdo: `Carvahall_Outfit_Fit_Test_Ara_reference.glb`, 3.879.716 bytes.
+- A recuperação ocorreu a partir do artifact oficial do Actions, não de um link presumido.
+- A inspeção local com parser GLB confirmou 7 geometrias/primitives, 76 nós na cena, bounds aproximados de 1,129 m × 1,756 m × 0,473 m. A altura está coerente com o registro anterior de cerca de 1,756 m.
+- O corpo-base segue isolado; nenhum arquivo foi adicionado à cena jogável ou ao branch main como asset de produção.
+
+**Bloqueio para a transferência de pesos**
+- O pacote original Red_Ilya não está presente no filesystem ativo desta sessão e não foi localizado entre os anexos acessíveis da conversa/biblioteca.
+- A documentação da inspeção anterior registra o ZIP, FBX e texturas, mas isso não substitui os bytes do pacote para executar o skinning.
+- Portanto, **não foi executada transferência de pesos, correção de botas, nem teste animado da roupa**. Não gerar resultado visual fictício nem afirmar que o outfit está adaptado.
+- Para retomar a etapa computacional, é necessário que o ZIP original do Red_Ilya (com FBX e texturas) esteja novamente anexado/montado nesta conversa. Não é necessário baixar ou anexar o GLB Ara: ele já foi recuperado do CI.
+
+**Estado atualizado**
+- Corpo Ara: artifact recuperado e inspeção GLB confirmada.
+- Outfit Red_Ilya: inspeção estática anterior documentada; bytes do ZIP ausentes no ambiente ativo.
+- Skinning/weight transfer: bloqueado aguardando o ZIP do outfit.
+- Integração/publicação: não autorizada e não realizada.
