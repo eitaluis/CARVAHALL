@@ -151,3 +151,26 @@ O banco CMU permite uso em produtos comerciais, mas não permite revender os dad
 - Outfit feminino Red_Ilya: **referência visual; licença/compatibilidade pendentes**.
 - Ferramentas, roupas finais e animações de ofício: **não aprovadas**.
 - Nenhum modelo/roupa foi baixado, modificado, gerado ou integrado nesta etapa.
+
+
+## 11. Aprovação da direção de vestuário (30/11/2026)
+
+O usuário aprovou a **direção geral de vestuário rural pseudo-medieval**, usando referências de vestuário europeu dos séculos XII–XIII como analogia de produção para Carvahall. Esta é uma decisão de linguagem visual; não transforma a analogia histórica em cânone de Alagaësia.
+
+A aprovação autoriza avançar na pesquisa e seleção de peças dentro destes princípios:
+- camadas de linho e lã, túnicas, calças/pernas cobertas, vestidos/cotte, cintos e calçados simples;
+- aventais e proteção de trabalho associados a tarefas específicas;
+- diversidade de cores, tecidos, desgaste e condição social, sem uniformizar todos os moradores;
+- capas e capuzes como itens contextuais de clima ou viagem, não como uniforme;
+- adequação de cada roupa à idade, profissão, atividade, clima e personagem, distinguindo cânone de interpretação.
+
+**Escopo da aprovação:** somente a direção geral. Não foram aprovados individualmente os modelos Red_Ilya masculino ou feminino, nem licença, geometria, rig, skin weights, texturas, cores finais, acessórios ou integração. O candidato masculino continua aguardando uma etapa própria de validação técnica e aprovação de asset; a peça feminina permanece referência visual até confirmação de licença e compatibilidade.
+
+**Próxima etapa:** pesquisar e comparar peças masculinas e femininas com licença compatível com redistribuição em repositório público, verificar formato, malha, materiais e possibilidade de adaptação ao rig Ara, e apresentar prévias reais antes de baixar, adaptar ou integrar qualquer peça.
+
+**Estado atualizado:**
+- Ara 3D corpo/rig humano: **aprovado como base técnica**.
+- Direção rural pseudo-medieval: **aprovada como linguagem visual**.
+- Modelos/peças individuais: **não aprovados**.
+- Ferramentas, acessórios e animações específicas de ofício: **não aprovados**.
+- Nenhum asset final foi baixado, modificado ou integrado.
