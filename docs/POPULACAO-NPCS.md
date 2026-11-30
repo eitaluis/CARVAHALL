@@ -507,3 +507,47 @@ Foram amostrados os pontos médios dos seis clipes preservados do Ara: Idle, Wal
 - Aprovação visual final: **pendente do usuário**.
 - Integração/publicação no CARVAHALL: **não realizada**.
 - O GLB e os renders permanecem artefatos isolados de revisão; não copiar para assets de produção antes de nova aprovação explícita.
+
+
+## 19. Refinamento da prévia original masculina Ara — v0.18 (30/11/2026)
+
+Após a autorização do usuário para continuar, a prévia v0.1 passou por iterações de encaixe e redução de chamadas de desenho. A versão mantida para revisão é a **v0.18**. Variantes intermediárias e testes diagnósticos foram descartados quando apresentaram junções piores; não são candidatos de produção.
+
+### Aparência proposta
+- Túnica de lã verde-sálvia, comprimento próximo dos joelhos, com modelagem discreta e cinto simples.
+- Camada de linho cru visível no colarinho e nos punhos.
+- Calças de lã em marrom-acinzentado.
+- Botas altas de couro marrom e faixas claras de linho no alto do cano.
+- Fivela pequena em latão envelhecido.
+- Rosto descoberto; sem capuz.
+
+### Ajustes realizados após v0.1
+1. Manga e calça foram ajustadas para seguir a superfície corporal do Ara e herdar os pesos do rig.
+2. A seleção das mangas foi restringida para reduzir a invasão de geometria no tórax; a transição superior permanece como costura/yoke e ainda merece revisão visual.
+3. A barra da túnica recebeu o mesmo material da peça principal, retirando o acabamento contrastante que aparecia como segmentos escuros.
+4. Calças e botas foram retrabalhadas para melhorar a sobreposição na região da canela; as botas agora acompanham melhor o eixo do membro inferior e as faixas ficam sobre o cano.
+5. As peças foram agrupadas por material em **6 grupos de malha**, reduzindo de 28 nós/peças independentes para 6 grupos de desenho no GLB, sem alterar o skin compartilhado.
+6. Foi testada uma variante de bota construída sobre a superfície da perna; ela foi descartada por separar visualmente o pé do cano. A v0.18 mantém o pé e o cano como geometria conectada.
+
+### Dados técnicos v0.18
+- GLB: `Carvahall_Ara_Male_Worker_Outfit_PREVIEW_v18.glb`, 5.256.180 bytes.
+- Corpo-base: Ara, aproximadamente 1,756 m; skin de 66 juntas.
+- Roupa: 5.821 vértices e 9.915 triângulos.
+- 6 grupos de malha/material para o conjunto.
+- 12 imagens e 13 materiais no documento GLB (inclui materiais do corpo-base Ara).
+- 6 clipes originais preservados: Idle, Walk, Run, Sit down (chair), Sit idle (chair), Stand up (chair).
+- Validação numérica: 42 amostras de pose (7 por clipe), 45.000 pontos de superfície corporal por pose; erro máximo na soma dos pesos por vértice de aproximadamente 1,19×10⁻⁷; maior índice de junta 63, dentro das 66 juntas.
+- GLB validado estruturalmente; meshes e índices dentro dos limites; VTK conseguiu ler/renderizar o arquivo nas quatro vistas.
+
+### Limitações ainda abertas
+- A junção entre gola, ombro e manga tem uma linha de construção perceptível; precisa de revisão estética.
+- A calça tem ajuste relativamente justo; a transição entre sua barra, a faixa de linho e o cano da bota ainda deve ser examinada em playback real, não apenas em pose estática.
+- Dobras naturais, costuras finas, desgaste e variação de cor por profissão ainda não foram finalizados.
+- O quadro de imagens usa render diagnóstico em pose A, com cores aproximadas por grupo; não é render PBR final.
+- Não houve playback contínuo dentro do runtime Three.js do ELEA, medição de desempenho em navegador mobile ou inspeção visual em movimento. As 42 amostras são checagem numérica de skinning, não prova de ausência total de interseções durante todo o clipe.
+
+### Estado
+- Prévia original v0.18 criada e validada estruturalmente.
+- Aprovação visual final: pendente.
+- Integração no CARVAHALL/ELEA, deploy e commit do binário: **não realizados**.
+- A versão permanece exclusivamente como artefato de revisão; não é roupa final aprovada nem asset de produção.
