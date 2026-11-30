@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "1.3.0",
   "locality": "carvahall",
-  "policy": "Tevy CC0 1.0 environment assets (PBR ground, gravel road, forest floor, tree, wild grass, meadow grass patches, mountain ridge and cloud sky) are referenced by pinned HTTPS v1 URLs. Meadow Ground UV scale and sampler state were corrected; the road now uses a dedicated gravel PBR material; a dense instanced meadow field and equirectangular cloud panorama were added. Visual browser QA remains pending. NPC actors and Eragon/Saphira still use technical proxies; the Ara v0.18 clothing preview remains unapproved and unintegrated.",
+  "policy": "Environment assets remain Tevy CC0 pinned assets. The 12 Carvahall NPCs now use four integrated Ara human GLB archetypes from the ELEA shared runtime, and Eragon uses the integrated Ara GLB candidate. Their provenance is recorded in ELEA/assets/actors/LICENSE-Ara-MakeHuman-CMU.txt. Visual QA in game remains pending. Saphira remains a separate temporary technical proxy; no unsuitable dragon asset was substituted.",
   "approvedAssets": [
     {
       "id": "tevy-norway-spruce-v1",
@@ -817,5 +817,87 @@
       "cameraFar": 7200,
       "lighting": "Blue-sky hemisphere, warm midday directional sun at approximately 45° elevation, and distant blue atmospheric fog."
     }
-  }
+  },
+  "integratedActorModels": [
+    {
+      "id": "eragon-carvahall-period",
+      "repository": "eitaluis/ELEA",
+      "path": "assets/actors/eragon.glb",
+      "license": "MakeHuman CC0 1.0; CMU mocap use allowed in commercial/non-commercial products; motion data may not be resold alone",
+      "heightMeters": 1.71,
+      "triangles": 42948,
+      "bones": 69,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run"
+      ],
+      "status": "integrated-candidate-awaiting-in-game-visual-QA",
+      "role": "shared player model; not final visual sign-off"
+    },
+    {
+      "id": "carvahall-worker-male",
+      "repository": "eitaluis/ELEA",
+      "path": "assets/actors/npc-worker-male.glb",
+      "license": "MakeHuman CC0 1.0; CMU mocap use allowed in commercial/non-commercial products; motion data may not be resold alone",
+      "heightMeters": 1.76,
+      "triangles": 41544,
+      "bones": 66,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run"
+      ],
+      "status": "integrated-candidate-awaiting-in-game-visual-QA",
+      "role": "workerMale archetype"
+    },
+    {
+      "id": "carvahall-villager-female",
+      "repository": "eitaluis/ELEA",
+      "path": "assets/actors/npc-villager-female.glb",
+      "license": "MakeHuman CC0 1.0; CMU mocap use allowed in commercial/non-commercial products; motion data may not be resold alone",
+      "heightMeters": 1.6,
+      "triangles": 27664,
+      "bones": 66,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run"
+      ],
+      "status": "integrated-candidate-awaiting-in-game-visual-QA",
+      "role": "adultFemale archetype"
+    },
+    {
+      "id": "carvahall-healer-elder",
+      "repository": "eitaluis/ELEA",
+      "path": "assets/actors/npc-healer-elder.glb",
+      "license": "MakeHuman CC0 1.0; CMU mocap use allowed in commercial/non-commercial products; motion data may not be resold alone",
+      "heightMeters": 1.57,
+      "triangles": 27130,
+      "bones": 66,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run"
+      ],
+      "status": "integrated-candidate-awaiting-in-game-visual-QA",
+      "role": "elderFemale archetype"
+    },
+    {
+      "id": "carvahall-young-villager",
+      "repository": "eitaluis/ELEA",
+      "path": "assets/actors/npc-young-villager.glb",
+      "license": "MakeHuman CC0 1.0; CMU mocap use allowed in commercial/non-commercial products; motion data may not be resold alone",
+      "heightMeters": 1.51,
+      "triangles": 28708,
+      "bones": 66,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run"
+      ],
+      "status": "integrated-candidate-awaiting-in-game-visual-QA",
+      "role": "youngFemale archetype"
+    }
+  ]
 }
