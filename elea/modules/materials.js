@@ -102,7 +102,7 @@ export function createCarvahallMaterials(THREE) {
       ctx.fillRect(x, y, 1 + Math.random() * 3, 1 + Math.random() * 2);
     }
   }, 512);
-  groundMap.repeat.set(8, 10);
+  groundMap.repeat.set(1, 1);
 
   const dirtMap = makeTexture((ctx, s) => {
     ctx.fillStyle = "#796548";
@@ -113,7 +113,7 @@ export function createCarvahallMaterials(THREE) {
       ctx.fillRect(x, y, 1 + Math.random() * 5, 1 + Math.random() * 3);
     }
   }, 512);
-  dirtMap.repeat.set(3, 10);
+  dirtMap.repeat.set(1, 1);
 
   const strawMap = makeTexture((ctx, s) => {
     ctx.fillStyle = "#a99a69";
