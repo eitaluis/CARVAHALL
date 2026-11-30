@@ -8,7 +8,8 @@ Carvahall está sendo reconstruída do zero como localidade independente de ELEA
 - Mistura de telhados de palha e shingles.
 - Forja de Horst, Seven Sheaves e açougue de Sloan com fachadas identificáveis e interiores contextualizados.
 - Poço de Fisk com manivela e balde.
-- Palancar Valley: heightfield irregular com lombadas e depressões suaves, estrada e leito do Anora conformados ao relevo, catarata distante, rochas e transições de floresta.
+- Palancar Valley: heightfield irregular com lombadas e depressões suaves, Meadow Ground PBR na escala real de 2 m por tile, estrada Forest Gravel Road PBR, campo de Meadow Grass Patch em instâncias, árvores, capim e transições de floresta.
+- Atmosfera: panorama Scattered Cumulus, névoa azul de distância e seis segmentos de cordilheira para compor o horizonte de Palancar.
 - Assets ambientais CC0 aprovados: terreno PBR Meadow Ground, bordas Spruce Forest Floor, árvores Norway Spruce, capim Wild Grass Clump e cordilheira Forested Mountain Ridge; modelos usam LOD e URLs versionadas.
 - Interações registradas no runtime global ELEA: abrir porta, sentar, deitar e examinar/usar objetos.
 - Telhado da construção ativa é ocultado durante a entrada para permitir visualizar o interior.
@@ -25,4 +26,4 @@ O livro sustenta casas robustas de toras, telhados baixos (palha ou shingles), v
 
 ## Estado
 
-A primeira versão modular agora combina arquitetura original, terreno irregular e assets ambientais CC0 carregados por GLTFLoader/KTX2Loader. A abertura real em navegador, inspeção visual do relevo e dos modelos, QA de colisões e teste desktop/mobile continuam pendentes. Eragon e Saphira permanecem proxies técnicos temporários do runtime central.
+A versão atual combina arquitetura original, terreno irregular, PBR em escala física correta, vegetação em LOD/instancing, panorama de céu e cordilheira distante, usando assets CC0 carregados por GLTFLoader/KTX2Loader/TextureLoader. A inspeção real em navegador, QA de colisões e medição de desempenho desktop/mobile continuam pendentes. Eragon e Saphira permanecem proxies técnicos temporários do runtime central.
