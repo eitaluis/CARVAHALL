@@ -202,9 +202,10 @@ try {
     attached: window.CARVAHALL_ERAGON_MODEL?.parent === window.CARVAHALL_SAPHIRA_RIDER_SOCKET,
     dimensions: window.CARVAHALL_SAPHIRA_DIMENSIONS,
     saddle: !!window.CARVAHALL_SAPHIRA_SADDLE,
+    saddleFollowsSpine: window.CARVAHALL_SAPHIRA_SADDLE?.parent === window.CARVAHALL_SAPHIRA_MOUNT_BONE,
     seatAboveMidBody: window.CARVAHALL_SAPHIRA_DIMENSIONS?.seat?.y > window.CARVAHALL_SAPHIRA_DIMENSIONS?.height * .5
   }));
-  if (!mountAudit.mounted || !mountAudit.attached || !mountAudit.saddle || !mountAudit.seatAboveMidBody) {
+  if (!mountAudit.mounted || !mountAudit.attached || !mountAudit.saddle || !mountAudit.saddleFollowsSpine || !mountAudit.seatAboveMidBody) {
     throw new Error("Desktop: Eragon não ficou preso ao assento adulto sobre o dorso: " + JSON.stringify(mountAudit));
   }
 
