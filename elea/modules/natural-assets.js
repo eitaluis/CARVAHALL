@@ -18,7 +18,7 @@ const ASSETS = {
     MODEL_BASE + "/meadow-grass-patch/v1/lod1.glb",
     MODEL_BASE + "/meadow-grass-patch/v1/lod2.glb"
   ],
-  ridge: MODEL_BASE + "/mountain-ridge/v1/lod2.glb",
+  ridge: MODEL_BASE + "/mountain-ridge/v1/lod1.glb",
   meadow: MATERIAL_BASE + "/meadow-ground/v1/",
   forest: MATERIAL_BASE + "/forest-floor/v1/",
   road: MATERIAL_BASE + "/dirt-road/v1/",
