@@ -242,3 +242,68 @@ O usuário autorizou baixar o modelo **Medieval Peasant Outfit Free**, de Red_Il
 - Outfit masculino Red_Ilya: **autorizado para teste técnico isolado; download pendente por limitação de acesso**.
 - Outfit integrado/publicado/finalmente aprovado: **não**.
 - Nenhum arquivo binário foi obtido nesta sessão.
+
+
+## 14. Inspeção do pacote Red_Ilya e resultado do teste estático (30/11/2026)
+
+O usuário anexou o ZIP original obtido da página oficial do Sketchfab. O arquivo foi extraído para inspeção isolada; o ZIP original não foi alterado e nenhum binário foi enviado ao repositório.
+
+**Pacote recebido**
+- Arquivo: `medieval-peasant-outfit-free.zip`
+- Tamanho: 59.902.557 bytes
+- SHA-256: `e218dfd4084c879a432fe1147e05f0e51ad6b5a714e574c352a8334e815b98e7`
+- Conteúdo: `source/All.fbx` (549.312 bytes) + 13 PNGs de textura.
+- Não há `LICENSE.txt`, README ou arquivo de atribuição no ZIP. A atribuição deve ser mantida neste manifesto/dossiê se o asset vier a ser usado.
+
+**Proveniência/licença**
+- Criador: Red_Ilya.
+- Modelo: Medieval Peasant Outfit Free.
+- Página original: https://sketchfab.com/3d-models/medieval-peasant-outfit-free-e7aa183b848646558ceb3a3f449e344b
+- A página original indica CC Attribution (CC BY). A licença deve acompanhar qualquer uso, com crédito ao criador, título e link para a fonte. Não compartilhar o arquivo como download independente dentro do jogo.
+- Evidência consultada: https://sketchfab.com/3d-models/medieval-peasant-outfit-free-e7aa183b848646558ceb3a3f449e344b · https://creativecommons.org/licenses/by/4.0/
+
+**Estrutura real do FBX**
+- FBX binário 7.7.0; criado com FBX SDK/FBX Plugins 2020.3.4.
+- Convenção de eixo registrada: Y positivo para cima e Z positivo como eixo frontal; coincide com a convenção publicada pelo Ara (+Y up, +Z forward). `UnitScaleFactor=1.0`; escala física final ainda precisa ser normalizada contra uma exportação Ara.
+- Quatro meshes/materiais independentes:
+  - Boots: 2.456 vértices, 2.552 polígonos originais, 4.848 triângulos.
+  - Shoulders/hood: 1.749 vértices, 1.692 polígonos, 3.318 triângulos.
+  - Pants: 1.250 vértices, 2.427 polígonos, 2.429 triângulos.
+  - Tunic: 1.860 vértices, 1.914 polígonos, 3.546 triângulos.
+- Total apurado: 7.315 vértices, 8.585 polígonos originais e 14.141 triângulos. O total triangulado coincide com o número divulgado na página.
+- As 13 texturas são 2048 × 2048 px: mapas Base Color, Normal e Roughness para botas, calças, túnica e peça dos ombros/capuz; o conjunto dos ombros também contém Metallic.
+- As quatro peças são roupa/calçado sem corpo, cabeça ou mãos.
+
+**Rig e animação — resultado negativo**
+- O arquivo contém quatro nós Model de malha e quatro nós Geometry, sem hierarquia de esqueleto.
+- Não há objetos de tipo Limb/Root/NodeAttribute para ossos, Deformer/Skin/Cluster, skin weights, AnimationStack, AnimationLayer ou curvas de animação.
+- Portanto, o pacote é uma roupa estática e **não pode ser importado como personagem Ara**. A importação de personagem próprio no Ara exige um modelo humano já rigado e um esqueleto humano reconhecível; roupa sem corpo/esqueleto não satisfaz esse contrato.
+- A documentação do Ara descreve pesos automáticos para as roupas do próprio gerador, atribuídos pelo corpo-base ou vértices próximos. Isso não significa que o FBX externo já tenha pesos, nem confirma um importador de roupa avulsa pronto.
+
+**Anomalia de montagem**
+- Considerando as transformações gravadas no FBX, a parte superior das botas termina em Y=33,86 e a parte inferior das calças começa em Y=66,54: diferença vertical de aproximadamente 32,68 unidades do arquivo.
+- A visualização diagnóstica frontal/lateral mostra as botas visualmente separadas das pernas das calças. Pode exigir reposicionamento/ajuste, mas não foi corrigido por suposição. A adequação dessa distância deve ser testada no corpo Ara real.
+- Bounding box combinado após as transformações FBX: X≈111,60 × Y≈229,17 × Z≈60,45 unidades. Não normalizar nem publicar essa escala antes de comparar com o personagem Ara.
+
+**O que foi efetivamente testado**
+- ZIP abriu sem erro; 14 membros identificados.
+- FBX binário analisado; geometria, contagem de triângulos, separação de meshes, mapas UV e transformações inspecionados.
+- Render diagnóstico de frente, 3/4 e lado gerado a partir das malhas reais para verificar a montagem.
+- O arquivo-fonte e as texturas originais não foram editados.
+- **Não foi feito skinning/weight transfer nem teste animado no corpo Ara.** A tentativa de executar o CLI `npx ara3d` não concluiu nesta sessão; nenhum GLB-base Ara foi gerado. Sem o corpo/rig Ara de referência, não seria correto afirmar compatibilidade de deformação.
+
+**Próxima etapa técnica**
+1. Gerar/exportar um corpo Ara rigado em pose-base compatível (preferência por detalhe baixo e médio para comparar custo).
+2. Transferir pesos das quatro peças em cópia de trabalho, usando o corpo Ara como referência; preservar malha e UVs originais.
+3. Corrigir/validar a posição das botas e testar folgas, interpenetrações e clipping.
+4. Comparar A-pose/T-pose e deformações em idle, walk, run e sit; inspecionar ombros, cotovelos, quadris, joelhos e tornozelos.
+5. Apresentar resultado visual antes de qualquer integração. A autorização atual não permite integrar, publicar o ZIP nem aprovar o modelo como roupa final.
+
+**Estado após inspeção**
+- Download: **concluído**.
+- Inspeção estática do FBX e texturas: **concluída**.
+- Orientação de eixos: **compatível em princípio**.
+- Rig/skin weights no asset: **ausentes**.
+- Fit/transferência para Ara: **pendente**.
+- Integração/publicação no jogo: **não autorizada**.
+- Aprovação visual final: **não concedida**.
