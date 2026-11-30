@@ -188,6 +188,36 @@ try {
   const mobile = await inspectEragon(mobilePage, "low", "Mobile landscape");
   await mobilePage.locator("#start").tap();
   await mobilePage.waitForFunction(() => getComputedStyle(document.querySelector("#start")).display === "none", { timeout: 5000 });
+  const controlsVisible = await mobilePage.evaluate(() => ({
+    controls: getComputedStyle(document.querySelector("#mobile-controls")).display !== "none",
+    joystick: getComputedStyle(document.querySelector("#move-pad")).display !== "none",
+    lookZone: getComputedStyle(document.querySelector("#look-zone")).display !== "none",
+    active: window.CARVAHALL_TOUCH_DIAGNOSTICS?.().active
+  }));
+  if (!controlsVisible.controls || !controlsVisible.joystick || !controlsVisible.lookZone || !controlsVisible.active) {
+    throw new Error("Mobile: interface/controles táteis não foram ativados: " + JSON.stringify(controlsVisible));
+  }
+  const pad = await mobilePage.locator("#move-pad").boundingBox();
+  const beforeMove = await mobilePage.evaluate(() => window.CARVAHALL_ERAGON_POSITION.clone());
+  await mobilePage.mouse.move(pad.x + pad.width / 2, pad.y + pad.height / 2);
+  await mobilePage.mouse.down();
+  await mobilePage.mouse.move(pad.x + pad.width / 2, pad.y + pad.height / 2 - 34, { steps: 5 });
+  await mobilePage.waitForTimeout(650);
+  await mobilePage.mouse.up();
+  const afterMove = await mobilePage.evaluate(() => window.CARVAHALL_ERAGON_POSITION.clone());
+  if (beforeMove.distanceTo(afterMove) < 0.15) {
+    throw new Error("Mobile: o direcional não movimentou Eragon.");
+  }
+  const beforeLook = await mobilePage.evaluate(() => window.CARVAHALL_TOUCH_DIAGNOSTICS().cameraYaw);
+  const look = await mobilePage.locator("#look-zone").boundingBox();
+  await mobilePage.mouse.move(look.x + look.width * 0.65, look.y + look.height * 0.55);
+  await mobilePage.mouse.down();
+  await mobilePage.mouse.move(look.x + look.width * 0.65 + 45, look.y + look.height * 0.55, { steps: 4 });
+  await mobilePage.mouse.up();
+  const afterLook = await mobilePage.evaluate(() => window.CARVAHALL_TOUCH_DIAGNOSTICS().cameraYaw);
+  if (Math.abs(afterLook - beforeLook) < 0.04) {
+    throw new Error("Mobile: o arraste da área direita não girou a câmera.");
+  }
   await capture(mobilePage, "artifacts/carvahall-eragon-ara-mobile-landscape.png");
   const mobileState = await mobilePage.evaluate(() => ({
     mode: window.CARVAHALL_CAMERA_MODE,
