@@ -129,7 +129,7 @@
         model.position.y-=bounds.min.y;
         model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
         actor.root.add(model);actor.model=model;actor.mixer=new THREE.AnimationMixer(model);
-        const required=actor.def.role==='tavern-sweeper'?['idle','walk','run','talk_gestures','sweep']:['idle','walk','run','talk_gestures'];
+        const required=actor.def.role==='tavern-sweeper'?['idle','walk','run','talkwithgestures','sweep']:['idle','walk','run','talkwithgestures'];
         actor.clips={};
         for(const id of required){const clip=chooseClip(gltf.animations||[],id);if(clip)actor.clips[id]=clip;}
         if(!actor.clips.idle||!actor.clips.walk)throw new Error('O modelo não contém Idle e Walk.');
@@ -170,7 +170,7 @@
     actor.mode='work';actor.wait=randomDwell(actor);
     const role=actor.def.role;
     if(role==='tavern-sweeper'&&actor.clips.sweep)setAnimation(actor,'sweep');
-    else if(role==='conversation'||role==='butcher'||role==='tavern-keeper')setAnimation(actor,'talk_gestures');
+    else if(role==='conversation'||role==='butcher'||role==='tavern-keeper')setAnimation(actor,'talkwithgestures');
     else setAnimation(actor,'idle');
     if(actor.bundle)actor.bundle.visible=false;
   }
