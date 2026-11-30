@@ -115,8 +115,10 @@ A exploração passa a usar Eragon em terceira pessoa. O módulo do jogador gera
 A dependência Ara é carregada pelo import map, com Three.js 0.160.0. O código do gerador é MIT e os dados de personagens vêm do MakeHuman sob CC0; as capturas de movimento são creditadas ao CMU Graphics Lab. Se o serviço externo falhar, a cena exibe o erro e não substitui Eragon por um boneco provisório. O personagem usado tem 15 anos, conforme a apresentação oficial do primeiro livro.
 
 
-## Saphira — pesquisa de asset e montaria
+## Saphira — seleção visual em revisão
 
-A pesquisa inicial está registrada em [docs/saphira-asset-research.md](docs/saphira-asset-research.md). A primeira candidata técnica é a amostra de dragão quadrúpede do AFK.ai: GLB de 2,3 MB, 100 articulações, 19 animações e licença CC0. A aparência ainda precisa ser inspecionada; não está aprovada como Saphira. O plano compara alternativas comerciais e documenta a integração de sela, rider socket, montagem, voo e pouso.
+A primeira amostra do AFK.ai foi rejeitada visualmente e não é mais carregada pela cena. Correção da ficha: a página oficial atual lista 4 clipes (Fly Flap, Fly Glide, Idle e Walk), não 19.
 
-Nenhum modelo placeholder foi adicionado. A fase só passa para implementação de runtime depois da inspeção do GLB e aprovação visual do modelo.
+A pesquisa atual compara três alternativas: o Ice Dragon do vinish.dev (GLB gratuito, quadrúpede, azul-claro e com cinco clipes; requer remover os adornos de gelo), o modelo de HiepVu/Ngchipv (quatro patas, duas asas, 13 animações e variação azul-clara; FBX, requer conversão) e o Blue Dragon da 3DDisco (GLB, 16 animações e texturas 4K; pago e mais encorpado/estilizado). A análise completa, licenças e limitações está em [docs/saphira-asset-research.md](docs/saphira-asset-research.md).
+
+O módulo experimental anterior, js/09-saphira.js, foi preservado como rascunho, mas está desconectado do carregamento. Nenhum modelo substituto foi escolhido ou integrado. A próxima fase depende da aprovação visual e da validação de rig, animações, escala e licença em desktop e mobile.
