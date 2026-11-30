@@ -609,3 +609,19 @@ Essas associações escolhem um modelo humano de produção para aparecer no jog
 - Não há clipes de sentar/deitar para os habitantes nesta exportação.
 - Os assets são arquétipos para a população, não design individual final.
 - Requer inspeção visual em jogo, clipping em movimento, orientação, escala, FPS, memória e mobile landscape.
+
+## Fauna de Carvahall e Vale de Palancar — pesquisa inicial (30/11/2026)
+
+**Recorte ativo:** cotidiano anterior à crise dos Ra'zac em *Eragon*. *Eldest* complementa a evidência regional, sem importar o cerco, o êxodo ou seus efetivos.
+
+- Cavalos: *Eragon*, Dragon Tales, cavalos na rua durante a visita sazonal dos mercadores; *Palancar Valley*, Birka e Brugh na fazenda de Garrow, a dez milhas da vila. *Eldest*, The Hunted Hunters, égua de Horst usada por Ivor em sua fazenda, a leste de Carvahall. Cavalos de trabalho/descanso na vila e nas fazendas são adequados; não simular feira permanente.
+- Galinhas e uma vaca: *Eragon*, Palancar Valley, no celeiro da fazenda de Garrow. Outras criações próximas à vila são extrapolação rural, não localização ou quantidade textual.
+- Porco: *Eragon*, Palancar Valley, criação ocasional de Garrow; a família não tinha dinheiro para comprar um naquele ano. Não inserir porco na fazenda no recorte ativo.
+- Cabras, ovelhas e burros: *Eldest*, Narda, entre os rebanhos dos refugiados de Carvahall; evidência de espécies da comunidade em período posterior, presença e quantidade no recorte anterior inferidas.
+- Cervos: *Eragon*, Discovery, manada na Spine; *Eldest*, Roran, doze cervos avistados no vale ao retornar da fazenda. Habitats de borda de floresta e campos distantes, não rua central.
+- Lobos e ursos: *Eragon*, Discovery, mencionados como predadores na Spine; *Eldest*, Narda, atacam o gado durante a travessia da Spine. Reservar às regiões selvagens, não vila cotidiana.
+- Cães, gatos e aves específicas no núcleo da vila: não confirmados na pesquisa inicial; não promover a cânone.
+
+**Prioridade de produção (não contagem canônica):** cavalos, galinhas, ovelhas/cabras e cervos, depois vacas/burros; distribuir por habitat e propriedades efetivamente construídas. Não transferir Birka e Brugh para a rua como residentes; se a fazenda ainda não estiver implementada, manter esses indivíduos pendentes. Locais, densidade, quantidades e rotinas são interpretação de produção e dependem da geometria atual e aprovação visual. A fauna deve permanecer autônoma, sem mecânicas adicionais de interação com o jogador.
+
+O roster atual em `elea/npc-population.js` tem 12 humanos e maxActors:12. Não acrescentar espécies ao catálogo humanoide sem extensão prévia do motor global; não substituir moradores. A localidade fornece dados/zonas e evidências; ELEA executa. **Estado:** pesquisado e documentado, não integrado; seleção de modelos e aprovação visual pendentes.
