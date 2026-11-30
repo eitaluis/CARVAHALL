@@ -466,3 +466,44 @@ Fonte: https://grab3d.com/models/characters/medieval-villager/
 - Nenhuma dessas opções foi baixada, comprada, modificada ou integrada. Não foi escolhida nova peça final.
 
 **Próximo gate:** antes de baixar ou comprar qualquer um dos candidatos, apresentar o conjunto escolhido e receber aprovação explícita para seu teste técnico. Se nenhum candidato for aceito, desenvolver uma proposta original de roupa no corpo Ara a partir da referência histórica (camada de linho, túnica de lã até o joelho, calças/pernas cobertas e calçado/ligaduras), apresentar preview e aguardar aprovação antes de modelar.
+
+
+## 18. Prévia original de vestuário masculino sobre Ara — versão v0.1 (30/11/2026)
+
+Após aprovação do usuário para desenvolver uma primeira prévia 3D, foi criado um conjunto original de vestuário rural diretamente sobre o corpo técnico Ara. Trata-se de **prévia de proporção e silhueta**, não de arte final, não de aprovação visual definitiva e não de integração.
+
+### Conceito aplicado
+- Túnica de lã verde-sálvia discreta, comprimento até próximo dos joelhos, com leve abertura/flare inferior e acabamento simples na barra.
+- Camada de linho cru visível no colarinho e punhos.
+- Calças de lã marrom-acinzentadas, cobrindo as pernas até as botas.
+- Faixas de linho nas pernas.
+- Botas de couro marrom, cinto de couro simples e fivela pequena em latão envelhecido.
+- Sem capuz ou peça sobre a cabeça; rosto e pescoço livres.
+- Texturas procedurais de prévia com trama discreta; paleta natural e pouco saturada.
+
+### Artefato isolado
+- GLB: `Carvahall_Ara_Male_Worker_Outfit_PREVIEW_v01.glb` (5.032.756 bytes).
+- Pacote de revisão: `Carvahall_Ara_Original_Outfit_Preview_v01.zip` (inclui GLB, vistas, quadro de ângulos, medições e README).
+- Quadro: `Carvahall_Ara_Outfit_Preview_Board_v01.png`.
+- Corpo Ara medido em aproximadamente 1,756 m; skin compartilhado com 66 juntas.
+- 17 partes/peças, 3.768 vértices e 6.396 triângulos; cinco mapas de tecido/couro 512×512.
+- Skin weights transferidos por proximidade dos quatro vértices Ara mais próximos; soma de pesos com erro máximo de aproximadamente 1,2×10⁻⁷; maior índice de junta usado 63, dentro das 66 juntas disponíveis.
+
+### Teste técnico
+Foram amostrados os pontos médios dos seis clipes preservados do Ara: Idle, Walk, Run, Sit down (chair), Sit idle (chair) e Stand up (chair). As amostras foram avaliadas numericamente após skinning. Isso confirma que os dados de peso e os vínculos de junta estão presentes e não produzem explosão numérica nos pontos avaliados; **não equivale a inspeção visual contínua em playback**. A prévia foi renderizada em vistas frontal, três-quartos e lateral.
+
+### Pontos ainda em revisão
+- O encaixe visual de ombros/axilas e a transição manga-tronco precisam de refinamento.
+- A silhueta de botas ainda é simplificada; precisa de acabamento de couro/sola e escultura mais natural.
+- O tecido ainda não tem dobras, costuras finas, desgaste localizado ou variações por profissão.
+- Há trechos de sobreposição lateral entre túnica e pernas que precisam de inspeção visual adicional em movimento.
+
+### Estado e limites
+- Recuperação do corpo Ara: concluída.
+- Criação da prévia original: concluída.
+- Estrutura GLB e vínculos de skinning: validados.
+- Amostras numéricas de seis clipes: concluídas.
+- Teste no runtime do jogo, inspeção visual completa em movimento e desempenho mobile: **não executados**.
+- Aprovação visual final: **pendente do usuário**.
+- Integração/publicação no CARVAHALL: **não realizada**.
+- O GLB e os renders permanecem artefatos isolados de revisão; não copiar para assets de produção antes de nova aprovação explícita.
