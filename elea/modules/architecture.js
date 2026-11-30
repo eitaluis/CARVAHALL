@@ -1,0 +1,652 @@
+export function buildCarvahallArchitecture(THREE, root, materials, notify) {
+  const geometries = [];
+  const materialsOwned = [];
+  const colliders = [];
+  const interactables = [];
+  const pointsOfInterest = [];
+  const structures = [];
+  const smokeSystems = [];
+  const logInstances = [];
+  const logGeometry = new THREE.CylinderGeometry(1, 1, 1, 10, 1, false);
+  geometries.push(logGeometry);
+  const logQuaternionX = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2);
+  const logQuaternionZ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
+  const dummyMatrix = new THREE.Matrix4();
+  const dummyPosition = new THREE.Vector3();
+  const dummyScale = new THREE.Vector3();
+
+  const addMesh = (name, geometry, material, position, rotation = null, parent = root) => {
+    geometries.push(geometry);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = name;
+    mesh.position.copy(position);
+    if (rotation) mesh.rotation.set(rotation.x, rotation.y, rotation.z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    parent.add(mesh);
+    return mesh;
+  };
+
+  const box = (name, x, y, z, sx, sy, sz, material, parent = root, rotation = null) =>
+    addMesh(name, new THREE.BoxGeometry(sx, sy, sz), material, new THREE.Vector3(x, y, z), rotation, parent);
+
+  const cylinder = (name, x, y, z, rt, rb, h, material, segments = 12, parent = root, rotation = null) =>
+    addMesh(name, new THREE.CylinderGeometry(rt, rb, h, segments), material, new THREE.Vector3(x, y, z), rotation, parent);
+
+  const log = (x, y, z, length, axis = "x", tone = null) => {
+    const quaternion = axis === "x" ? logQuaternionX : logQuaternionZ;
+    logInstances.push({
+      position: new THREE.Vector3(x, y, z),
+      quaternion,
+      scale: new THREE.Vector3(0.19, length, 0.19),
+      tone
+    });
+  };
+
+  const addBoxCollider = (id, x, z, sx, sz) => {
+    colliders.push({
+      id,
+      minX: x - sx / 2,
+      maxX: x + sx / 2,
+      minZ: z - sz / 2,
+      maxZ: z + sz / 2,
+      active: true
+    });
+  };
+
+  function addFloorboards(id, cx, cz, width, depth) {
+    const boardCount = Math.max(7, Math.round(width / 0.55));
+    for (let i = 0; i < boardCount; i++) {
+      const x = cx - width / 2 + (i + 0.5) * width / boardCount;
+      box(id + "-floorboard-" + i, x, 0.10, cz, width / boardCount - 0.025, 0.12, depth, materials.plank);
+    }
+    box(id + "-floor-underlay", cx, 0.015, cz, width + 0.15, 0.08, depth + 0.15, materials.darkWood);
+  }
+
+  function addWindow(id, x, y, z, parent = root, rotationY = 0) {
+    const group = new THREE.Group();
+    group.name = id + "-window";
+    group.position.set(x, y, z);
+    group.rotation.y = rotationY;
+    parent.add(group);
+    box(id + "-dark-glass", 0, 0, 0, 0.92, 0.76, 0.08, materials.glass, group);
+    box(id + "-frame-top", 0, 0.43, 0, 1.12, 0.12, 0.18, materials.darkWood, group);
+    box(id + "-frame-bottom", 0, -0.43, 0, 1.12, 0.12, 0.18, materials.darkWood, group);
+    box(id + "-frame-left", -0.5, 0, 0, 0.12, 0.82, 0.18, materials.darkWood, group);
+    box(id + "-frame-right", 0.5, 0, 0, 0.12, 0.82, 0.18, materials.darkWood, group);
+    box(id + "-mullion-v", 0, 0, 0.055, 0.055, 0.76, 0.08, materials.darkWood, group);
+    box(id + "-mullion-h", 0, 0, 0.055, 0.98, 0.055, 0.08, materials.darkWood, group);
+    return group;
+  }
+
+  function addSmoke(id, x, z, topY) {
+    const group = new THREE.Group();
+    group.name = id + "-chimney-smoke";
+    group.position.set(x, topY, z);
+    root.add(group);
+    const puffs = [];
+    for (let i = 0; i < 4; i++) {
+      const puff = new THREE.Mesh(new THREE.SphereGeometry(0.28 + i * 0.045, 8, 6), materials.smoke);
+      puff.position.set((Math.random() - 0.5) * 0.25, i * 0.52, (Math.random() - 0.5) * 0.18);
+      puff.scale.set(1.0, 1.25, 0.9);
+      group.add(puff);
+      geometries.push(puff.geometry);
+      puffs.push(puff);
+    }
+    smokeSystems.push({
+      group,
+      puffs,
+      time: Math.random() * 4,
+      update(dt) {
+        this.time += dt;
+        puffs.forEach((puff, i) => {
+          const phase = (this.time * 0.32 + i * 0.24) % 1;
+          puff.position.y = phase * 2.4;
+          puff.position.x = Math.sin(this.time * 0.45 + i) * (0.1 + phase * 0.28);
+          const scale = 0.7 + phase * 0.8;
+          puff.scale.set(scale, scale * 1.18, scale);
+          puff.material.opacity = 0.18 * (1 - phase * 0.6);
+        });
+      }
+    });
+  }
+
+  function addSign(id, text, x, y, z, width, parent = root) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 512; canvas.height = 128;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#543922"; ctx.fillRect(0, 0, 512, 128);
+    ctx.strokeStyle = "#c6a879"; ctx.lineWidth = 8; ctx.strokeRect(8, 8, 496, 112);
+    ctx.fillStyle = "#e8d6ad"; ctx.font = "bold 46px Georgia"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(text, 256, 66);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    materialsOwned.push(texture);
+    const signMat = new THREE.MeshStandardMaterial({ map: texture, roughness: 0.8 });
+    materialsOwned.push(signMat);
+    const plate = box(id + "-sign-board", x, y, z, width, 0.78, 0.16, materials.darkWood, parent);
+    plate.material = signMat;
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(width * 0.94, 0.68), signMat);
+    face.position.set(x, y, z + 0.091);
+    parent.add(face);
+    geometries.push(face.geometry);
+    return { plate, face };
+  }
+
+  function addDoor(id, cx, cz, depth, doorWidth, parent, doorY = 0) {
+    const frontZ = cz + depth / 2;
+    const hingeX = cx - doorWidth / 2;
+    const pivot = new THREE.Group();
+    pivot.name = id + "-door-hinge";
+    pivot.position.set(hingeX, doorY, frontZ + 0.015);
+    parent.add(pivot);
+
+    box(id + "-door-leaf", doorWidth, 2.05, 0.16, materials.darkWood, pivot);
+    const planks = Math.max(3, Math.round(doorWidth / 0.25));
+    for (let i = 0; i < planks; i++) {
+      box(id + "-door-plank-" + i, -doorWidth / 2 + (i + 0.5) * doorWidth / planks, 0, 0.094,
+        doorWidth / planks - 0.025, 1.95, 0.025, materials.plank, pivot);
+    }
+    box(id + "-door-crossbar-upper", doorWidth * 0.42, 0.55, 0.13, doorWidth * 0.88, 0.12, 0.08, materials.darkWood, pivot);
+    box(id + "-door-crossbar-lower", doorWidth * 0.42, -0.55, 0.13, doorWidth * 0.88, 0.12, 0.08, materials.darkWood, pivot);
+    cylinder(id + "-door-handle", doorWidth - 0.13, 0.02, 0.19, 0.07, 0.07, 0.09, materials.iron, 8, pivot,
+      new THREE.Euler(0, 0, Math.PI / 2));
+
+    const collider = {
+      id: id + "-door-leaf-collider",
+      minX: cx - doorWidth / 2,
+      maxX: cx + doorWidth / 2,
+      minZ: frontZ - 0.1,
+      maxZ: frontZ + 0.1,
+      active: true
+    };
+    colliders.push(collider);
+
+    const target = {
+      id: id + "-door-open",
+      action: "door.open",
+      label: "Abrir porta",
+      shortLabel: "ABRIR",
+      prompt: "Abrir porta · E",
+      position: new THREE.Vector3(cx, 0, frontZ + 1.0),
+      maxDistance: 2.65,
+      enabled: true,
+      setOpen(open) {
+        if (!open || pivot.userData.opening || pivot.userData.opened) return false;
+        pivot.userData.opening = true;
+        target.enabled = false;
+        return true;
+      }
+    };
+    interactables.push(target);
+
+    return {
+      pivot,
+      collider,
+      update(dt) {
+        if (!pivot.userData.opening) return;
+        pivot.rotation.y = Math.max(-Math.PI * 0.48, pivot.rotation.y - dt * 2.8);
+        if (Math.abs(pivot.rotation.y) > 0.28) collider.active = false;
+        if (Math.abs(pivot.rotation.y) >= Math.PI * 0.48) {
+          pivot.userData.opening = false;
+          pivot.userData.opened = true;
+        }
+      }
+    };
+  }
+
+  function addChair(id, x, z, yaw = 0) {
+    const group = new THREE.Group();
+    group.name = id;
+    group.position.set(x, 0, z);
+    group.rotation.y = yaw;
+    root.add(group);
+    box(id + "-seat", 0, 0.48, 0, 0.76, 0.15, 0.72, materials.plank, group);
+    box(id + "-back", 0, 0.88, -0.29, 0.76, 0.72, 0.12, materials.wood, group);
+    for (const dx of [-0.28, 0.28]) for (const dz of [-0.25, 0.25]) {
+      box(id + "-leg", dx, 0.24, dz, 0.11, 0.48, 0.11, materials.darkWood, group);
+    }
+    const anchor = new THREE.Object3D();
+    anchor.position.set(0, 0, 0.76);
+    anchor.rotation.y = 0;
+    group.add(anchor);
+    interactables.push({
+      id: id + "-sit",
+      action: "sit",
+      label: "Sentar",
+      shortLabel: "SENTAR",
+      prompt: "Sentar · E",
+      position: anchor.position,
+      anchor,
+      maxDistance: 2.0
+    });
+    return group;
+  }
+
+  function addBed(id, x, z, yaw = 0) {
+    const group = new THREE.Group();
+    group.name = id;
+    group.position.set(x, 0, z);
+    group.rotation.y = yaw;
+    root.add(group);
+    box(id + "-frame", 0, 0.24, 0, 1.55, 0.42, 2.25, materials.darkWood, group);
+    box(id + "-mattress", 0, 0.49, 0, 1.46, 0.22, 2.15, materials.strawFloor, group);
+    box(id + "-blanket", 0, 0.63, 0.28, 1.36, 0.08, 1.18, materials.plank, group);
+    box(id + "-pillow", 0, 0.65, -0.81, 0.78, 0.16, 0.42, materials.strawFloor, group);
+    const anchor = new THREE.Object3D();
+    anchor.position.set(0, 0, 0);
+    anchor.rotation.y = 0;
+    group.add(anchor);
+    interactables.push({
+      id: id + "-lie",
+      action: "lie-down",
+      label: "Deitar",
+      shortLabel: "DEITAR",
+      prompt: "Deitar na cama · E",
+      position: anchor.position,
+      anchor,
+      maxDistance: 2.1
+    });
+    return group;
+  }
+
+  function addTable(id, x, z, sx = 1.45, sz = 0.95) {
+    box(id + "-table-top", x, 0.78, z, sx, 0.15, sz, materials.plank);
+    for (const dx of [-sx * 0.39, sx * 0.39]) for (const dz of [-sz * 0.35, sz * 0.35]) {
+      box(id + "-table-leg", x + dx, 0.39, z + dz, 0.12, 0.78, 0.12, materials.darkWood);
+    }
+  }
+
+  function addBench(id, x, z, yaw = 0) {
+    const group = new THREE.Group();
+    group.position.set(x, 0, z); group.rotation.y = yaw; root.add(group);
+    box(id + "-seat", 0, 0.46, 0, 1.65, 0.14, 0.55, materials.plank, group);
+    for (const x0 of [-0.62, 0.62]) box(id + "-leg", x0, 0.23, 0, 0.15, 0.46, 0.15, materials.darkWood, group);
+    const anchor = new THREE.Object3D(); anchor.position.set(0, 0, 0.67); group.add(anchor);
+    interactables.push({ id: id + "-sit", action: "sit", label: "Sentar", shortLabel: "SENTAR",
+      prompt: "Sentar no banco · E", position: anchor.position, anchor, maxDistance: 2.0 });
+  }
+
+  function addWindowPair(id, x, z, width, depth, front = true) {
+    const frontZ = front ? z + depth / 2 + 0.09 : z - depth / 2 - 0.09;
+    addWindow(id + "-front-window-a", x - width * 0.3, 1.58, frontZ, root);
+    addWindow(id + "-front-window-b", x + width * 0.3, 1.58, frontZ, root);
+  }
+
+  function roofQuad(id, vertices, material, uRepeat, vRepeat, parent) {
+    const geo = new THREE.BufferGeometry();
+    const v = new Float32Array(vertices.flat());
+    geo.setAttribute("position", new THREE.BufferAttribute(v, 3));
+    geo.setAttribute("uv", new THREE.Float32BufferAttribute([0,0,uRepeat,0,uRepeat,vRepeat,0,vRepeat], 2));
+    geo.setIndex([0,1,2,0,2,3]);
+    geo.computeVertexNormals();
+    return addMesh(id, geo, material, new THREE.Vector3(), null, parent);
+  }
+
+  function addRoof(id, cx, cz, width, depth, wallY, rise, roofType, parent) {
+    const group = new THREE.Group();
+    group.name = id + "-roof";
+    parent.add(group);
+    const eave = wallY + 0.05;
+    const ridge = wallY + rise;
+    const halfW = width / 2 + 0.82;
+    const frontZ = cz + depth / 2 + 0.92;
+    const backZ = cz - depth / 2 - 0.92;
+    const mat = roofType === "thatch" ? materials.thatch : materials.shingles;
+    roofQuad(id + "-roof-front", [
+      [cx - halfW, ridge, cz], [cx + halfW, ridge, cz],
+      [cx + halfW, eave, frontZ], [cx - halfW, eave, frontZ]
+    ], mat, 3.1, 2.0, group);
+    roofQuad(id + "-roof-back", [
+      [cx + halfW, ridge, cz], [cx - halfW, ridge, cz],
+      [cx - halfW, eave, backZ], [cx + halfW, eave, backZ]
+    ], mat, 3.1, 2.0, group);
+
+    // Gable ends are visible inside and outside, while the roof stays removable for interior inspection.
+    for (const z of [cz + depth / 2 - 0.02, cz - depth / 2 + 0.02]) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute([
+        cx - width / 2, wallY, z,
+        cx + width / 2, wallY, z,
+        cx, ridge, z
+      ], 3));
+      geo.setIndex([0,1,2]); geo.computeVertexNormals();
+      const gable = addMesh(id + "-gable-" + z, geo, materials.wood, new THREE.Vector3(), null, group);
+      gable.material.side = THREE.DoubleSide;
+    }
+
+    const beamY = wallY + 0.04;
+    box(id + "-front-eave-beam", cx, beamY, frontZ, width + 1.6, 0.22, 0.24, materials.darkWood, group);
+    box(id + "-back-eave-beam", cx, beamY, backZ, width + 1.6, 0.22, 0.24, materials.darkWood, group);
+    cylinder(id + "-ridge-cap", cx, ridge + 0.07, cz, 0.17, 0.17, width + 1.7, materials.darkWood, 10, group,
+      new THREE.Euler(0, 0, Math.PI / 2));
+    return group;
+  }
+
+  function addChimney(id, x, y, z, parent = root) {
+    const chimney = new THREE.Group();
+    chimney.name = id + "-stone-chimney";
+    chimney.position.set(x, y, z);
+    parent.add(chimney);
+    box(id + "-chimney-base", 0, 0.8, 0, 1.15, 1.7, 1.05, materials.stone, chimney);
+    for (let i = 0; i < 8; i++) {
+      const sx = 0.78 + (i % 2) * 0.08;
+      box(id + "-stone-course-" + i, (i % 2 ? -0.12 : 0.12), 1.75 + i * 0.34, 0,
+        sx, 0.27, 0.82, i % 3 ? materials.stone : materials.stoneDark, chimney);
+    }
+    box(id + "-chimney-cap", 0, 4.5, 0, 1.05, 0.28, 1.0, materials.stoneDark, chimney);
+    addSmoke(id, x, z, y + 4.65);
+    return chimney;
+  }
+
+  function addPorch(id, cx, cz, width, depth) {
+    const porchDepth = 1.85;
+    const frontZ = cz + depth / 2 + porchDepth / 2 - 0.04;
+    const porchWidth = width * 0.82;
+    const plankCount = Math.max(6, Math.round(porchWidth / 0.5));
+    for (let i = 0; i < plankCount; i++) {
+      const x = cx - porchWidth / 2 + (i + 0.5) * porchWidth / plankCount;
+      box(id + "-porch-deck-" + i, x, 0.16, frontZ, porchWidth / plankCount - 0.025, 0.22, porchDepth, materials.plank);
+    }
+    for (const x of [cx - porchWidth / 2 + 0.18, cx + porchWidth / 2 - 0.18]) {
+      box(id + "-porch-post", x, 1.36, frontZ + 0.55, 0.22, 2.55, 0.22, materials.darkWood);
+      box(id + "-porch-bracket", x + (x < cx ? 0.28 : -0.28), 2.25, frontZ - 0.08, 0.65, 0.16, 0.16, materials.wood,
+        root, new THREE.Euler(0, 0, x < cx ? -0.25 : 0.25));
+    }
+    box(id + "-porch-header", cx, 2.62, frontZ + 0.55, porchWidth, 0.2, 0.22, materials.darkWood);
+    box(id + "-porch-railing-left", cx - porchWidth / 2 + 0.12, 0.66, frontZ + 1.45, 0.13, 0.9, 0.13, materials.wood);
+    box(id + "-porch-railing-right", cx + porchWidth / 2 - 0.12, 0.66, frontZ + 1.45, 0.13, 0.9, 0.13, materials.wood);
+    box(id + "-porch-step", cx, 0.12, frontZ + 1.08, 2.1, 0.22, 0.72, materials.darkWood);
+    addBench(id + "-porch-bench", cx - porchWidth * 0.25, frontZ + 0.64, Math.PI);
+  }
+
+  function addCabin(config) {
+    const {
+      id, label, x, z, width, depth, roofType = "shingle", doorWidth = 1.1,
+      porch = true, kind = "home", interior = true, sign = null
+    } = config;
+    const wallY = 2.72;
+    const radius = 0.19;
+    const courses = 8;
+    const frontZ = z + depth / 2;
+    const backZ = z - depth / 2;
+    const leftX = x - width / 2;
+    const rightX = x + width / 2;
+    const frontSide = (width - doorWidth) / 2;
+    const frontLeftCenter = x - doorWidth / 2 - frontSide / 2;
+    const frontRightCenter = x + doorWidth / 2 + frontSide / 2;
+
+    addFloorboards(id, x, z, width, depth);
+
+    // Horizontal logs, with a real opening at the entrance rather than a door painted on a box.
+    for (let course = 0; course < courses; course++) {
+      const y = 0.36 + course * 0.325;
+      log(x, y, backZ, width + 0.62, "x", course % 3);
+      log(leftX, y, z, depth + 0.48, "z", course % 3);
+      log(rightX, y, z, depth + 0.48, "z", course % 3);
+      if (y > 2.12) {
+        log(x, y, frontZ, width + 0.62, "x", course % 3);
+      } else {
+        log(frontLeftCenter, y, frontZ, frontSide + 0.24, "x", course % 3);
+        log(frontRightCenter, y, frontZ, frontSide + 0.24, "x", course % 3);
+      }
+    }
+
+    // End-grain corner caps and lintel.
+    for (const xx of [leftX, rightX]) {
+      for (const zz of [frontZ, backZ]) {
+        cylinder(id + "-corner-peg", xx, 1.72, zz, 0.12, 0.12, 0.52, materials.darkWood, 8);
+      }
+    }
+    box(id + "-door-jamb-left", x - doorWidth / 2 - 0.13, 1.05, frontZ + 0.04, 0.22, 2.18, 0.24, materials.darkWood);
+    box(id + "-door-jamb-right", x + doorWidth / 2 + 0.13, 1.05, frontZ + 0.04, 0.22, 2.18, 0.24, materials.darkWood);
+    box(id + "-door-lintel", x, 2.18, frontZ + 0.04, doorWidth + 0.45, 0.25, 0.26, materials.darkWood);
+
+    const door = addDoor(id, x, z, depth, doorWidth, root, 0);
+    const roof = addRoof(id, x, z, width, depth, wallY, 1.05, roofType, root);
+    addChimney(id, x + width * 0.29, 1.55, z - depth * 0.21);
+    addWindowPair(id, x, z, width, depth, false);
+
+    // Dark-framed front windows are set beside the entrance.
+    addWindow(id + "-front-left", x - width * 0.29, 1.55, frontZ + 0.13);
+    addWindow(id + "-front-right", x + width * 0.29, 1.55, frontZ + 0.13);
+
+    if (porch) addPorch(id, x, z, width, depth);
+    if (sign) addSign(id, sign, x, 3.22, frontZ + 0.99, Math.min(4.5, width * 0.62));
+
+    // Collision volumes match the log walls and retain the clear doorway.
+    addBoxCollider(id + "-back", x, backZ, width + 0.35, 0.45);
+    addBoxCollider(id + "-left", leftX, z, 0.45, depth + 0.35);
+    addBoxCollider(id + "-right", rightX, z, 0.45, depth + 0.35);
+    addBoxCollider(id + "-front-left", frontLeftCenter, frontZ, frontSide + 0.28, 0.45);
+    addBoxCollider(id + "-front-right", frontRightCenter, frontZ, frontSide + 0.28, 0.45);
+
+    const building = { id, x, z, width, depth, roof, door, kind, frontZ };
+    structures.push(building);
+    pointsOfInterest.push({ id, name: label, category: kind, position: [x, 0, z + depth / 2 + 2.6] });
+
+    if (interior && kind === "home") {
+      addTable(id + "-table", x - width * 0.18, z - depth * 0.08, 1.35, 0.9);
+      addChair(id + "-chair", x + width * 0.22, z + depth * 0.08, Math.PI);
+      addBed(id + "-bed", x + width * 0.22, z - depth * 0.28, Math.PI);
+      box(id + "-hearth", x - width * 0.29, 0.54, z - depth * 0.29, 1.05, 1.0, 0.82, materials.stone);
+      box(id + "-hearth-opening", x - width * 0.29, 0.44, z - depth * 0.29 + 0.42, 0.56, 0.58, 0.08, materials.stoneDark);
+      box(id + "-shelf", x - width * 0.30, 1.56, z + depth * 0.20, 1.22, 0.12, 0.32, materials.darkWood);
+      box(id + "-chest", x - width * 0.30, 0.38, z + depth * 0.19, 1.05, 0.72, 0.68, materials.wood);
+      interactables.push({
+        id: id + "-hearth-inspect", action: "inspect", label: "Examinar lareira", shortLabel: "LAREIRA",
+        prompt: "Examinar a lareira · E", position: new THREE.Vector3(x - width * 0.29, 0, z - depth * 0.29),
+        maxDistance: 1.8, onInteract() { notify("Lareira doméstica e espaço de cozinha — composição interpretativa para uma casa rural de Carvahall."); return true; }
+      });
+    }
+
+    if (porch) {
+      interactables.push({
+        id: id + "-porch-inspect", action: "inspect", label: "Examinar varanda", shortLabel: "VARANDA",
+        prompt: "Examinar a varanda · E", position: new THREE.Vector3(x, 0, frontZ + 1.8),
+        maxDistance: 2.1, onInteract() { notify("Varanda larga de madeira, ponto de conversa e negócios descrito para as casas de Carvahall."); return true; }
+      });
+    }
+
+    return building;
+  }
+
+  function addBlacksmithInterior(x, z) {
+    box("horst-forge-stone-hearth", x - 2.65, 0.63, z - 2.55, 2.15, 1.26, 1.15, materials.stone);
+    box("horst-forge-fire-opening", x - 2.65, 0.6, z - 1.94, 1.25, 0.78, 0.1, materials.stoneDark);
+    // Coal mound.
+    for (let i = 0; i < 10; i++) {
+      const coal = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18 + Math.random() * 0.12, 0), materials.iron);
+      coal.position.set(x - 2.9 + Math.random() * 0.55, 0.72 + Math.random() * 0.13, z - 1.95 + Math.random() * 0.3);
+      coal.castShadow = true; root.add(coal); geometries.push(coal.geometry);
+    }
+    box("horst-anvil-stump", x + 1.25, 0.45, z + 0.25, 0.8, 0.9, 0.8, materials.darkWood);
+    box("horst-anvil-body", x + 1.25, 1.03, z + 0.25, 1.0, 0.25, 0.5, materials.iron);
+    cylinder("horst-quench-barrel", x - 0.85, 0.48, z + 0.42, 0.44, 0.48, 0.9, materials.stoneDark, 12);
+    box("horst-workbench", x - 1.65, 0.76, z - 0.55, 2.0, 0.16, 0.8, materials.plank);
+    // Tool rack and distinct tool silhouettes.
+    box("horst-tool-rack", x + 3.65, 1.92, z - 0.65, 0.16, 1.4, 0.14, materials.darkWood);
+    for (let i = 0; i < 6; i++) {
+      const tool = cylinder("horst-hanging-tool-" + i, x + 3.2 + i * 0.19, 1.75 + (i % 2) * 0.18, z - 0.52, 0.045, 0.045, 0.85, materials.iron, 6);
+      tool.rotation.z = (i - 2.5) * 0.09;
+      box("horst-tool-head-" + i, x + 3.2 + i * 0.19, 2.12 + (i % 2) * 0.18, z - 0.52, 0.32, 0.12, 0.14, materials.iron);
+    }
+    const bellows = new THREE.Group();
+    bellows.position.set(x - 3.65, 0.86, z + 1.2);
+    root.add(bellows);
+    box("horst-bellows-body", 0, 0, 0, 1.15, 0.52, 0.72, materials.plank, bellows);
+    const handle = box("horst-bellows-handle", 0.12, 0.58, 0.36, 0.16, 0.92, 0.16, materials.darkWood, bellows);
+    let pumpTimer = 0;
+    interactables.push({
+      id: "horst-forge-pump", action: "use", label: "Bombear fole", shortLabel: "FOLE",
+      prompt: "Bombear o fole · E", position: new THREE.Vector3(x - 3.65, 0, z + 2.05), maxDistance: 2.4,
+      onInteract() { pumpTimer = 1.8; notify("O fole alimenta o braseiro com ar. A animação final de ofício será refinada depois."); return true; }
+    });
+    interactables.push({
+      id: "horst-anvil-inspect", action: "inspect", label: "Examinar bigorna", shortLabel: "BIGORNA",
+      prompt: "Examinar a bigorna · E", position: new THREE.Vector3(x + 1.25, 0, z + 1.05), maxDistance: 1.9,
+      onInteract() { notify("Bigorna, ferramentas suspensas e recipiente de salmoura: objetos descritos na forja de Horst em Eragon."); return true; }
+    });
+    return {
+      update(dt) {
+        pumpTimer = Math.max(0, pumpTimer - dt);
+        const phase = pumpTimer > 0 ? pumpTimer / 1.8 : 0;
+        handle.rotation.x = pumpTimer > 0 ? Math.sin((1 - phase) * Math.PI * 8) * 0.36 : handle.rotation.x * 0.82;
+      }
+    };
+  }
+
+  function addTavernInterior(x, z) {
+    box("seven-sheaves-long-bar", x - 3.25, 0.67, z - 2.6, 4.7, 1.28, 0.82, materials.darkWood);
+    box("seven-sheaves-bar-top", x - 3.25, 1.34, z - 2.6, 4.95, 0.12, 0.98, materials.plank);
+    addTable("seven-sheaves-table-a", x + 1.0, z - 2.45, 1.65, 1.05);
+    addTable("seven-sheaves-table-b", x + 1.1, z + 1.6, 1.55, 1.0);
+    addChair("seven-sheaves-chair-a", x + 1.0, z - 1.22, Math.PI);
+    addChair("seven-sheaves-chair-b", x + 0.1, z + 1.6, Math.PI / 2);
+    addChair("seven-sheaves-chair-c", x + 2.1, z + 1.6, -Math.PI / 2);
+    box("seven-sheaves-fireplace", x + 4.15, 1.0, z - 2.9, 1.0, 1.9, 0.8, materials.stone);
+    box("seven-sheaves-fire-opening", x + 4.15, 0.65, z - 2.45, 0.62, 0.75, 0.12, materials.stoneDark);
+    for (let i = 0; i < 6; i++) {
+      cylinder("seven-sheaves-carving-stave-" + i, x + 4.4, 0.24, z + 1.0 + i * 0.17, 0.045, 0.045, 0.72, materials.wood, 6);
+    }
+    interactables.push({
+      id: "seven-sheaves-bar", action: "inspect", label: "Examinar balcão", shortLabel: "BALCÃO",
+      prompt: "Examinar o balcão · E", position: new THREE.Vector3(x - 3.25, 0, z - 1.95), maxDistance: 2.0,
+      onInteract() { notify("Balcão comprido e baixo e mesas de carvalho — elementos descritos na Seven Sheaves."); return true; }
+    });
+  }
+
+  function addButcherInterior(x, z) {
+    box("sloan-fireplace-stone", x - 2.7, 0.98, z - 2.55, 1.5, 1.95, 0.75, materials.stone);
+    box("sloan-fireplace-opening", x - 2.7, 0.62, z - 2.13, 0.9, 0.75, 0.08, materials.stoneDark);
+    box("sloan-shop-counter", x + 2.55, 0.68, z - 2.65, 3.6, 1.28, 0.78, materials.plank);
+    box("sloan-counter-top", x + 2.55, 1.34, z - 2.65, 3.7, 0.14, 0.92, materials.darkWood);
+    box("sloan-backroom-partition", x - 0.2, 1.2, z - 0.35, 0.18, 2.4, 3.4, materials.darkWood);
+    box("sloan-backroom-doorway-header", x - 0.2, 2.28, z + 1.18, 0.18, 0.22, 1.05, materials.wood);
+    // Straw scattered on the floor; instances are light flat tufts.
+    for (let i = 0; i < 28; i++) {
+      const straw = box("sloan-floor-straw-" + i,
+        x - 3.1 + Math.random() * 6.0, 0.18 + Math.random() * 0.025,
+        z - 3.0 + Math.random() * 5.5, 0.34 + Math.random() * 0.24, 0.018, 0.025,
+        materials.strawFloor);
+      straw.rotation.y = Math.random() * Math.PI;
+    }
+    interactables.push({
+      id: "sloan-counter-inspect", action: "inspect", label: "Examinar balcão", shortLabel: "BALCÃO",
+      prompt: "Examinar o balcão · E", position: new THREE.Vector3(x + 2.55, 0, z - 1.8), maxDistance: 2.1,
+      onInteract() { notify("O açougue de Sloan tem salão aquecido, balcão e cômodo dos fundos, conforme a descrição do primeiro livro."); return true; }
+    });
+  }
+
+  // Homes are deliberately spaced apart. Their exact coordinates are a production layout, not a map measurement from the novel.
+  const houses = [
+    addCabin({ id: "carvahall-home-west", label: "Casa de morador — oeste", x: -25, z: -8, width: 8.6, depth: 7.3, roofType: "thatch" }),
+    addCabin({ id: "carvahall-home-east", label: "Casa de morador — leste", x: 21, z: -18, width: 7.8, depth: 6.8, roofType: "shingle" }),
+    addCabin({ id: "carvahall-home-south", label: "Casa de morador — sul", x: 23, z: 16, width: 8.1, depth: 7.0, roofType: "thatch" }),
+    addCabin({ id: "carvahall-home-northwest", label: "Casa de morador — noroeste", x: -29, z: 39, width: 8.8, depth: 7.5, roofType: "shingle" }),
+    addCabin({ id: "carvahall-home-southeast", label: "Casa de morador — sudeste", x: 34, z: -49, width: 8.0, depth: 7.0, roofType: "thatch" })
+  ];
+
+  const forge = addCabin({
+    id: "horst-forge", label: "Forja de Horst", x: -3, z: -40, width: 11.5, depth: 9.0,
+    roofType: "shingle", doorWidth: 1.55, kind: "workshop", sign: "FORJA DE HORST"
+  });
+  const tavern = addCabin({
+    id: "seven-sheaves", label: "Seven Sheaves", x: -7, z: 39, width: 13.0, depth: 10.0,
+    roofType: "shingle", doorWidth: 1.4, kind: "tavern", sign: "SEVEN SHEAVES"
+  });
+  const butcher = addCabin({
+    id: "sloan-butchery", label: "Açougue de Sloan", x: 22, z: 41, width: 8.5, depth: 7.8,
+    roofType: "thatch", doorWidth: 1.25, kind: "shop", sign: "AÇOUGUE"
+  });
+
+  const forgeActions = addBlacksmithInterior(forge.x, forge.z);
+  addTavernInterior(tavern.x, tavern.z);
+  addButcherInterior(butcher.x, butcher.z);
+
+  // Fisk's hand-cranked well: the source describes the bucket and crank, not a canonical masonry design.
+  const wellX = 1.5, wellZ = 6.5;
+  cylinder("fisk-well-stone-ring", wellX, 0.46, wellZ, 1.12, 1.18, 0.86, materials.stone, 18);
+  cylinder("fisk-well-dark-opening", wellX, 0.91, wellZ, 0.78, 0.82, 0.09, materials.stoneDark, 18);
+  for (const x of [wellX - 1.02, wellX + 1.02]) {
+    box("fisk-well-post", x, 1.58, wellZ, 0.22, 3.15, 0.22, materials.darkWood);
+  }
+  box("fisk-well-crossbeam", wellX, 3.03, wellZ, 2.45, 0.23, 0.25, materials.darkWood);
+  cylinder("fisk-well-spindle", wellX + 1.14, 2.25, wellZ, 0.16, 0.16, 0.42, materials.iron, 10, root,
+    new THREE.Euler(Math.PI / 2, 0, Math.PI / 2));
+  const crank = new THREE.Group(); crank.position.set(wellX + 1.35, 2.2, wellZ); root.add(crank);
+  box("fisk-well-crank-arm", 0, 0.18, 0, 0.12, 0.9, 0.12, materials.iron, crank);
+  box("fisk-well-crank-handle", 0.32, 0.56, 0, 0.72, 0.12, 0.12, materials.darkWood, crank);
+  const rope = cylinder("fisk-well-rope", wellX, 1.65, wellZ, 0.035, 0.035, 1.5, materials.darkWood, 6);
+  const bucket = cylinder("fisk-well-bucket", wellX, 0.25, wellZ, 0.23, 0.19, 0.42, materials.iron, 10);
+  let wellTimer = 0;
+  let wellRunning = false;
+  interactables.push({
+    id: "fisk-well-draw-water", action: "use", label: "Puxar água", shortLabel: "ÁGUA",
+    prompt: "Girar a manivela · E", position: new THREE.Vector3(wellX + 1.65, 0, wellZ + 0.8), maxDistance: 2.35,
+    onInteract() {
+      if (!wellRunning) { wellRunning = true; wellTimer = 2.4; notify("Você gira a manivela e puxa o balde do poço."); }
+      return true;
+    }
+  });
+  pointsOfInterest.push({ id: "fisk-well", name: "Poço de Fisk", category: "well", position: [wellX, 0, wellZ] });
+
+  // Shared horizontal-log batch minimizes draw calls without sacrificing the round timber silhouette.
+  const logs = new THREE.InstancedMesh(logGeometry, materials.wood, logInstances.length);
+  logs.name = "Carvahall-built-log-wall-modules";
+  logInstances.forEach((item, i) => {
+    dummyMatrix.compose(item.position, item.quaternion, item.scale);
+    logs.setMatrixAt(i, dummyMatrix);
+    if (logs.setColorAt) {
+      const shades = [0x8d6846, 0xa27b50, 0x755238, 0x98704a];
+      logs.setColorAt(i, new THREE.Color(shades[item.tone ?? (i % shades.length)]));
+    }
+  });
+  logs.instanceMatrix.needsUpdate = true;
+  logs.castShadow = true; logs.receiveShadow = true;
+  root.add(logs);
+
+  const decorUpdate = {
+    update(dt, context = {}) {
+      for (const smoke of smokeSystems) smoke.update(dt);
+      forgeActions.update(dt);
+      if (wellRunning) {
+        const t = Math.max(0, wellTimer / 2.4);
+        wellTimer = Math.max(0, wellTimer - dt);
+        const phase = 1 - t;
+        crank.rotation.z = -phase * Math.PI * 3.0;
+        bucket.position.y = 0.25 + Math.sin(phase * Math.PI) * 1.0;
+        rope.scale.y = 1 - Math.sin(phase * Math.PI) * 0.42;
+        if (wellTimer <= 0) {
+          wellRunning = false;
+          crank.rotation.z = 0;
+          bucket.position.y = 0.25;
+          rope.scale.y = 1;
+        }
+      }
+      const p = context.player?.root?.position;
+      if (p) {
+        for (const building of structures) {
+          const inside = Math.abs(p.x - building.x) < building.width * 0.46 &&
+            Math.abs(p.z - building.z) < building.depth * 0.46 &&
+            p.z < building.frontZ - 0.3;
+          building.roof.visible = !inside;
+        }
+      }
+    },
+    dispose() {
+      for (const geo of geometries) geo.dispose();
+      for (const mat of materialsOwned) mat.dispose();
+      root.remove(logs);
+    }
+  };
+
+  return {
+    colliders,
+    interactables,
+    pointsOfInterest,
+    structures,
+    update: decorUpdate.update,
+    dispose: decorUpdate.dispose
+  };
+}
