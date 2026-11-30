@@ -7,7 +7,7 @@
   const MODEL_URL = './assets/dragons/fire-dragon.glb';
   const MODEL_FALLBACK_URL = 'https://vinish-models.pages.dev/dragons/fire-dragon.glb';
   const SPAWN = new THREE.Vector3(430, 0, 250);
-  const TARGET_LENGTH = 9.0;
+  const TARGET_ADULT_WINGSPAN = 30.48; // 100 ft: referência oficial para dragão adulto, não medida literal de Saphira.
   const saphiraRoot = new THREE.Group();
   saphiraRoot.name = 'Saphira — dragão de Eragon';
   saphiraRoot.rotation.order = 'YXZ';
@@ -16,8 +16,8 @@
 
   let loaded = false, mounted = false, loading = false, failed = false;
   let modelPivot = null, saphiraMixer = null, saphiraClips = [], saphiraActions = {}, currentAction = null;
-  let flightState = 'grounded', flightSpeed = 0, bodyLength = TARGET_LENGTH, bodyHeight = 3.2;
-  let bodyWidth = 1.6, seatY = 1.8, seatZ = 1.0, flightYaw = Math.PI;
+  let flightState = 'grounded', flightSpeed = 0, bodyLength = TARGET_ADULT_WINGSPAN, bodyHeight = 12.0;
+  let bodyWidth = 3.0, seatX = 0, seatY = 1.8, seatZ = 0, flightYaw = Math.PI;
   let takeoffTimer = 0, landingTimer = 0, lastHudText = '';
   const touch = { forward:false, backward:false, left:false, right:false, up:false, down:false, boost:false };
   const mobileDevice = !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
@@ -122,14 +122,17 @@
 
   function rethemeDragon(root) {
     const materials = new Map();
-    let meshCount=0, triangleCount=0, boneCount=0;
+    let meshCount=0, triangleCount=0, boneCount=0, sapphireMeshes=0, plateMeshes=0;
     root.traverse(object => {
       if (object.isBone) boneCount++;
       if (!object.isMesh || !object.geometry) return;
       meshCount++;
       const geometry=object.geometry;
       triangleCount += geometry.index ? geometry.index.count/3 : (geometry.attributes.position ? geometry.attributes.position.count/3 : 0);
-      object.castShadow = true; object.receiveShadow = true;
+      object.castShadow = true;
+      // A sombra estática do cenário é calculada antes de Saphira carregar; receber essa
+      // sombra pode escurecer toda a criatura. Ela continua projetando sombra no terreno.
+      object.receiveShadow = false;
       const source = Array.isArray(object.material) ? object.material : [object.material];
       const revised = source.map(original => {
         if (!original) return original;
@@ -138,78 +141,130 @@
         const material = original.clone();
         const label = normalizeName((original.name || '') + ' ' + (object.name || ''));
         if (/claw|tooth|fang|ivory|talon/.test(label)) {
-          material.color.set('#e7ddc7'); material.roughness = .62;
-        } else if (/horn/.test(label)) {
-          material.color.set('#315a86'); material.roughness = .58;
-        } else if (/plate/.test(label)) {
-          material.color.set('#8fb5d0'); material.roughness = .48;
-        } else if (/belly|throat|chest|underside|jawbottom/.test(label)) {
-          material.color.set('#8ebbd5'); material.roughness = .42;
-        } else if (/wing|membrane/.test(label)) {
-          material.color.set('#173b70'); material.roughness = .39;
+          material.color.set('#eee5d2');
+          material.emissive = new THREE.Color('#30291e');
+          material.emissiveIntensity = .04;
+          material.roughness = .58;
         } else if (/eye|iris/.test(label)) {
-          material.color.set('#b8efff');
-          material.emissive = new THREE.Color('#247b9c');
-          material.emissiveIntensity = .32; material.roughness = .18;
+          // Remove o mapa original de olho em brasa: ele contaminava o azul-gelo.
+          material.map = null;
+          material.color.set('#a6ecff');
+          material.emissive = new THREE.Color('#55cfff');
+          material.emissiveIntensity = .8;
+          material.roughness = .14;
+        } else if (/horn/.test(label)) {
+          material.color.set('#536f95');
+          material.emissive = new THREE.Color('#142b4c');
+          material.emissiveIntensity = .08;
+          material.roughness = .46;
+        } else if (/plate|spike/.test(label)) {
+          material.color.set('#a9cce8');
+          material.emissive = new THREE.Color('#18375d');
+          material.emissiveIntensity = .10;
+          material.roughness = .42;
+          plateMeshes++;
+        } else if (/belly|throat|chest|underside|jawbottom/.test(label)) {
+          material.color.set('#a4c6df');
+          material.emissive = new THREE.Color('#173b60');
+          material.emissiveIntensity = .12;
+          material.roughness = .44;
+        } else if (/wing|membrane/.test(label)) {
+          material.color.set('#3975c5');
+          material.emissive = new THREE.Color('#17427f');
+          material.emissiveIntensity = .30;
+          material.roughness = .38;
+          material.side = THREE.DoubleSide;
+          sapphireMeshes++;
+        } else if (/tongue/.test(label)) {
+          material.color.set('#a94c61');
+          material.roughness = .55;
         } else {
-          material.color.set('#2866b8'); material.roughness = .34;
-          material.metalness = Math.min(.16, material.metalness || 0);
+          // Escamas azul-safira mais luminosas. O mapa cinza original preserva o relevo.
+          material.color.set('#5798ee');
+          material.emissive = new THREE.Color('#1a4a8d');
+          material.emissiveIntensity = .30;
+          material.roughness = .32;
+          material.metalness = .04;
+          sapphireMeshes++;
         }
-        if ('bumpMap' in material && !material.bumpMap && !material.normalMap) {
-          material.bumpMap = scaleBump; material.bumpScale = .022;
-        }
-        if ('envMapIntensity' in material) material.envMapIntensity = 1.05;
+        if (material.map) material.map.colorSpace = THREE.SRGBColorSpace;
+        if (material.normalMap) material.normalScale.set(.9,.9);
         material.needsUpdate = true;
         materials.set(key, material);
         return material;
       });
       object.material = Array.isArray(object.material) ? revised : revised[0];
     });
-    return {meshCount,triangleCount:Math.round(triangleCount),boneCount};
+    return {
+      meshCount,
+      triangleCount:Math.round(triangleCount),
+      boneCount,
+      sapphireMeshes,
+      plateMeshes,
+      baseSapphire:'#5798ee',
+      wingSapphire:'#3975c5'
+    };
   }
 
   function addSaddle(length, height) {
     const group = new THREE.Group();
-    group.name = 'Sela de couro de Saphira';
-    group.position.set(0, seatY, seatZ);
-    const width = Math.max(.66, Math.min(1.15, length*.12));
-    const padMat = new THREE.MeshStandardMaterial({color:0x493023,roughness:.82,metalness:0});
-    const edgeMat = new THREE.MeshStandardMaterial({color:0x241a15,roughness:.9});
-    const stitchMat = new THREE.MeshStandardMaterial({color:0xc7a46e,roughness:.7,metalness:.06});
-    const brassMat = new THREE.MeshStandardMaterial({color:0x80613a,roughness:.35,metalness:.58});
+    group.name = 'Sela de couro acolchoada de Saphira';
+    group.position.set(seatX, seatY, seatZ);
+    const riderScale = Math.max(.9, Math.min(1.08, eragonHeight*.60));
+    const padLength = Math.max(1.75, Math.min(2.15, eragonHeight*1.18));
+    const padWidth = Math.max(.86, Math.min(1.12, riderScale));
+    const padMat = new THREE.MeshStandardMaterial({color:0x65432e,roughness:.84,metalness:0});
+    const edgeMat = new THREE.MeshStandardMaterial({color:0x39271e,roughness:.9});
+    const stitchMat = new THREE.MeshStandardMaterial({color:0xc9a873,roughness:.72,metalness:.04});
+    const brassMat = new THREE.MeshStandardMaterial({color:0x927044,roughness:.48,metalness:.32});
+
+    // Assento compacto, dimensionado para Eragon — não para o comprimento do dragão.
     const pad = new THREE.Mesh(new THREE.SphereGeometry(1,32,20),padMat);
-    pad.scale.set(width*.60,.13,length*.085); pad.position.y=.04;
-    pad.castShadow=true; pad.receiveShadow=true; group.add(pad);
+    pad.scale.set(padWidth*.58,.13,padLength*.48);
+    pad.position.y=.025; pad.castShadow=true; pad.receiveShadow=true; group.add(pad);
     const raised = new THREE.Mesh(new THREE.SphereGeometry(1,24,16),edgeMat);
-    raised.scale.set(width*.42,.10,length*.047);
-    raised.position.set(0,.16,length*.005); group.add(raised);
-    const pommel = new THREE.Mesh(new THREE.CapsuleGeometry(.09,.25,5,10),padMat);
-    pommel.rotation.x=Math.PI/2; pommel.position.set(0,.20,length*.075); group.add(pommel);
+    raised.scale.set(padWidth*.40,.085,padLength*.36);
+    raised.position.set(0,.13,-padLength*.035); group.add(raised);
+
+    // Arco frontal acolchoado que contorna a espinha dorsal, sem virar um aro solto.
+    const pommel = new THREE.Mesh(new THREE.CapsuleGeometry(.065,.19,5,10),padMat);
+    pommel.rotation.x=Math.PI/2;
+    pommel.position.set(0,.17,padLength*.37); group.add(pommel);
+    const frontLoop = new THREE.Mesh(new THREE.TorusGeometry(.17,.026,8,32),edgeMat);
+    frontLoop.position.set(0,.17,padLength*.37); group.add(frontLoop);
+
+    // Duas barrigueiras acompanham o contorno do tórax e ficam presas ao dorso.
+    const girthY = -height*.16;
+    const girthXRadius = Math.max(1.05, eragonHeight*.78);
+    const girthYRadius = Math.max(.72, height*.105);
     for (const zSign of [-1,1]) {
-      const strap = new THREE.Mesh(new THREE.TorusGeometry(.5,.045,8,48),edgeMat);
-      strap.scale.set(width*.96,Math.max(.25,height*.13),1);
-      strap.position.set(0,-height*.055,zSign*length*.035); group.add(strap);
-      for(let i=0;i<13;i++){
-        const rivet=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),brassMat);
-        rivet.position.set((i%2?1:-1)*width*.49,.12,(i-6)*length*.010); group.add(rivet);
+      const girth = new THREE.Mesh(new THREE.TorusGeometry(1,.045,8,48),edgeMat);
+      girth.scale.set(girthXRadius,girthYRadius,1);
+      girth.position.set(0,girthY,zSign*padLength*.29);
+      girth.castShadow=true; group.add(girth);
+      for (const side of [-1,1]) {
+        const sideBand = new THREE.Mesh(new THREE.BoxGeometry(.10,Math.max(.42,eragonHeight*.48),.075),padMat);
+        sideBand.position.set(side*padWidth*.53,-Math.max(.25,eragonHeight*.23),zSign*padLength*.29);
+        group.add(sideBand);
       }
     }
-    const frontLoop = new THREE.Mesh(new THREE.TorusGeometry(.22,.045,9,32),padMat);
-    frontLoop.scale.set(1,.72,1); frontLoop.position.set(0,.18,length*.09); group.add(frontLoop);
+
     for (const side of [-1,1]) {
-      const stirrup = new THREE.Mesh(new THREE.TorusGeometry(.17,.035,8,28),edgeMat);
-      stirrup.position.set(side*width*.82,-height*.18,-length*.018);
-      stirrup.rotation.z=side*.12; group.add(stirrup);
-      const buckle=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.045),brassMat);
-      buckle.position.set(side*width*.82,-height*.055,-length*.018); group.add(buckle);
+      const stirrup = new THREE.Mesh(new THREE.TorusGeometry(.13,.027,8,28),edgeMat);
+      stirrup.position.set(side*padWidth*.76,-.48,-padLength*.12);
+      stirrup.rotation.z=side*.10; group.add(stirrup);
+      const buckle=new THREE.Mesh(new THREE.BoxGeometry(.10,.10,.035),brassMat);
+      buckle.position.set(side*padWidth*.76,-.23,-padLength*.12); group.add(buckle);
     }
+
     const seamPoints=[];
     for(let i=0;i<=48;i++){
       const t=i/48*Math.PI*2;
-      seamPoints.push(new THREE.Vector3(Math.cos(t)*width*.58,.132,Math.sin(t)*length*.082));
+      seamPoints.push(new THREE.Vector3(Math.cos(t)*padWidth*.56,.135,Math.sin(t)*padLength*.465));
     }
-    const seam=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(seamPoints),64,.009,5,false),stitchMat);
+    const seam=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(seamPoints),64,.008,5,false),stitchMat);
     group.add(seam);
+    saddle=group;
     saphiraRoot.add(group);
   }
 
@@ -235,25 +290,43 @@
 
   function addSaphiraToMap() {
     if (Array.isArray(POIS) && !POIS.some(p => p.type === 'dragon')) {
-      POIS.push({name:'Saphira — clareira',x:SPAWN.x,z:SPAWN.z,r:18,type:'dragon'});
+      POIS.push({name:'Saphira — clareira',x:SPAWN.x,z:SPAWN.z,r:36,type:'dragon'});
     }
   }
 
-  function prepareMountPoint(originalBounds, headTailDistance) {
-    const finalSize=originalBounds.getSize(new THREE.Vector3()); // settledBounds já inclui a escala do modelo.
-    bodyLength=Math.max(5.5,Math.min(13,headTailDistance*modelPivot.scale.x || TARGET_LENGTH));
-    bodyHeight=Math.max(2.5,Math.min(6.5,finalSize.y));
-    bodyWidth=Math.max(1.0,Math.min(3.0,bodyLength*.18));
-    seatY=Math.max(1.25,bodyHeight*.39);
-    seatZ=bodyLength*.105;
+  function prepareMountPoint(originalBounds, headTailDistance, spineBone) {
+    const finalSize=originalBounds.getSize(new THREE.Vector3());
+    // Dimensões reais do GLB em escala adulta, sem o antigo limite artificial de 6,5 m.
+    bodyLength=Math.max(10,finalSize.z);
+    bodyHeight=Math.max(4,finalSize.y);
+    bodyWidth=Math.max(2.2,bodyLength*.11);
+
+    // A sela acompanha a vértebra dorsal, atrás da base do pescoço.
+    const spineWorld=spineBone
+      ? spineBone.getWorldPosition(new THREE.Vector3())
+      : saphiraRoot.localToWorld(new THREE.Vector3(0,bodyHeight*.42,0));
+    const spineLocal=saphiraRoot.worldToLocal(spineWorld.clone());
+    seatX=spineLocal.x;
+    seatY=spineLocal.y+bodyHeight*.18;
+    seatZ=spineLocal.z-bodyLength*.035;
+
     addSaddle(bodyLength,bodyHeight);
     riderSocket=new THREE.Group();
-    riderSocket.name='Ponto de montaria de Eragon';
-    riderSocket.position.set(0,seatY+.20,seatZ);
+    riderSocket.name='Ponto de montaria de Eragon — sobre a sela';
+    riderSocket.position.set(seatX,seatY+.17,seatZ);
     saphiraRoot.add(riderSocket);
     groundShadow=createGroundShadow();
-    window.CARVAHALL_SAPHIRA_DIMENSIONS={length:bodyLength,height:bodyHeight,width:bodyWidth};
+    const dimensions={
+      length:bodyLength,
+      height:bodyHeight,
+      width:bodyWidth,
+      wingSpan:Math.max(finalSize.x,finalSize.z),
+      seat:{x:seatX,y:seatY,z:seatZ}
+    };
+    window.CARVAHALL_SAPHIRA_DIMENSIONS=dimensions;
     window.CARVAHALL_SAPHIRA_RIDER_SOCKET=riderSocket;
+    window.CARVAHALL_SAPHIRA_SADDLE=saddle;
+    window.CARVAHALL_SAPHIRA_MOUNT_AUDIT=dimensions;
   }
 
   async function loadSaphira() {
@@ -287,6 +360,7 @@
       }
       const bones=[]; dragon.traverse(object=>{if(object.isBone)bones.push(object);});
       const headBone=bones.find(b=>/head/i.test(b.name)) || null;
+      const spineBone=bones.find(b=>/^spine$/i.test(b.name)) || bones.find(b=>/spine/i.test(b.name) && !/tail/i.test(b.name)) || null;
       const tailBones=bones.filter(b=>/tail/i.test(b.name));
       let headTailDistance=0;
       let headingVector=new THREE.Vector3(0,0,1);
@@ -318,7 +392,8 @@
       modelPivot.rotation.y=yaw;
       modelPivot.updateMatrixWorld(true);
       const centeredBounds=new THREE.Box3().setFromObject(modelPivot);
-      const unitScale=TARGET_LENGTH/Math.max(.1,headTailDistance);
+      // Escala adulta: o maior eixo horizontal do GLB passa a medir cerca de 100 ft.
+      const unitScale=TARGET_ADULT_WINGSPAN/Math.max(.1,initialSize.x,initialSize.z);
       modelPivot.scale.setScalar(unitScale);
       modelPivot.position.y=-centeredBounds.min.y*unitScale;
       saphiraRoot.add(modelPivot);
@@ -328,7 +403,10 @@
       const stats=rethemeDragon(dragon);
       saphiraRoot.updateMatrixWorld(true);
       const settledBounds=new THREE.Box3().setFromObject(modelPivot);
-      prepareMountPoint(settledBounds,headTailDistance);
+      prepareMountPoint(settledBounds,headTailDistance,spineBone);
+      stats.wingSpan=window.CARVAHALL_SAPHIRA_DIMENSIONS.wingSpan;
+      stats.bodyLength=bodyLength;
+      stats.bodyHeight=bodyHeight;
       saphiraMixer=new THREE.AnimationMixer(dragon);
       saphiraClips=gltf.animations || [];
       saphiraActions={
@@ -396,11 +474,12 @@
     document.body.classList.remove('first-person');
     scene.updateMatrixWorld(true); saphiraRoot.updateMatrixWorld(true);
     riderSocket.add(eragonRoot);
-    eragonRoot.position.set(0,-Math.max(.68,eragonHeight*.50),-.12);
-    eragonRoot.rotation.set(0,Math.PI,0);
-    eragonRoot.scale.setScalar(.92); eragonRoot.visible=true;
+    // A origem do personagem fica abaixo do assento para que o quadril se apoie no couro.
+    eragonRoot.position.set(0,-Math.max(.72,eragonHeight*.50),-.08);
+    eragonRoot.rotation.set(-.10,Math.PI,0);
+    eragonRoot.scale.setScalar(1); eragonRoot.visible=true;
     jogador.vel.set(0,0,0); jogador.grounded=true;
-    cameraDistance=Math.max(13,bodyLength*1.65);
+    cameraDistance=Math.max(18,bodyLength*1.12);
     cameraYaw=flightYaw+Math.PI; cameraPitch=.16;
     if (saphiraActions.idle) playSaphira(['Idle'],true);
     setPrompt('Montado em Saphira · Espaço decola · E desmonta somente no solo',true);
@@ -560,7 +639,7 @@
     }
     eragonRoot.visible=true;
     const target=saphiraRoot.position.clone().add(new THREE.Vector3(0,bodyHeight*.66,0));
-    const distance=Math.max(13,bodyLength*1.65);
+    const distance=Math.max(18,bodyLength*1.12);
     const horizontal=distance*Math.cos(cameraPitch);
     const desired=new THREE.Vector3(
       target.x+Math.sin(cameraYaw)*horizontal,
@@ -673,5 +752,6 @@
   window.CARVAHALL_SAPHIRA_TELEPORT = goToSaphira;
   window.CARVAHALL_SAPHIRA_FLIGHT_STATE = () => flightState;
   window.CARVAHALL_SAPHIRA_ROOT = saphiraRoot;
+  window.CARVAHALL_SAPHIRA_ADULT_WINGSPAN = TARGET_ADULT_WINGSPAN;
   loadSaphira();
 })();
