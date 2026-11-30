@@ -145,7 +145,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
     box(id + "-door-leaf", doorWidth / 2, 1.025, 0, doorWidth, 2.05, 0.16, materials.darkWood, pivot);
     const planks = Math.max(3, Math.round(doorWidth / 0.25));
     for (let i = 0; i < planks; i++) {
-      box(id + "-door-plank-" + i, -doorWidth / 2 + (i + 0.5) * doorWidth / planks, 0, 0.094,
+      box(id + "-door-plank-" + i, ((i + 0.5) / planks) * doorWidth, 0, 0.094,
         doorWidth / planks - 0.025, 1.95, 0.025, materials.plank, pivot);
     }
     box(id + "-door-crossbar-upper", doorWidth * 0.42, 0.55, 0.13, doorWidth * 0.88, 0.12, 0.08, materials.darkWood, pivot);
@@ -367,7 +367,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
 
   function addCabin(config) {
     const {
-      id, label, x, z, width, depth, roofType = "shingle", doorWidth = 1.1,
+      id, label, x, z, width, depth, roofType = "shingle", doorWidth = 1.5,
       porch = true, kind = "home", interior = true, sign = null
     } = config;
     const wallY = 2.72;
@@ -584,11 +584,11 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
   });
   const tavern = addCabin({
     id: "seven-sheaves", label: "Seven Sheaves", x: -13, z: 39, width: 13.0, depth: 10.0,
-    roofType: "shingle", doorWidth: 1.4, kind: "tavern", sign: "SEVEN SHEAVES"
+    roofType: "shingle", doorWidth: 1.55, kind: "tavern", sign: "SEVEN SHEAVES"
   });
   const butcher = addCabin({
     id: "sloan-butchery", label: "Açougue de Sloan", x: 22, z: 41, width: 8.5, depth: 7.8,
-    roofType: "thatch", doorWidth: 1.25, kind: "shop", sign: "AÇOUGUE"
+    roofType: "thatch", doorWidth: 1.55, kind: "shop", sign: "AÇOUGUE"
   });
 
   const forgeActions = addBlacksmithInterior(forge.x, forge.z);
