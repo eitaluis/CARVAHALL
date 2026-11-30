@@ -32,3 +32,12 @@ Toda a geometria atual é **proxy temporário de blockout**, feita com primitiva
 ## Teste
 
 A cena é carregada pelo index do ELEA. O runtime precisa estar publicado/servido em ambiente HTTP(S); abrir módulos ES diretamente via \`file://\` não é suportado.
+
+
+
+## NPCs e população
+
+- [Pesquisa de população de Carvahall](docs/POPULACAO-NPCS.md): cânone, inferências, recorte temporal e proposta de rotinas.
+- [Sistema global de NPCs](https://github.com/eitaluis/ELEA/blob/main/docs/SISTEMA-GLOBAL-DE-NPCS.md): runtime compartilhado e regra para todas as localidades habitadas.
+
+A população ainda não foi integrada; modelos, roupas, ferramentas e animações dependem de prévias reais e aprovação explícita.
