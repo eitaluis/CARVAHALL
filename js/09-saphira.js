@@ -336,7 +336,7 @@
       length:bodyLength,
       height:bodyHeight,
       width:bodyWidth,
-      wingSpan:Math.max(finalSize.x,finalSize.z),
+      wingSpan:finalSize.x,
       seat:{x:seatX,y:seatY,z:seatZ}
     };
     window.CARVAHALL_SAPHIRA_DIMENSIONS=dimensions;
@@ -410,7 +410,7 @@
       modelPivot.updateMatrixWorld(true);
       const centeredBounds=new THREE.Box3().setFromObject(modelPivot);
       // Escala adulta: o maior eixo horizontal do GLB passa a medir cerca de 100 ft.
-      const unitScale=TARGET_ADULT_WINGSPAN/Math.max(.1,initialSize.x,initialSize.z);
+      const unitScale=TARGET_ADULT_WINGSPAN/Math.max(.1,initialSize.x);
       modelScale=unitScale;
       modelPivot.scale.setScalar(unitScale);
       modelPivot.position.y=-centeredBounds.min.y*unitScale;
