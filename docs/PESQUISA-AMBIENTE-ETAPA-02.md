@@ -1,6 +1,6 @@
 # Pesquisa visual — ambiente e Saphira (etapa 02)
 
-**Estado:** opções pesquisadas e prévias reais apresentadas. Nenhum arquivo foi baixado, aprovado ou integrado.
+**Estado:** opções pesquisadas, prévias reais apresentadas e cinco assets ambientais aprovados e integrados por URLs versionadas/pinned. Os arquivos binários permanecem hospedados na origem Tevy; não foram copiados para o repositório.
 **Cânone textual:** em *Eragon*, “Palancar Valley”, o vale é tan/sandy, com grama morta ondulando; o povoado fica perto das Cataratas de Igualda e o Anora percorre o vale. A Espinha é descrita como floresta antiga, com árvores altas, casca quase negra e agulhas escuras. A vista do capítulo ocorre um pouco depois do meio-dia; não existe levantamento métrico das montanhas no livro.
 
 ## Candidatos ambientais
@@ -47,9 +47,10 @@
 - [x] Cânone e limites de inferência revisados.
 - [x] Páginas originais e licenças consultadas.
 - [x] Previews reais apresentados na conversa.
-- [ ] Aprovação dos assets ambientais.
+- [x] Aprovação dos assets ambientais: Norway Spruce, Wild Grass Clump, Meadow Ground, Spruce Forest Floor e Forested Mountain Ridge.
 - [ ] Aprovação de Saphira como base de teste.
 - [ ] Validação técnica dos arquivos binários no runtime atual.
-- [ ] Integração local e QA visual/físico em desktop/mobile.
+- [x] Integração por URLs remotas pinned, com GLTFLoader/KTX2Loader/MeshoptDecoder e LOD desktop/mobile.
+- [ ] QA visual/físico em navegador desktop/mobile; integração no código ainda não significa inspeção visual ou aprovação final.
 
-Nenhum asset externo foi baixado, modificado ou integrado nesta etapa.
+Os cinco assets ambientais aprovados foram referenciados pelo caminho original e versionado da origem Tevy, com licença CC0 1.0. Nenhum binário externo foi copiado para o repositório. Saphira permanece apenas como candidato pesquisado, sem aprovação ou integração.
