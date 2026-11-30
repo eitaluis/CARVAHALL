@@ -349,3 +349,25 @@
 - [ ] Validar proporção final no cenário, desempenho mobile e ciclos de voo/pouso.
 
 **Estado:** correções implementadas no código; validação visual de desktop e iPhone ainda necessária. A envergadura de 30,48 m é referência adulta de projeto baseada em material oficial de Paolini, não uma medida exata publicada para Saphira.
+
+
+## Fase 22 — população autônoma e padrão reutilizável de NPCs (30/11/2026)
+
+### Cânone e rotinas
+- [x] Definir NPCs como requisito de todas as cidades e lugares habitados de Alagaësia/ELEA, não apenas Carvahall.
+- [x] Criar documento de padrão reutilizável com cânone explícito, inferência funcional e ambientação genérica separados.
+- [x] Restringir a população Carvahall à cronologia do primeiro romance.
+- [x] Evitar nome próprio para a taverna e para habitantes anônimos.
+- [x] Registrar as ações inferidas (martelar, cortar lenha, varrer, carregar materiais) como interpretação, não como cenas literais do livro.
+
+### Modelos e runtime
+- [x] Definir 17 perfis humanos Ara 3D com variação de idade, peso, estatura, musculatura, cabelo, barba e roupa.
+- [x] Adicionar workflow de geração GLB low, com Idle/Walk/Run/Talk; incluir Sweep e vassoura no trabalhador da taverna.
+- [x] Implementar carregamento progressivo, mixer individual, caminhos, pausas, tarefas e ações específicas de forja/lenha/curtume.
+- [x] Criar rotina de entrada e saída da taverna.
+- [x] Manter o sistema independente de interação com Eragon/Saphira.
+- [ ] Confirmar a geração dos 17 GLBs no GitHub Actions.
+- [ ] Fazer QA visual dos corpos/rostos e das ferramentas posicionadas nas mãos.
+- [ ] Conferir entrada/saída da taverna e deslocamentos entre as estações.
+- [ ] Medir uso de memória, chamadas de desenho, triângulos e FPS no desktop e mobile.
+- [ ] Inspecionar capturas e corrigir rotas ou interseções antes de aprovar a população.
