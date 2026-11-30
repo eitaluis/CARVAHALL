@@ -1,4 +1,6 @@
-export function buildCarvahallArchitecture(THREE, root, materials, notify) {
+export function buildCarvahallArchitecture(THREE, root, materials, notify, heightAt = () => 0) {
+  const groundAt = (x, z) => Number(heightAt(x, z)) || 0;
+  const groundPoint = (x, z) => new THREE.Vector3(x, groundAt(x, z), z);
   const geometries = [];
   const materialsOwned = [];
   const colliders = [];
@@ -20,6 +22,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = name;
     mesh.position.copy(position);
+    if (parent === root) mesh.position.y += groundAt(position.x, position.z);
     if (rotation) mesh.rotation.set(rotation.x, rotation.y, rotation.z);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
@@ -36,7 +39,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
   const log = (x, y, z, length, axis = "x", tone = null) => {
     const quaternion = axis === "x" ? logQuaternionX : logQuaternionZ;
     logInstances.push({
-      position: new THREE.Vector3(x, y, z),
+      position: new THREE.Vector3(x, y + groundAt(x, z), z),
       quaternion,
       scale: new THREE.Vector3(0.19, length, 0.19),
       tone
@@ -66,7 +69,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
   function addWindow(id, x, y, z, parent = root, rotationY = 0) {
     const group = new THREE.Group();
     group.name = id + "-window";
-    group.position.set(x, y, z);
+    group.position.set(x, y + (parent === root ? groundAt(x, z) : 0), z);
     group.rotation.y = rotationY;
     parent.add(group);
     box(id + "-dark-glass", 0, 0, 0, 0.92, 0.76, 0.08, materials.glass, group);
@@ -82,7 +85,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
   function addSmoke(id, x, z, topY) {
     const group = new THREE.Group();
     group.name = id + "-chimney-smoke";
-    group.position.set(x, topY, z);
+    group.position.set(x, topY + groundAt(x, z), z);
     root.add(group);
     const puffs = [];
     for (let i = 0; i < 4; i++) {
@@ -128,7 +131,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
     const plate = box(id + "-sign-board", x, y, z, width, 0.78, 0.16, materials.darkWood, parent);
     plate.material = signMat;
     const face = new THREE.Mesh(new THREE.PlaneGeometry(width * 0.94, 0.68), signMat);
-    face.position.set(x, y, z + 0.091);
+    face.position.set(x, y + (parent === root ? groundAt(x, z) : 0), z + 0.091);
     parent.add(face);
     geometries.push(face.geometry);
     return { plate, face };
@@ -139,7 +142,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
     const hingeX = cx - doorWidth / 2;
     const pivot = new THREE.Group();
     pivot.name = id + "-door-hinge";
-    pivot.position.set(hingeX, doorY, frontZ + 0.015);
+    pivot.position.set(hingeX, doorY + groundAt(cx, frontZ), frontZ + 0.015);
     parent.add(pivot);
 
     box(id + "-door-leaf", doorWidth / 2, 1.025, 0, doorWidth, 2.05, 0.16, materials.darkWood, pivot);
@@ -169,7 +172,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
       label: "Abrir porta",
       shortLabel: "ABRIR",
       prompt: "Abrir porta · E",
-      position: new THREE.Vector3(cx, 0, frontZ + 1.0),
+      position: groundPoint(cx, frontZ + 1.0),
       maxDistance: 2.65,
       enabled: true,
       setOpen(open) {
@@ -199,7 +202,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
   function addChair(id, x, z, yaw = 0) {
     const group = new THREE.Group();
     group.name = id;
-    group.position.set(x, 0, z);
+    group.position.set(x, groundAt(x, z), z);
     group.rotation.y = yaw;
     root.add(group);
     box(id + "-seat", 0, 0.48, 0, 0.76, 0.15, 0.72, materials.plank, group);
@@ -208,7 +211,9 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
       box(id + "-leg", dx, 0.24, dz, 0.11, 0.48, 0.11, materials.darkWood, group);
     }
     const anchor = new THREE.Object3D();
-    anchor.position.set(x + Math.sin(yaw) * 0.76, 0, z + Math.cos(yaw) * 0.76);
+    anchor.position.set(x + Math.sin(yaw) * 0.76,
+      groundAt(x + Math.sin(yaw) * 0.76, z + Math.cos(yaw) * 0.76),
+      z + Math.cos(yaw) * 0.76);
     anchor.rotation.y = yaw;
     root.add(anchor);
     interactables.push({
@@ -217,7 +222,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
       label: "Sentar",
       shortLabel: "SENTAR",
       prompt: "Sentar · E",
-      position: new THREE.Vector3(x + Math.sin(yaw) * 0.76, 0, z + Math.cos(yaw) * 0.76),
+      position: groundPoint(x + Math.sin(yaw) * 0.76, z + Math.cos(yaw) * 0.76),
       anchor,
       yaw,
       maxDistance: 2.0
@@ -228,7 +233,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
   function addBed(id, x, z, yaw = 0) {
     const group = new THREE.Group();
     group.name = id;
-    group.position.set(x, 0, z);
+    group.position.set(x, groundAt(x, z), z);
     group.rotation.y = yaw;
     root.add(group);
     box(id + "-frame", 0, 0.24, 0, 1.55, 0.42, 2.25, materials.darkWood, group);
@@ -236,7 +241,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
     box(id + "-blanket", 0, 0.63, 0.28, 1.36, 0.08, 1.18, materials.plank, group);
     box(id + "-pillow", 0, 0.65, -0.81, 0.78, 0.16, 0.42, materials.strawFloor, group);
     const anchor = new THREE.Object3D();
-    anchor.position.set(x, 0, z);
+    anchor.position.set(x, groundAt(x, z), z);
     anchor.rotation.y = yaw;
     root.add(anchor);
     interactables.push({
@@ -245,7 +250,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
       label: "Deitar",
       shortLabel: "DEITAR",
       prompt: "Deitar na cama · E",
-      position: new THREE.Vector3(x, 0, z),
+      position: groundPoint(x, z),
       anchor,
       maxDistance: 2.1
     });
@@ -261,15 +266,17 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
 
   function addBench(id, x, z, yaw = 0) {
     const group = new THREE.Group();
-    group.position.set(x, 0, z); group.rotation.y = yaw; root.add(group);
+    group.position.set(x, groundAt(x, z), z); group.rotation.y = yaw; root.add(group);
     box(id + "-seat", 0, 0.46, 0, 1.65, 0.14, 0.55, materials.plank, group);
     for (const x0 of [-0.62, 0.62]) box(id + "-leg", x0, 0.23, 0, 0.15, 0.46, 0.15, materials.darkWood, group);
     const anchor = new THREE.Object3D();
-    anchor.position.set(x + Math.sin(yaw) * 0.67, 0, z + Math.cos(yaw) * 0.67);
+    anchor.position.set(x + Math.sin(yaw) * 0.67,
+      groundAt(x + Math.sin(yaw) * 0.67, z + Math.cos(yaw) * 0.67),
+      z + Math.cos(yaw) * 0.67);
     anchor.rotation.y = yaw;
     root.add(anchor);
     interactables.push({ id: id + "-sit", action: "sit", label: "Sentar", shortLabel: "SENTAR",
-      prompt: "Sentar no banco · E", position: new THREE.Vector3(x + Math.sin(yaw) * 0.67, 0, z + Math.cos(yaw) * 0.67), anchor, yaw, maxDistance: 2.0 });
+      prompt: "Sentar no banco · E", position: groundPoint(x + Math.sin(yaw) * 0.67, z + Math.cos(yaw) * 0.67), anchor, yaw, maxDistance: 2.0 });
   }
 
   function addWindowPair(id, x, z, width, depth, front = true) {
@@ -291,6 +298,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
   function addRoof(id, cx, cz, width, depth, wallY, rise, roofType, parent) {
     const group = new THREE.Group();
     group.name = id + "-roof";
+    if (parent === root) group.position.y = groundAt(cx, cz);
     parent.add(group);
     const eave = wallY + 0.05;
     const ridge = wallY + rise;
@@ -331,7 +339,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
   function addChimney(id, x, y, z, parent = root) {
     const chimney = new THREE.Group();
     chimney.name = id + "-stone-chimney";
-    chimney.position.set(x, y, z);
+    chimney.position.set(x, y + groundAt(x, z), z);
     parent.add(chimney);
     box(id + "-chimney-base", 0, 0.8, 0, 1.15, 1.7, 1.05, materials.stone, chimney);
     for (let i = 0; i < 7; i++) {
@@ -428,7 +436,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
 
     const building = { id, x, z, width, depth, roof, chimney: chimneyParts.chimney, smoke: chimneyParts.smoke, door, kind, frontZ };
     structures.push(building);
-    pointsOfInterest.push({ id, name: label, category: kind, position: [x, 0, z + depth / 2 + 2.6] });
+    pointsOfInterest.push({ id, name: label, category: kind, position: [x, groundAt(x, z + depth / 2 + 2.6), z + depth / 2 + 2.6] });
 
     if (interior && kind === "home") {
       addTable(id + "-table", x - width * 0.18, z - depth * 0.08, 1.35, 0.9);
@@ -440,7 +448,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
       box(id + "-chest", x - width * 0.30, 0.38, z + depth * 0.19, 1.05, 0.72, 0.68, materials.wood);
       interactables.push({
         id: id + "-hearth-inspect", action: "inspect", label: "Examinar lareira", shortLabel: "LAREIRA",
-        prompt: "Examinar a lareira · E", position: new THREE.Vector3(x - width * 0.29, 0, z - depth * 0.29),
+        prompt: "Examinar a lareira · E", position: groundPoint(x - width * 0.29, z - depth * 0.29),
         maxDistance: 1.8, onInteract() { notify("Lareira doméstica e espaço de cozinha — composição interpretativa para uma casa rural de Carvahall."); return true; }
       });
     }
@@ -448,7 +456,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
     if (porch) {
       interactables.push({
         id: id + "-porch-inspect", action: "inspect", label: "Examinar varanda", shortLabel: "VARANDA",
-        prompt: "Examinar a varanda · E", position: new THREE.Vector3(x, 0, frontZ + 1.8),
+        prompt: "Examinar a varanda · E", position: groundPoint(x, frontZ + 1.8),
         maxDistance: 2.1, onInteract() { notify("Varanda larga de madeira, ponto de conversa e negócios descrito para as casas de Carvahall."); return true; }
       });
     }
@@ -484,12 +492,12 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
     let pumpTimer = 0;
     interactables.push({
       id: "horst-forge-pump", action: "use", label: "Bombear fole", shortLabel: "FOLE",
-      prompt: "Bombear o fole · E", position: new THREE.Vector3(x - 3.65, 0, z + 2.05), maxDistance: 2.4,
+      prompt: "Bombear o fole · E", position: groundPoint(x - 3.65, z + 2.05), maxDistance: 2.4,
       onInteract() { pumpTimer = 1.8; notify("O fole alimenta o braseiro com ar. A animação final de ofício será refinada depois."); return true; }
     });
     interactables.push({
       id: "horst-anvil-inspect", action: "inspect", label: "Examinar bigorna", shortLabel: "BIGORNA",
-      prompt: "Examinar a bigorna · E", position: new THREE.Vector3(x + 1.25, 0, z + 1.05), maxDistance: 1.9,
+      prompt: "Examinar a bigorna · E", position: groundPoint(x + 1.25, z + 1.05), maxDistance: 1.9,
       onInteract() { notify("Bigorna, ferramentas suspensas e recipiente de salmoura: objetos descritos na forja de Horst em Eragon."); return true; }
     });
     return {
@@ -516,7 +524,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
     }
     interactables.push({
       id: "seven-sheaves-bar", action: "inspect", label: "Examinar balcão", shortLabel: "BALCÃO",
-      prompt: "Examinar o balcão · E", position: new THREE.Vector3(x - 3.25, 0, z - 1.95), maxDistance: 2.0,
+      prompt: "Examinar o balcão · E", position: groundPoint(x - 3.25, z - 1.95), maxDistance: 2.0,
       onInteract() { notify("Balcão comprido e baixo e mesas de carvalho — elementos descritos na Seven Sheaves."); return true; }
     });
   }
@@ -559,12 +567,12 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
     }
     interactables.push({
       id: "sloan-counter-inspect", action: "inspect", label: "Examinar balcão", shortLabel: "BALCÃO",
-      prompt: "Examinar o balcão · E", position: new THREE.Vector3(x + 2.45, 0, z + 1.4), maxDistance: 2.1,
+      prompt: "Examinar o balcão · E", position: groundPoint(x + 2.45, z + 1.4), maxDistance: 2.1,
       onInteract() { notify("O açougue de Sloan tem salão aquecido, balcão e cômodo dos fundos, conforme a descrição do primeiro livro."); return true; }
     });
     interactables.push({
       id: "sloan-backroom-inspect", action: "inspect", label: "Examinar área de preparo", shortLabel: "PREPARO",
-      prompt: "Examinar a área de preparo · E", position: new THREE.Vector3(x + 1.7, 0, z - 1.9), maxDistance: 2.0,
+      prompt: "Examinar a área de preparo · E", position: groundPoint(x + 1.7, z - 1.9), maxDistance: 2.0,
       onInteract() { notify("Área dos fundos para cortar e embrulhar a carne, conforme a cena do açougue no primeiro livro."); return true; }
     });
   }
@@ -614,13 +622,13 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
   let wellRunning = false;
   interactables.push({
     id: "fisk-well-draw-water", action: "use", label: "Puxar água", shortLabel: "ÁGUA",
-    prompt: "Girar a manivela · E", position: new THREE.Vector3(wellX + 1.65, 0, wellZ + 0.8), maxDistance: 2.35,
+    prompt: "Girar a manivela · E", position: groundPoint(wellX + 1.65, wellZ + 0.8), maxDistance: 2.35,
     onInteract() {
       if (!wellRunning) { wellRunning = true; wellTimer = 2.4; notify("Você gira a manivela e puxa o balde do poço."); }
       return true;
     }
   });
-  pointsOfInterest.push({ id: "fisk-well", name: "Poço de Fisk", category: "well", position: [wellX, 0, wellZ] });
+  pointsOfInterest.push({ id: "fisk-well", name: "Poço de Fisk", category: "well", position: [wellX, groundAt(wellX, wellZ), wellZ] });
 
   // Shared horizontal-log batch minimizes draw calls without sacrificing the round timber silhouette.
   const logs = new THREE.InstancedMesh(logGeometry, materials.wood, logInstances.length);
