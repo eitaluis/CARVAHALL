@@ -28,7 +28,12 @@ try{
     ["Third-person default",productionPlayer.includes("cameraMode='third-person'")],
     ["Ara local model",productionPlayer.includes("/low/eragon.glb")],
     ["Model startup invocation",productionPlayer.includes("prepareEragon();")],
-    ["Start waits for model",productionPlayer.includes("if(!window.CARVAHALL_ERAGON_READY)")]
+    ["Start waits for model",productionPlayer.includes("if(!window.CARVAHALL_ERAGON_READY)")],
+    ["Touch controls markup",productionIndex.includes('id="mobile-controls"') && productionIndex.includes('id="move-pad"')],
+    ["Touch joystick input",productionPlayer.includes("setTouchMove") && productionPlayer.includes("keys.KeyW=sy<-9")],
+    ["Touch camera drag",productionPlayer.includes("lookZone?.addEventListener('pointermove'")],
+    ["Touch game loop",productionPlayer.includes("locked||(touchMode&&touchActive)")],
+    ["Touch action buttons",productionPlayer.includes("bindHoldButton('mobile-run'") && productionPlayer.includes("bindHoldButton('mobile-jump'")]
   ])if(!ok)throw new Error("Production integration check failed: "+label);
   const response=await page.goto(base+"/tests/eragon-viewer.html", {waitUntil:"domcontentloaded",timeout:30000});
   if(!response?.ok())throw new Error(profile.name+": viewer HTML unavailable");
