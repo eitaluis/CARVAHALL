@@ -144,6 +144,27 @@ try {
   page.on("pageerror", error => pageErrors.push(error.message));
   page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
   await waitForGame(page, "desktop");
+  await page.waitForFunction(
+    () => window.CARVAHALL_SAPHIRA_READY === true || !!window.CARVAHALL_SAPHIRA_ERROR,
+    undefined,
+    { timeout: 45000 }
+  );
+  const saphiraDesktop = await page.evaluate(() => ({
+    ready: window.CARVAHALL_SAPHIRA_READY,
+    source: window.CARVAHALL_SAPHIRA_SOURCE,
+    stats: window.CARVAHALL_SAPHIRA_STATS,
+    clips: window.CARVAHALL_SAPHIRA_CLIPS || [],
+    error: window.CARVAHALL_SAPHIRA_ERROR
+  }));
+  if (!saphiraDesktop.ready || !saphiraDesktop.stats
+      || saphiraDesktop.stats.boneCount < 50
+      || saphiraDesktop.stats.triangleCount < 60000
+      || !["Idle","Walk","Fly","Roar","Attack"].every(name => saphiraDesktop.clips.includes(name))) {
+    throw new Error("Desktop: Saphira GLB não carregou com rig/animações esperados: " + JSON.stringify(saphiraDesktop));
+  }
+  if (saphiraDesktop.source !== "./assets/dragons/fire-dragon.glb") {
+    throw new Error("Desktop: Saphira não veio do asset local do repositório: " + JSON.stringify(saphiraDesktop));
+  }
   const desktop = await inspectEragon(page, "low", "Desktop");
   await capture(page, "artifacts/carvahall-eragon-ara-desktop-before-start.png");
 
@@ -185,6 +206,27 @@ try {
   const mobileErrors = [];
   mobilePage.on("pageerror", error => mobileErrors.push(error.message));
   await waitForGame(mobilePage, "mobile-landscape");
+  await mobilePage.waitForFunction(
+    () => window.CARVAHALL_SAPHIRA_READY === true || !!window.CARVAHALL_SAPHIRA_ERROR,
+    undefined,
+    { timeout: 45000 }
+  );
+  const saphiraMobile = await mobilePage.evaluate(() => ({
+    ready: window.CARVAHALL_SAPHIRA_READY,
+    source: window.CARVAHALL_SAPHIRA_SOURCE,
+    stats: window.CARVAHALL_SAPHIRA_STATS,
+    clips: window.CARVAHALL_SAPHIRA_CLIPS || [],
+    error: window.CARVAHALL_SAPHIRA_ERROR
+  }));
+  if (!saphiraMobile.ready || !saphiraMobile.stats
+      || saphiraMobile.stats.boneCount < 50
+      || saphiraMobile.stats.triangleCount < 60000
+      || !["Idle","Walk","Fly","Roar","Attack"].every(name => saphiraMobile.clips.includes(name))) {
+    throw new Error("Mobile: Saphira GLB não carregou com rig/animações esperados: " + JSON.stringify(saphiraMobile));
+  }
+  if (saphiraMobile.source !== "./assets/dragons/fire-dragon.glb") {
+    throw new Error("Mobile: Saphira não veio do asset local do repositório: " + JSON.stringify(saphiraMobile));
+  }
   const mobile = await inspectEragon(mobilePage, "low", "Mobile landscape");
   await mobilePage.locator("#start").tap();
   await mobilePage.waitForFunction(() => getComputedStyle(document.querySelector("#start")).display === "none", { timeout: 5000 });
