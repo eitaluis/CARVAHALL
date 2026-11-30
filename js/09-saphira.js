@@ -4,7 +4,8 @@
 (() => {
   'use strict';
 
-  const MODEL_URL = 'https://vinish-models.pages.dev/dragons/fire-dragon.glb';
+  const MODEL_URL = './assets/dragons/fire-dragon.glb';
+  const MODEL_FALLBACK_URL = 'https://vinish-models.pages.dev/dragons/fire-dragon.glb';
   const SPAWN = new THREE.Vector3(430, 0, 250);
   const TARGET_LENGTH = 9.0;
   const saphiraRoot = new THREE.Group();
@@ -263,10 +264,18 @@
       if (typeof window.CARVAHALL_GLTFLoader !== 'function') throw new Error('GLTFLoader do Three.js não está disponível.');
       const loader=new window.CARVAHALL_GLTFLoader();
       loader.setCrossOrigin('anonymous');
-      const gltf=await Promise.race([
-        loader.loadAsync(MODEL_URL),
-        new Promise((_,reject)=>setTimeout(()=>reject(new Error('O servidor do modelo não respondeu em 35 segundos.')),35000))
-      ]);
+      let gltf=null, lastLoadError=null;
+      for (const source of [MODEL_URL, MODEL_FALLBACK_URL]) {
+        try {
+          gltf=await Promise.race([
+            loader.loadAsync(source),
+            new Promise((_,reject)=>setTimeout(()=>reject(new Error('O servidor do modelo não respondeu em 35 segundos: '+source)),35000))
+          ]);
+          window.CARVAHALL_SAPHIRA_SOURCE=source;
+          break;
+        } catch (loadError) { lastLoadError=loadError; }
+      }
+      if (!gltf) throw lastLoadError || new Error('Nenhuma origem do GLB respondeu.');
       if (!gltf || !gltf.scene) throw new Error('O arquivo remoto não contém uma cena GLB.');
       const dragon=gltf.scene;
       dragon.name='Saphira — AFK Dragon Rig';
