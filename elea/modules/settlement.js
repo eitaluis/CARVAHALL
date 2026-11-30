@@ -11,7 +11,8 @@ export async function buildCarvahallBlockout(THREE, root, notify = () => {}, ren
     : { status: {}, update() {}, dispose() {} };
 
   if (naturalAssets.meadowMaterial) landscape.setGroundMaterial(naturalAssets.meadowMaterial);
-  if (naturalAssets.status?.spruce && naturalAssets.status?.grass) landscape.disableFallbackVegetation();
+  if (naturalAssets.status?.spruce) landscape.disableFallbackTrees();
+  if (naturalAssets.status?.grass) landscape.disableFallbackGrass();
   if (naturalAssets.status?.ridge) landscape.disableFallbackMountains();
 
   const architecture = buildCarvahallArchitecture(THREE, root, materials, notify, landscape.heightAt);
