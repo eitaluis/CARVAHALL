@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.2.0",
   "locality": "carvahall",
-  "policy": "Nenhum asset visual final foi integrado. Outfit Red_Ilya autorizado para teste técnico isolado; ZIP foi inspecionado anteriormente, mas não está disponível no ambiente ativo para skinning. Corpo-base Ara recuperado do CI e validado; transferência de skin weights permanece pendente.",
+  "policy": "Nenhum asset visual final foi integrado. O outfit masculino Red_Ilya teve transferência de skin weights ao corpo Ara e teste em seis clipes concluídos em GLB isolado; compatibilidade técnica demonstrada, mas adequação visual reprovada para aldeão padrão. Sem publicação ou integração.",
   "approvedAssets": [],
   "approvedProductionDirection": {
     "id": "carvahall-low-log-houses",
@@ -76,8 +76,8 @@
       "userAuthorizedOn": "2026-11-30",
       "bodyReference": "Carvahall_Outfit_Fit_Test_Ara_reference.glb",
       "bodyArtifact": "https://github.com/eitaluis/CARVAHALL/actions/runs/46491997121",
-      "status": "blocked-outfit-zip-not-mounted-in-active-session",
-      "result": "Corpo GLB recuperado e validado; skinning e testes animados ainda não executados."
+      "status": "completed-technical-pass-visual-fit-rejected",
+      "result": "Skin weights transferidos às quatro peças; seis clipes avaliados; capuz invade região da face e há intervalo de aproximadamente 25 cm entre calças e botas. GLB de teste mantido fora do repositório e da cena."
     }
   ]
 }
