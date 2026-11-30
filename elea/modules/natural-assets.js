@@ -258,7 +258,13 @@ export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt,
       if (camera) for (const lod of lodObjects) lod.update(camera);
     },
     dispose() {
-      for (const item of disposables) item.dispose?.();
+      for (const item of disposables) {
+        if (item?.isMaterial) {
+          const textures = new Set([item.map, item.normalMap, item.aoMap, item.roughnessMap, item.metalnessMap].filter(Boolean));
+          for (const texture of textures) texture.dispose?.();
+        }
+        item.dispose?.();
+      }
       for (const scene of modelRoots) {
         scene.traverse((node) => {
           if (node.isMesh) {
