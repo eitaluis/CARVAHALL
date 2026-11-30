@@ -485,6 +485,7 @@ function animate(){
     for(const actor of marketActors)animateAmbientPerson(actor,waterTime,dt,true);
   }
   for(const actor of eveningActors)animateAmbientPerson(actor,waterTime,dt,false);
+  window.CARVAHALL_NPCS_UPDATE?.(dt,waterTime);
   drawMap();renderer.render(scene,camera);
   window.CARVAHALL_RENDERED_FRAMES=(window.CARVAHALL_RENDERED_FRAMES||0)+1;
   window.CARVAHALL_RENDER_STATS={drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,objects:scene.children.length};
