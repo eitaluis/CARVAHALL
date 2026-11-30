@@ -8,18 +8,19 @@ export async function createEleaScene(context) {
   const root = new THREE.Group();
   root.name = "Carvahall · vila modular original";
   worldRoot.add(root);
-  const local = buildCarvahallBlockout(THREE, root, context.notify || (() => {}));
+  const local = await buildCarvahallBlockout(THREE, root, context.notify || (() => {}), context.renderer || null, context.onProgress || (() => {}));
 
   return {
     id: "carvahall",
-    version: "0.2.1-log-village-layout",
+    version: "0.3.0-rolling-palancar-natural-assets",
     root,
     colliders: local.colliders,
     interactables: local.interactables,
     walkableSurfaces: local.walkableSurfaces,
     pointsOfInterest: local.pointsOfInterest,
     portals: [],
-    spawnPoints: [{ id: "south-village-entry", position: [0, 0, 60], yaw: Math.PI }],
+    spawnPoints: [{ id: "south-village-entry", position: [0, local.heightAt(0, 60), 60], yaw: Math.PI }],
+    heightAt: local.heightAt,
     update: local.update,
     dispose() {
       local.dispose();
