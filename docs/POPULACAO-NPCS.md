@@ -207,3 +207,38 @@ A direção geral aprovada passa agora para uma triagem de assets. Os resultados
 O modelo masculino Red_Ilya é, neste momento, o candidato mais promissor para um primeiro teste: licença clara, malha leve e peças separadas. O teste deve verificar importação, escala, proporção no corpo Ara, ajuste de skin weights/deformação em ombros, cotovelos, quadris e joelhos, clipping em caminhada/sentar e custo real em mobile. O teste não autoriza publicar ou integrar o asset final sem validação visual e técnica posterior.
 
 A roupa feminina precisa de licença confirmada ou de outro candidato com permissão explícita de redistribuição. Não se deve preencher a população feminina com clones do modelo masculino ou com a peça feminina de licença incerta.
+
+
+## 13. Autorização do teste técnico do outfit masculino Red_Ilya (30/11/2026)
+
+O usuário autorizou baixar o modelo **Medieval Peasant Outfit Free**, de Red_Ilya, exclusivamente para um teste técnico isolado com o corpo/rig Ara.
+
+**Escopo autorizado**
+- obter o pacote por meio da opção oficial de download do Sketchfab;
+- inspecionar arquivos, formatos, hierarquia, malha, materiais, texturas, UVs, escala, eixos, origem/pivô e eventual rig/skin weights;
+- realizar, em cópia de trabalho isolada, os ajustes estritamente necessários para avaliar a possibilidade de retarget/skin ao Ara;
+- testar deformação em poses básicas e documentar o resultado.
+
+**Fora do escopo**
+- integrar à cena de Carvahall ou à versão jogável;
+- publicar o binário, texturas ou derivados no repositório;
+- substituir/definir roupa final de NPC;
+- aprovar visualmente o asset para uso final;
+- estender a autorização ao outfit feminino ou a outros modelos.
+
+**Origem/licença verificadas na página indexada da fonte em 30/11/2026**
+- Criador: Red_Ilya.
+- Título: Medieval Peasant Outfit Free.
+- Identificador: `e7aa183b848646558ceb3a3f449e344b`.
+- Licença exibida: Creative Commons Attribution (CC BY).
+- Dados divulgados: 14.141 triângulos, 7.300 vértices, quatro materiais (hood, tunic, pants, boots), conjuntos de textura 2K.
+- Página original: https://sketchfab.com/3d-models/medieval-peasant-outfit-free-e7aa183b848646558ceb3a3f449e344b
+
+**Resultado da tentativa de obtenção nesta sessão:** a página original respondeu HTTP 403 ao acesso automatizado e o ambiente de trabalho não possui conectividade externa para obter o pacote binário. Não foi usado scraper, ripper, extração do viewer ou espelho de terceiros. Portanto, **o modelo ainda não foi baixado e o teste não começou**. Para prosseguir, é necessário receber o ZIP original baixado pelo botão oficial do Sketchfab (incluindo a pasta de texturas e todos os arquivos fornecidos).
+
+**Estado atualizado**
+- Direção de vestuário rural: aprovada.
+- Ara 3D corpo/rig: aprovado como base técnica.
+- Outfit masculino Red_Ilya: **autorizado para teste técnico isolado; download pendente por limitação de acesso**.
+- Outfit integrado/publicado/finalmente aprovado: **não**.
+- Nenhum arquivo binário foi obtido nesta sessão.
