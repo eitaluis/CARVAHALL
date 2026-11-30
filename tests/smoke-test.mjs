@@ -181,8 +181,13 @@ try {
   }
 
   for (const clip of ["idle", "walk", "run", "jump"]) {
-    await page.evaluate(name => window.CARVAHALL_ERAGON_PLAY_ANIMATION(name, 0.02), clip);
-    await page.waitForFunction(name => window.CARVAHALL_ERAGON_ACTIVE_ANIMATION === name, clip, { timeout: 5000 });
+    // A API seleciona o clipe de forma síncrona; o loop de locomoção pode
+    // legitimamente voltar para idle no quadro seguinte quando Eragon está parado.
+    const active = await page.evaluate(name => {
+      window.CARVAHALL_ERAGON_PLAY_ANIMATION(name, 0.02);
+      return window.CARVAHALL_ERAGON_ACTIVE_ANIMATION;
+    }, clip);
+    if (active !== clip) throw new Error("Desktop: API de animação não selecionou " + clip + " (retornou " + active + ").");
   }
   await page.keyboard.press("v");
   await page.waitForFunction(() => window.CARVAHALL_CAMERA_MODE === "first-person", { timeout: 5000 });
