@@ -1,0 +1,112 @@
+{
+  "generator": "Ara 3D Gen",
+  "version": "0.20.0",
+  "generatorLicense": "MIT",
+  "characterDataLicense": "CC0 MakeHuman",
+  "animationSource": "CMU Motion Capture Database",
+  "detail": "low",
+  "characters": {
+    "horst": {
+      "path": "assets/characters/generated/npcs/horst.glb",
+      "bytes": 2739416,
+      "sha256": "eadaaea9f22953dfef934d77b152b051210e7882637d0534d9951e2d509afe5c",
+      "role": "smith"
+    },
+    "albriech": {
+      "path": "assets/characters/generated/npcs/albriech.glb",
+      "bytes": 2077480,
+      "sha256": "72a5634f6eb430e5af140681ad35a11ba3887599b76d59fc1692731ea04c03cd",
+      "role": "forge-helper"
+    },
+    "baldor": {
+      "path": "assets/characters/generated/npcs/baldor.glb",
+      "bytes": 1224260,
+      "sha256": "a2ad691e10397f3c267ea0c71a753a9019ed201727bd6d05da193bba7c38556c",
+      "role": "forge-helper"
+    },
+    "sloan": {
+      "path": "assets/characters/generated/npcs/sloan.glb",
+      "bytes": 2571120,
+      "sha256": "bf33fc44cfe88c4487018633405e4e6f9a152c06834d107c3ab88808362ade0a",
+      "role": "butcher"
+    },
+    "katrina": {
+      "path": "assets/characters/generated/npcs/katrina.glb",
+      "bytes": 1876240,
+      "sha256": "08118a716719a99d70fd910f04b196e46cd423dc0f9853af79402c054f8b2b41",
+      "role": "town-walker"
+    },
+    "gedric": {
+      "path": "assets/characters/generated/npcs/gedric.glb",
+      "bytes": 3154304,
+      "sha256": "7fde7d068f62a3da819580d30e0f59a7ffd464b7d264472a247e80860551297b",
+      "role": "tanner"
+    },
+    "gertrude": {
+      "path": "assets/characters/generated/npcs/gertrude.glb",
+      "bytes": 1636160,
+      "sha256": "4d48b4fe54d0732513ffdc9aa075011b9c1ffecaf9801482df3d07cdf3bb47ff",
+      "role": "healer"
+    },
+    "elain": {
+      "path": "assets/characters/generated/npcs/elain.glb",
+      "bytes": 1854800,
+      "sha256": "ce5eda61a375db343572c9f1b6171db3303191809582af883e4ba7a2da8e44b2",
+      "role": "household"
+    },
+    "tavern_keeper": {
+      "path": "assets/characters/generated/npcs/tavern_keeper.glb",
+      "bytes": 1917852,
+      "sha256": "1f80916f676aa38fda9c1aede16dd2c92477edc4cb65790960e62f7d38b3e327",
+      "role": "tavern-keeper"
+    },
+    "tavern_sweeper": {
+      "path": "assets/characters/generated/npcs/tavern_sweeper.glb",
+      "bytes": 1650132,
+      "sha256": "997ac7b7a957556decd100ceef71b88a39cbfc6b7df9e3ef52ea60ca6220daa8",
+      "role": "tavern-sweeper"
+    },
+    "woodcutter": {
+      "path": "assets/characters/generated/npcs/woodcutter.glb",
+      "bytes": 2957768,
+      "sha256": "acf1ef47989af298f3281ff26620fab74dc38e0388b93eb34aca2e30bc260b23",
+      "role": "woodcutter"
+    },
+    "woodcarrier": {
+      "path": "assets/characters/generated/npcs/woodcarrier.glb",
+      "bytes": 1871796,
+      "sha256": "c7d986322add838dae376c75ee3a766222a49e56a9fe9504dcf71e9f0449db1c",
+      "role": "woodcarrier"
+    },
+    "elder_man": {
+      "path": "assets/characters/generated/npcs/elder_man.glb",
+      "bytes": 2180700,
+      "sha256": "36a70964f0a0e271d63916cfebacc0a86e67151fa28613ddb1860070eda276a3",
+      "role": "elder"
+    },
+    "elder_woman": {
+      "path": "assets/characters/generated/npcs/elder_woman.glb",
+      "bytes": 1636432,
+      "sha256": "e58b51d71ef0335c5fa06d57968a16bfe71801a742821d13e8642ad879cb10c2",
+      "role": "elder"
+    },
+    "villager_woman": {
+      "path": "assets/characters/generated/npcs/villager_woman.glb",
+      "bytes": 1873832,
+      "sha256": "6128dd27afcebc2d1516aaf0c677770efd3097dc6dc2897b32a4c0637ed5e0aa",
+      "role": "town-walker"
+    },
+    "villager_man": {
+      "path": "assets/characters/generated/npcs/villager_man.glb",
+      "bytes": 1670868,
+      "sha256": "f92dcdd0e8c3b81a94f93b99b3c2e975d19849830a8fb4e52721eb7966a1b31a",
+      "role": "town-walker"
+    },
+    "child": {
+      "path": "assets/characters/generated/npcs/child.glb",
+      "bytes": 2004196,
+      "sha256": "0a2f7a9b4892f10b523eb2ba31da5b96408587f0b66db4e04795a9f22ee24a63",
+      "role": "child"
+    }
+  }
+}
