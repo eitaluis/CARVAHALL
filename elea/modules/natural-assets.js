@@ -265,15 +265,23 @@ export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt,
         }
         item.dispose?.();
       }
+      const modelTextures = new Set();
       for (const scene of modelRoots) {
         scene.traverse((node) => {
           if (node.isMesh) {
             node.geometry?.dispose?.();
             const mats = Array.isArray(node.material) ? node.material : [node.material];
-            for (const mat of mats) mat?.dispose?.();
+            for (const mat of mats) {
+              if (!mat) continue;
+              for (const value of Object.values(mat)) {
+                if (value?.isTexture) modelTextures.add(value);
+              }
+              mat.dispose?.();
+            }
           }
         });
       }
+      for (const texture of modelTextures) texture.dispose?.();
       if (ktx2) ktx2.dispose();
       root.remove(...lodObjects, ...modelRoots);
     }
