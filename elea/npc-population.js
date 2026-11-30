@@ -2,7 +2,7 @@
  * Carvahall — everyday population before the Ra'zac crisis in Eragon.
  * Character facts are documented in docs/POPULACAO-NPCS.md.
  * Exact coordinates, routes and pauses are production interpretation.
- * All bodies are neutral technical proxies; no final character art is approved.
+ * Human visual keys use integrated Ara GLB archetypes from ELEA; final visual QA remains pending.
  */
 const outdoor = (points) => points.map(([x, z, dwell = 6, yaw]) => ({
   position: [x, 0, z], dwell, mode: "idle", terrain: true, ...(yaw == null ? {} : { yaw })
