@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Carvahall — Eragon · Palancar Valley</title>
-<meta name="carvahall-build" content="20261129-14-saphira-review">
+<meta name="carvahall-build" content="20261130-saphira-v1">
 <link rel="stylesheet" href="./css/style.css?v=20261130-mobile-controls-v1">
 
 </head>
@@ -105,7 +105,8 @@ const scripts = [
   "./js/05-rural-architecture.js?v=20261130-mobile-controls-v1",
   "./js/06-winter-market.js?v=20261130-mobile-controls-v1",
   "./js/07-points-minimap-shortcuts.js?v=20261130-mobile-controls-v1",
-  "./js/08-player-animation.js?v=20261130-mobile-controls-v1"
+  "./js/08-player-animation.js?v=20261130-mobile-controls-v1",
+  "./js/09-saphira.js?v=20261130-saphira-v1"
 ];
 
 const phase = document.getElementById("phase");
@@ -124,7 +125,7 @@ try {
     });
   }
   window.CARVAHALL_READY = true;
-  phase.textContent = "CARVAHALL · PALANCAR VALLEY · BUILD 20261129-14 · REVISÃO SAPHIRA";
+  phase.textContent = "CARVAHALL · PALANCAR VALLEY · BUILD 20261130 · SAPHIRA EXPERIMENTAL";
 } catch (error) {
   console.error(error);
   phase.textContent = "FALHA AO CARREGAR · " + error.message;
