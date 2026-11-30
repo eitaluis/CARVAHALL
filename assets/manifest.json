@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0.0",
+  "locality": "carvahall",
+  "policy": "Apenas geometria temporária de blockout. Nenhum asset visual final aprovado ou integrado.",
+  "approvedAssets": [],
+  "temporaryProxies": [
+    {
+      "id": "carvahall-environment-blockout",
+      "source": "elea/modules/settlement.js",
+      "type": "procedural-primitive-geometry",
+      "status": "temporary-technical-blockout-only",
+      "license": "original project code",
+      "finalVisualApproval": false
+    }
+  ],
+  "excludedLegacySources": [
+    "CARVAHALL legacy-archive branch",
+    "old ELLESMERA build",
+    "old TRONJHEIM build",
+    "all previous locality scenes, code, assets, screenshots and visual decisions"
+  ]
+}
