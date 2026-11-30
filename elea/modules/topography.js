@@ -10,7 +10,7 @@ export const roadX=z=>1.5+2.2*Math.sin((z+95)/3.55*.09)+.8*Math.sin((z+95)/3.55*
 export const riverX=z=>-58+2.5*Math.sin(z*.018)+Math.sin(z*.049)+smooth(165,500,Math.abs(z))*27*Math.sin(z*.008);
 export const riverHalfWidth=z=>4.7+.55*Math.sin(z*.027)+3.5*Math.exp(-Math.pow((z-FALLS.baseZ-9)/31,2))+smooth(170,500,Math.abs(z))*1.3;
 export const riverY=z=>-2.3-z*.004+FALLS.height*smooth(FALLS.baseZ,FALLS.crestZ,z);
-export function heightAt(x,z){
+export function analyticHeight(x,z){
  x=clamp(x,-3600,3600);z=clamp(z,-3600,3600);
  const d=Math.abs(x-riverX(z)),w=riverHalfWidth(z),water=riverY(z);
  const near=1-smooth(.8,2.4,Math.max(Math.abs(x)/140,Math.abs(z)/160));
@@ -26,9 +26,9 @@ export function heightAt(x,z){
  for(const [px,pz,hx,hz] of PADS){const q=Math.max(Math.abs(x-px)-hx,Math.abs(z-pz)-hz);y=mix(y,1.15*Math.sin(px*.038+pz*.018)+.72*Math.cos(pz*.042-px*.012),1-smooth(0,4,q));}
  return y;
 }
-export function slopeAt(x,z){return Math.hypot((heightAt(x+1,z)-heightAt(x-1,z))*.5,(heightAt(x,z+1)-heightAt(x,z-1))*.5);}
+export function slopeAt(x,z){return Math.hypot((analyticHeight(x+1,z)-analyticHeight(x-1,z))*.5,(analyticHeight(x,z+1)-analyticHeight(x,z-1))*.5);}
 export function surfaceWeights(x,z){
- const d=Math.abs(x-riverX(z)),w=riverHalfWidth(z),y=heightAt(x,z),s=slopeAt(x,z);
+ const d=Math.abs(x-riverX(z)),w=riverHalfWidth(z),y=analyticHeight(x,z),s=slopeAt(x,z);
  const bank=(1-smooth(w+2,w+10,d))*(1-smooth(.7,2.5,s)),cliff=smooth(.6,2.0,s)*smooth(40,160,y);
  const forest=smooth(58,150,Math.abs(x))*(1-smooth(250,600,y))*(1-cliff)*(1-bank);
  const soil=(.28+.42*smooth(-.4,.45,noise(x*3,z*3)))*(1-forest)*(1-cliff)*(1-bank);
@@ -39,4 +39,29 @@ export function gridAxis(lo,hi,localMin,localMax,extra=[]){
  for(const dir of [-1,1]){let x=dir<0?localMin:localMax;for(let i=0;i<1000;i++){const d=Math.abs(x-(dir<0?localMin:localMax));x+=dir*(d<160?8:d<650?22:d<1450?48:100);if(x<=lo||x>=hi)break;v.add(x);}}
  return [...v].filter(x=>x>=lo&&x<=hi).sort((a,b)=>a-b);
 }
-export function riverSamples(){const out=[];for(let z=-2200;z<2200;){out.push(z);z+=z>=-840&&z<=-610?2:Math.abs(z)<210?2:10;}return [...out,2200];}
+// Shared grid: use exactly the same rows and a channel-aligned X coordinate.
+export const GRID_X=Object.freeze(gridAxis(-3600,3600,-140,140,[-100,-90,-82,-70,-66,-65,-64,-63,-62,-61,-60,-59,-58,-57,-56,-55,-54,-53,-52,-51,-50,-46,-40,-20,0]));
+export const GRID_Z=Object.freeze(gridAxis(-3600,3600,-160,160,[-2200,2200,FALLS.crestZ,FALLS.baseZ,...Array.from({length:75},(_,i)=>-850+i*3),...Array.from({length:441},(_,i)=>-2200+i*10)]));
+export function meshX(nominal,z){
+ const t=smooth(160,400,Math.abs(z)),left=-100-40*t,right=-40+40*t;
+ const center=riverX(z),radius=riverHalfWidth(z)*1.55;
+ if(nominal<=left||nominal>=right)return nominal;
+ if(nominal<-66)return mix(left,center-radius,(nominal-left)/(-66-left));
+ if(nominal<=-50)return center+(nominal+58)/8*radius;
+ return mix(center+radius,right,(nominal+50)/(right+50));
+}
+function bracket(a,x){let l=0,r=a.length-1;while(r-l>1){const m=(l+r)>>1;if(a[m]<=x)l=m;else r=m;}return l;}
+// Exact triangular interpolation used by the mesh. No analytic/visual mismatch for actors or road.
+export function heightAt(x,z){
+ x=clamp(x,-3600,3600);z=clamp(z,-3600,3600);
+ const j=bracket(GRID_Z,z),z0=GRID_Z[j],z1=GRID_Z[j+1],v=(z-z0)/(z1-z0);
+ const at=(i)=>mix(meshX(GRID_X[i],z0),meshX(GRID_X[i],z1),v);
+ let l=0,r=GRID_X.length-1;while(r-l>1){const m=(l+r)>>1;if(at(m)<=x)l=m;else r=m;}
+ const a=meshX(GRID_X[l],z0),b=meshX(GRID_X[l+1],z0),c=meshX(GRID_X[l],z1),d=meshX(GRID_X[l+1],z1);
+ const diagonal=mix(b,c,v),left=mix(a,c,v),right=mix(b,d,v);
+ const ya=analyticHeight(a,z0),yb=analyticHeight(b,z0),yc=analyticHeight(c,z1),yd=analyticHeight(d,z1);
+ if(x<=diagonal)return mix(mix(ya,yc,v),mix(yb,yc,v),clamp((x-left)/Math.max(.000001,diagonal-left)));
+ return mix(mix(yb,yc,v),mix(yb,yd,v),clamp((x-diagonal)/Math.max(.000001,right-diagonal)));
+}
+export function riverSamples(){return GRID_Z.filter(z=>z>=-2200&&z<=2200);}
+

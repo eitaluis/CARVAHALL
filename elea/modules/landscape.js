@@ -1,12 +1,12 @@
-import {FALLS,PADS,heightAt,roadX,riverX,riverHalfWidth,surfaceWeights,gridAxis,smooth} from "./topography.js";
+import {FALLS,PADS,heightAt,analyticHeight,roadX,riverX,riverHalfWidth,surfaceWeights,GRID_X,GRID_Z,meshX,smooth} from "./topography.js";
 import {buildWater} from "./water.js";
 export function buildCarvahallLandscape(T,root,materials){
  const geos=[],owned=[],meshes=[];
  function add(name,g,m){const mesh=new T.Mesh(g,m);mesh.name=name;mesh.receiveShadow=true;root.add(mesh);geos.push(g);meshes.push(mesh);return mesh;}
- const xs=gridAxis(-3600,3600,-140,140),zs=gridAxis(-3600,3600,-160,160,Array.from({length:75},(_,i)=>-850+i*3));
+ const xs=GRID_X,zs=GRID_Z;
  const p=[],uv=[],colors=[],weights=[],idx=[];
  const sand=new T.Color(0xe3cfaa),forest=new T.Color(0x718068),rock=new T.Color(0xa4aaa1),bank=new T.Color(0xc4b99b),frost=new T.Color(0xdce1d7),col=new T.Color();
- for(const z of zs)for(const x of xs){const y=heightAt(x,z),w=surfaceWeights(x,z);p.push(x,y,z);uv.push(x/2,z/2);weights.push(...w);col.copy(sand).lerp(forest,w[1]*.84).lerp(bank,w[2]*.65).lerp(rock,w[3]*.84);const icy=smooth(.65,.96,Math.sin(x*.17+z*.11)*Math.cos(z*.13-x*.07))*.20*(1-w[1])*(1-w[2])*(1-w[3]);col.lerp(frost,icy).multiplyScalar(.90+.10*Math.sin(x*.071+z*.047)*Math.cos(z*.093-x*.033));colors.push(col.r,col.g,col.b);}
+ for(const z of zs)for(const nominal of xs){const x=meshX(nominal,z),y=analyticHeight(x,z),w=surfaceWeights(x,z);p.push(x,y,z);uv.push(x/2,z/2);weights.push(...w);col.copy(sand).lerp(forest,w[1]*.84).lerp(bank,w[2]*.65).lerp(rock,w[3]*.84);const icy=smooth(.65,.96,Math.sin(x*.17+z*.11)*Math.cos(z*.13-x*.07))*.20*(1-w[1])*(1-w[2])*(1-w[3]);col.lerp(frost,icy).multiplyScalar(.90+.10*Math.sin(x*.071+z*.047)*Math.cos(z*.093-x*.033));colors.push(col.r,col.g,col.b);}
  for(let z=0;z<zs.length-1;z++)for(let x=0;x<xs.length-1;x++){const a=z*xs.length+x,b=a+1,c=a+xs.length,d=c+1;idx.push(a,c,b,b,c,d);}
  const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(p,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setAttribute("uv2",new T.Float32BufferAttribute(uv,2));g.setAttribute("color",new T.Float32BufferAttribute(colors,3));g.setAttribute("terrainWeights",new T.Float32BufferAttribute(weights,4));g.setIndex(idx);g.computeVertexNormals();
  const groundMat=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.94});owned.push(groundMat);const groundMesh=add("Palancar continuous terrain",g,groundMat);
@@ -15,7 +15,7 @@ export function buildCarvahallLandscape(T,root,materials){
  const channel={soil:"x",forest:"y",bank:"z",cliff:"w"},tile={soil:3,forest:3.2,bank:2,cliff:3};
  const lines=names.map(k=>{s.uniforms["land_"+k]={value:maps[k].map};if(k==="cliff")return "vec3 nLand=pow(abs(normalize(vLandNormal)),vec3(4.0));nLand/=max(.001,nLand.x+nLand.y+nLand.z);vec3 landRock=texture2D(land_cliff,vLandPosition.zy/3.0).rgb*nLand.x+texture2D(land_cliff,vLandPosition.xz/3.0).rgb*nLand.y+texture2D(land_cliff,vLandPosition.xy/3.0).rgb*nLand.z;diffuseColor.rgb=mix(diffuseColor.rgb,landRock,vLandWeights.w);";return "diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(land_"+k+",vLandPosition.xz/"+tile[k].toFixed(1)+").rgb,vLandWeights."+channel[k]+");";});
  s.fragmentShader=s.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\n"+lines.join("\n"));};groundMat.customProgramCacheKey=()=>"palancar-v2-"+names.join("-");groundMat.needsUpdate=true;}
- const rp=[],ru=[],ri=[];for(let i=0;i<=120;i++){const z=-130+i*2.2,cx=roadX(z),w=2.55+.15*Math.sin(z*.08);for(let k=0;k<=6;k++){const x=cx+(k/6*2-1)*w;rp.push(x,heightAt(x,z)+.07,z);ru.push(k/6,(z+130)/4);}if(i)for(let k=0;k<6;k++){const a=(i-1)*7+k,b=a+1,c=a+7,d=c+1;ri.push(a,c,b,b,c,d);}}
+ const rp=[],ru=[],ri=[];for(let i=0;i<=132;i++){const z=-130+i*2,cx=roadX(z),w=2.55+.15*Math.sin(z*.08);for(let k=0;k<=6;k++){const x=cx+(k/6*2-1)*w;rp.push(x,heightAt(x,z)+.10,z);ru.push(k/6,(z+130)/4);}if(i)for(let k=0;k<6;k++){const a=(i-1)*7+k,b=a+1,c=a+7,d=c+1;ri.push(a,c,b,b,c,d);}}
  const rg=new T.BufferGeometry();rg.setAttribute("position",new T.Float32BufferAttribute(rp,3));rg.setAttribute("uv",new T.Float32BufferAttribute(ru,2));rg.setIndex(ri);rg.computeVertexNormals();const road=add("Graded rural road",rg,materials.dirt),water=buildWater(T,root);
  let seed=1337;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296),dummy=new T.Object3D();
  function inst(name,geo,mat,count,place){geos.push(geo);const m=new T.InstancedMesh(geo,mat,count);m.name=name;for(let i=0;i<count;i++){place(i);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);}m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();root.add(m);meshes.push(m);return m;}

@@ -104,3 +104,5 @@ As ondulações, alturas e depressões são interpretação de produção para d
 - [x] Seis IDs Poly Haven aprovados registrados e loader integrado com fallback; HDR consumido pelo ELEA. DNS indisponível nesta sessão.
 - [ ] Validar binários, CORS, pesos, shaders, colisões, rotas, FPS e memória em navegador desktop/mobile. Mapas adicionais integram albedo, PBR completo por bioma ainda pendente.
 - [ ] Aprovação visual. Região além da área local é contexto; expansão de exploração/streaming não validada.
+
+- [x] Correção numérica adicional: malha alinhada ao curso do rio, linhas de água compartilhadas com o terreno, interpolação triangular para atores/estrada. Verificados 5.505 pontos do rio regional, 680 de Igualda e 1.605 locais sem penetração nas amostras de 75% da largura. QA visual ainda aberto.
