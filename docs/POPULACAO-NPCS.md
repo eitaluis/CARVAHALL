@@ -1,6 +1,6 @@
 # População de Carvahall — pesquisa e proposta
 
-**Estado:** pesquisa narrativa inicial documentada; roster ainda não integrado. Nenhum modelo, roupa, ferramenta ou animação final de NPC está aprovado.
+**Estado:** pesquisa narrativa documentada e roster de 12 habitantes integrado à primeira cena de Carvahall. O runtime global cria proxies humanos neutros temporários; modelos, roupas, ferramentas e animações finais continuam pendentes de aprovação visual.
 
 ## 1. Recorte temporal
 
@@ -551,3 +551,34 @@ Após a autorização do usuário para continuar, a prévia v0.1 passou por iter
 - Aprovação visual final: pendente.
 - Integração no CARVAHALL/ELEA, deploy e commit do binário: **não realizados**.
 - A versão permanece exclusivamente como artefato de revisão; não é roupa final aprovada nem asset de produção.
+
+
+## 17. Primeira integração jogável da população (30/11/2026)
+
+**Estado:** integrada como população ambiental técnica no ELEA; inspeção visual em navegador e QA desktop/mobile ainda pendentes.
+
+### Recorte ativo
+- Livro: *Eragon*.
+- Período: cotidiano de Carvahall antes da crise dos Ra'zac.
+- População inicial: 12 atores — Horst, Albriech, Baldor, Sloan, Katrina, Morn, Gertrude, Elain, Gedric e três moradores anônimos.
+- Quimby, Birgit e acontecimentos próprios de *Eldest* continuam fora deste recorte.
+
+### O que está no código
+- O roster local foi criado em `elea/npc-population.js`; a cena o expõe pelo contrato `npcPopulation`.
+- A execução é compartilhada por `ELEA/src/npc/npc-runtime.js`. Carvahall não contém uma segunda máquina de estados.
+- Rotinas com pontos de parada, pausas, caminhada, estados ambientais `idle` e `work`, orientação corporal e movimento procedural básico.
+- Horst circula em pontos da forja; Sloan permanece no açougue e usa a passagem interna entre balcão e área de preparo; Morn circula pelo salão da Seven Sheaves; Katrina fica nas proximidades do açougue; Gertrude e Elain percorrem áreas residenciais; Albriech e Baldor circulam na rua próxima à forja; Gedric ocupa a periferia oeste; três habitantes anônimos percorrem trechos de rua.
+- A navegação desta primeira entrega usa rotas locais explícitas, colisores AABB da cidade, desvio lateral simples e separação básica entre atores. Não é ainda um sistema genérico de navmesh/A*.
+- Visibilidade por distância, atualização reduzida para atores mais afastados, contagem de atores visíveis/em movimento/bloqueados e descarte dos recursos ao descarregar a cena.
+- Mesma população e lógica para desktop e mobile; o motor não cria diálogo, missão, comércio, combate, seguimento nem reação a Eragon/Saphira.
+
+### Aparência e limites
+- Os 12 atores aparecem como **proxies técnicos cinza, sem rosto e sem roupa final**, com identificação de nome/função acima da cabeça. São marcadores humanos articulados para comprovar a presença e o movimento da população, não a arte final dos habitantes.
+- O estado `work` usa apenas movimento corporal sutil. Não representa uma animação fiel de martelar, cortar carne, curtir couro ou preparar pão.
+- O curtume de Gedric ainda não existe como estação construída; por isso sua posição é um ponto de produção provisório na periferia.
+- NPCs não entram nem saem de casas nesta primeira entrega. Nenhuma rota atravessa uma porta fechada; circulação por interiores limita-se às passagens já abertas e rotas verificadas do açougue/taverna/forja.
+- Nenhuma roupa, ferramenta, prop, rosto ou clip final foi integrado. O gate de prévia e aprovação continua valendo.
+
+### QA
+- Estrutura do roster e sintaxe dos módulos verificadas.
+- Teste visual real em navegador, teste de colisão em movimento, medição de FPS e verificação de toque/landscape no mobile ainda não realizados.
