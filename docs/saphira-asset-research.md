@@ -253,13 +253,14 @@ O arquivo recebido foi lido como glTF 2.0 binário válido. A inspeção do JSON
 - Mantém a interface e os controles de montaria em desktop e mobile, sem alterar o personagem Eragon.
 
 ### Limites ainda não validados
-O arquivo enviado foi inspecionado localmente, mas o binário ainda não foi armazenado no repositório. O runtime aponta para o CDN público do autor. A disponibilidade do CDN, CORS em GitHub Pages/iOS, carregamento móvel, escala visual em cena, pose da sela e qualidade estética da recoloração ainda precisam de teste em navegador. A recoloração de material é experimental; a aparência final de Saphira ainda depende de aprovação visual do usuário.
+O arquivo foi armazenado em `assets/dragons/fire-dragon.glb` pelo workflow de cache do repositório. O workflow baixou a cópia do CDN do autor e validou o mesmo SHA-256 do arquivo enviado pelo usuário (`63e30802e2f83e51e7133a9e99fc17907319bcdaa411d04e95677e92c1898705`), além do cabeçalho e comprimento GLB. O runtime agora tenta primeiro o arquivo local do GitHub Pages e mantém o CDN oficial como fallback. O carregamento local, escala visual em cena, pose da sela e qualidade estética da recoloração ainda precisam de teste em navegador. A recoloração de material é experimental; a aparência final de Saphira ainda depende de aprovação visual do usuário.
 
 ### Licença e atribuição
 O catálogo do autor declara CC BY 4.0. Crédito no projeto: **"Fire Dragon" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0; recoloured/modified.** A atribuição deve permanecer nos créditos do jogo.
 
 ### Gate seguinte
-- [ ] Confirmar o carregamento do GLB a partir do CDN no GitHub Pages.
+- [x] Armazenar no repositório o GLB verificado, com SHA-256 idêntico ao arquivo enviado.
+- [ ] Confirmar o carregamento do GLB local no GitHub Pages em desktop e iOS.
 - [ ] Capturar frente, perfil, costas e close da cabeça/olhos em execução.
 - [ ] Ajustar a escala, orientação e posição da sela com base na silhueta real.
 - [ ] Testar montagem, caminhada, decolagem, voo, descida e pouso.
