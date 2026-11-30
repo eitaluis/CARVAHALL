@@ -39,6 +39,8 @@ function bindHoldButton(id,key){
 }
 if(touchMode){
   document.body.classList.add('touch-device');
+  const mobileHud=document.getElementById('hud');
+  if(mobileHud)mobileHud.innerHTML='<b>CARVAHALL — PALANCAR VALLEY</b><br>Direcional: mover · Arraste à direita: câmera<br>Botões: correr, pular, mapa e pontos';
   movePad?.addEventListener('pointerdown',e=>{e.preventDefault();movePointer=e.pointerId;movePad.setPointerCapture?.(e.pointerId);const r=movePad.getBoundingClientRect();setTouchMove(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));});
   movePad?.addEventListener('pointermove',e=>{if(e.pointerId!==movePointer)return;e.preventDefault();const r=movePad.getBoundingClientRect();setTouchMove(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));});
   ['pointerup','pointercancel','lostpointercapture'].forEach(type=>movePad?.addEventListener(type,clearTouchMove));
