@@ -56,3 +56,34 @@ As ondulações, alturas e depressões são interpretação de produção para d
 - [ ] Revisar visualmente o resultado final com o usuário.
 
 **Atenção:** commits realizados não comprovam que os arquivos GLB/KTX2 foram carregados pelo navegador. A etapa de QA visual e WebGL permanece aberta.
+
+
+## Acabamento ambiental — escala de textura, campo, estrada, céu e horizonte (30/11/2026)
+
+### Problemas identificados na revisão visual
+- O Meadow Ground tinha duas escalas de repetição aplicadas ao mesmo tempo: UVs artificiais de 8×10 na malha e repeat de textura de 140×160. Isso reduzia o padrão muito além do tile físico de 2 m e fazia o solo parecer uma cor quase uniforme.
+- A estrada ainda usava o material procedural marrom de fallback, sem mapas PBR de cascalho.
+- Existiam somente 48 tufos externos do modelo Wild Grass Clump para uma área de vale muito grande.
+- O fundo da cena era definido explicitamente como cinza e a névoa também era cinza-claro.
+- A cordilheira externa era um único modelo isolado, sem formar horizonte envolvente.
+
+### Correções implementadas
+- [x] UVs do terreno principal agora representam a dimensão física real: um tile do Meadow Ground por 2 m; repeat do material fica em 1×1 e o sampler KTX2 recebe `needsUpdate` após configurar RepeatWrapping.
+- [x] Desktop carrega mapas KTX2 2K e mobile usa 1K; ambos mantêm a mesma escala física do material.
+- [x] Estrada usa Forest Gravel Road PBR (4 m por repetição), com 48 repetições longitudinais e a faixa central/duas marcas de roda do asset.
+- [x] Forest Floor usa UVs em escala métrica e repeat 1×1 nas áreas de transição.
+- [x] Meadow Grass Patch foi adicionado em 900 instâncias determinísticas, conformadas ao relevo e agrupadas com InstancedMesh por LOD para reduzir draw calls. Desktop usa LOD0/1/2; mobile usa LOD1/2 na mesma distribuição espacial.
+- [x] A vegetação baixa Wild Grass Clump aumentou de 48 para 92 pontos; as árvores seguem nas bordas do vale.
+- [x] Scattered Cumulus 2K é carregado como panorama equiretangular de fundo. O runtime ainda usa Three.js r160: TextureLoader lê a camada JPEG comum; não se afirma decodificação do ganho Ultra HDR.
+- [x] O céu de fallback agora é azul, a névoa recebe tom atmosférico azul, a câmera vê até 7.200 m e a iluminação combina hemisfério azul/esverdeado com sol quente de meia-manhã.
+- [x] Seis segmentos do modelo Forested Mountain Ridge LOD1 formam o horizonte distante ao redor do vale.
+- [x] O estado de carregamento individual dos assets fica disponível por `window.ELEA_RUNTIME.environmentDiagnostics.snapshot()`.
+
+### Limites e validação restante
+- O perfil e a posição do horizonte, o número de instâncias de capim e a distribuição de vegetação são interpretação de produção, não medidas canônicas dos livros.
+- [ ] QA visual em navegador real para confirmar que os mapas KTX2, panorama JPG, GLBs, céu e montanhas carregam sem CORS/decoder errors.
+- [ ] Revisar a escala percebida do Meadow Ground e densidade de capim em primeira pessoa.
+- [ ] Conferir continuidade visual da cordilheira a partir do spawn e durante rotação de câmera 360°.
+- [ ] Testar material da estrada, transição da floresta, FPS, memória e estabilidade em desktop/mobile.
+
+**Importante:** os módulos foram atualizados e os endereços dos assets conferidos nas páginas oficiais do fornecedor; não foi possível executar a cena WebGL nesta sessão. Não marcar o acabamento visual como aprovado antes do QA no navegador.
