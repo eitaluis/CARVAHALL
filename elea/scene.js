@@ -1,4 +1,5 @@
 import { buildCarvahallBlockout } from "./modules/settlement.js";
+import { CARVAHALL_NPC_POPULATION } from "./npc-population.js";
 
 export async function createEleaScene(context) {
   if (!context?.THREE || !context?.worldRoot) {
@@ -12,7 +13,7 @@ export async function createEleaScene(context) {
 
   return {
     id: "carvahall",
-    version: "0.3.0-rolling-palancar-natural-assets",
+    version: "0.3.1-autonomous-npc-roster",
     root,
     colliders: local.colliders,
     interactables: local.interactables,
@@ -21,6 +22,7 @@ export async function createEleaScene(context) {
     portals: [],
     spawnPoints: [{ id: "south-village-entry", position: [0, local.heightAt(0, 60), 60], yaw: Math.PI }],
     heightAt: local.heightAt,
+    npcPopulation: CARVAHALL_NPC_POPULATION,
     update: local.update,
     dispose() {
       local.dispose();
