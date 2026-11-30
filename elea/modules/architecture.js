@@ -141,7 +141,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
     pivot.position.set(hingeX, doorY, frontZ + 0.015);
     parent.add(pivot);
 
-    box(id + "-door-leaf", doorWidth, 2.05, 0.16, materials.darkWood, pivot);
+    box(id + "-door-leaf", doorWidth / 2, 1.025, 0, doorWidth, 2.05, 0.16, materials.darkWood, pivot);
     const planks = Math.max(3, Math.round(doorWidth / 0.25));
     for (let i = 0; i < planks; i++) {
       box(id + "-door-plank-" + i, -doorWidth / 2 + (i + 0.5) * doorWidth / planks, 0, 0.094,
@@ -207,17 +207,18 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
       box(id + "-leg", dx, 0.24, dz, 0.11, 0.48, 0.11, materials.darkWood, group);
     }
     const anchor = new THREE.Object3D();
-    anchor.position.set(0, 0, 0.76);
-    anchor.rotation.y = 0;
-    group.add(anchor);
+    anchor.position.set(x, 0, z + 0.76);
+    anchor.rotation.y = yaw;
+    root.add(anchor);
     interactables.push({
       id: id + "-sit",
       action: "sit",
       label: "Sentar",
       shortLabel: "SENTAR",
       prompt: "Sentar · E",
-      position: anchor.position,
+      position: new THREE.Vector3(x, 0, z + 0.76),
       anchor,
+      yaw,
       maxDistance: 2.0
     });
     return group;
@@ -234,16 +235,16 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
     box(id + "-blanket", 0, 0.63, 0.28, 1.36, 0.08, 1.18, materials.plank, group);
     box(id + "-pillow", 0, 0.65, -0.81, 0.78, 0.16, 0.42, materials.strawFloor, group);
     const anchor = new THREE.Object3D();
-    anchor.position.set(0, 0, 0);
-    anchor.rotation.y = 0;
-    group.add(anchor);
+    anchor.position.set(x, 0, z);
+    anchor.rotation.y = yaw;
+    root.add(anchor);
     interactables.push({
       id: id + "-lie",
       action: "lie-down",
       label: "Deitar",
       shortLabel: "DEITAR",
       prompt: "Deitar na cama · E",
-      position: anchor.position,
+      position: new THREE.Vector3(x, 0, z),
       anchor,
       maxDistance: 2.1
     });
@@ -262,9 +263,9 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
     group.position.set(x, 0, z); group.rotation.y = yaw; root.add(group);
     box(id + "-seat", 0, 0.46, 0, 1.65, 0.14, 0.55, materials.plank, group);
     for (const x0 of [-0.62, 0.62]) box(id + "-leg", x0, 0.23, 0, 0.15, 0.46, 0.15, materials.darkWood, group);
-    const anchor = new THREE.Object3D(); anchor.position.set(0, 0, 0.67); group.add(anchor);
+    const anchor = new THREE.Object3D(); anchor.position.set(x, 0, z + 0.67); anchor.rotation.y = yaw; root.add(anchor);
     interactables.push({ id: id + "-sit", action: "sit", label: "Sentar", shortLabel: "SENTAR",
-      prompt: "Sentar no banco · E", position: anchor.position, anchor, maxDistance: 2.0 });
+      prompt: "Sentar no banco · E", position: new THREE.Vector3(x, 0, z + 0.67), anchor, yaw, maxDistance: 2.0 });
   }
 
   function addWindowPair(id, x, z, width, depth, front = true) {
@@ -418,8 +419,8 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
     addBoxCollider(id + "-back", x, backZ, width + 0.35, 0.45);
     addBoxCollider(id + "-left", leftX, z, 0.45, depth + 0.35);
     addBoxCollider(id + "-right", rightX, z, 0.45, depth + 0.35);
-    addBoxCollider(id + "-front-left", frontLeftCenter, frontZ, frontSide + 0.28, 0.45);
-    addBoxCollider(id + "-front-right", frontRightCenter, frontZ, frontSide + 0.28, 0.45);
+    addBoxCollider(id + "-front-left", frontLeftCenter, frontZ, Math.max(0.2, frontSide - 0.08), 0.45);
+    addBoxCollider(id + "-front-right", frontRightCenter, frontZ, Math.max(0.2, frontSide - 0.08), 0.45);
 
     const building = { id, x, z, width, depth, roof, door, kind, frontZ };
     structures.push(building);
@@ -628,8 +629,8 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
       if (p) {
         for (const building of structures) {
           const inside = Math.abs(p.x - building.x) < building.width * 0.46 &&
-            Math.abs(p.z - building.z) < building.depth * 0.46 &&
-            p.z < building.frontZ - 0.3;
+            p.z > building.z - building.depth * 0.46 &&
+            p.z < building.z + building.depth * 0.46;
           building.roof.visible = !inside;
         }
       }

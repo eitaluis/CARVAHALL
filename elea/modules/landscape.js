@@ -70,7 +70,7 @@ export function buildCarvahallLandscape(THREE, root, materials) {
       tex.push(0, i / (points.length - 1) * 7, 1, i / (points.length - 1) * 7);
       if (i < points.length - 1) {
         const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
-        faces.push(a, b, c, b, d, c);
+        faces.push(a, c, b, b, c, d);
       }
     }
     const geo = new THREE.BufferGeometry();
