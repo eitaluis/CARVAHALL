@@ -167,6 +167,8 @@ export function buildCarvahallLandscape(THREE, root, materials) {
     crowns.setMatrixAt(i, dummy.matrix);
   });
   trunks.castShadow = true; crowns.castShadow = true; crowns.receiveShadow = true;
+  trunks.instanceMatrix.needsUpdate = true;
+  crowns.instanceMatrix.needsUpdate = true;
   root.add(trunks, crowns);
 
   // Sparse dry grass on the sandy valley floor, instanced for mobile performance.
