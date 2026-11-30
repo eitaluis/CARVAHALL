@@ -159,6 +159,7 @@ try {
   if (!saphiraDesktop.ready || !saphiraDesktop.stats
       || saphiraDesktop.stats.boneCount < 50
       || saphiraDesktop.stats.triangleCount < 60000
+      || saphiraDesktop.stats.wingSpan < 27
       || !["Idle","Walk","Fly","Roar","Attack"].every(name => saphiraDesktop.clips.includes(name))) {
     throw new Error("Desktop: Saphira GLB não carregou com rig/animações esperados: " + JSON.stringify(saphiraDesktop));
   }
@@ -191,6 +192,22 @@ try {
   if (!restored) throw new Error("Desktop: alternância V não restaurou Eragon em terceira pessoa.");
   await capture(page, "artifacts/carvahall-eragon-ara-third-person.png");
 
+  // A montagem precisa prender o modelo do jogador ao socket que acompanha a sela.
+  await page.evaluate(() => window.CARVAHALL_SAPHIRA_TELEPORT());
+  await page.waitForTimeout(250);
+  await page.evaluate(() => window.CARVAHALL_SAPHIRA_MOUNT());
+  await page.waitForFunction(() => window.CARVAHALL_SAPHIRA_MOUNTED === true, undefined, { timeout: 5000 });
+  const mountAudit = await page.evaluate(() => ({
+    mounted: window.CARVAHALL_SAPHIRA_MOUNTED,
+    attached: window.CARVAHALL_ERAGON_MODEL?.parent === window.CARVAHALL_SAPHIRA_RIDER_SOCKET,
+    dimensions: window.CARVAHALL_SAPHIRA_DIMENSIONS,
+    saddle: !!window.CARVAHALL_SAPHIRA_SADDLE,
+    seatAboveMidBody: window.CARVAHALL_SAPHIRA_DIMENSIONS?.seat?.y > window.CARVAHALL_SAPHIRA_DIMENSIONS?.height * .5
+  }));
+  if (!mountAudit.mounted || !mountAudit.attached || !mountAudit.saddle || !mountAudit.seatAboveMidBody) {
+    throw new Error("Desktop: Eragon não ficou preso ao assento adulto sobre o dorso: " + JSON.stringify(mountAudit));
+  }
+
   const runtimeErrors = await page.evaluate(() => window.CARVAHALL_RUNTIME_ERRORS || []);
   if (pageErrors.length || runtimeErrors.length) {
     throw new Error("Desktop: erros de runtime: " + JSON.stringify({ pageErrors, runtimeErrors, consoleErrors }));
@@ -221,6 +238,7 @@ try {
   if (!saphiraMobile.ready || !saphiraMobile.stats
       || saphiraMobile.stats.boneCount < 50
       || saphiraMobile.stats.triangleCount < 60000
+      || saphiraMobile.stats.wingSpan < 27
       || !["Idle","Walk","Fly","Roar","Attack"].every(name => saphiraMobile.clips.includes(name))) {
     throw new Error("Mobile: Saphira GLB não carregou com rig/animações esperados: " + JSON.stringify(saphiraMobile));
   }
