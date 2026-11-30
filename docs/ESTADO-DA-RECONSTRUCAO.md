@@ -95,3 +95,12 @@ As ondulações, alturas e depressões são interpretação de produção para d
 - [ ] Inspecionar no navegador o resultado, inclusive compilação do shader e coerência com o céu JPEG existente. Não é HDRI de iluminação.
 - [ ] Geada visível, rochas/ardósia, cascata e rio Anora animados, novo HDRI e solos extras: seleção específica de assets/design e integração pendentes.
 - [ ] QA desktop/mobile e aprovação visual do resultado.
+
+
+## ENV V2 — reconstrução aprovada (30/11/2026)
+- [x] Terreno regional contínuo, terraços de construções, estrada conformada, leito próprio e catarata conectada de ~805m; removidos dodecaedros grandes e cordilheira radial.
+- [x] Água animada, espuma e névoa; sem mecânica nova de natação.
+- [x] Florestas determinísticas com modelo aprovado anterior, instancing e LOD.
+- [x] Seis IDs Poly Haven aprovados registrados e loader integrado com fallback; HDR consumido pelo ELEA. DNS indisponível nesta sessão.
+- [ ] Validar binários, CORS, pesos, shaders, colisões, rotas, FPS e memória em navegador desktop/mobile. Mapas adicionais integram albedo, PBR completo por bioma ainda pendente.
+- [ ] Aprovação visual. Região além da área local é contexto; expansão de exploração/streaming não validada.

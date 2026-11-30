@@ -813,15 +813,15 @@
     },
     "validation": "The double-tiling cause was corrected and the environment pipeline updated. Browser/WebGL visual QA and mobile performance checks remain open.",
     "atmosphere": {
-      "sky": "Scattered Cumulus 2K Ultra HDR panorama used as an equirectangular background via Three.js r160 TextureLoader. The loader reads the ordinary JPEG base layer; HDR gain-map decoding is not claimed.",
-      "horizon": "Six LOD1 Forested Mountain Ridge segments form a continuous distant horizon around the valley.",
+      "sky": "Kloofendal HDR via ELEA; prior JPEG removed",
+      "horizon": "continuous procedural mountains, clustered conifers; radial ridge removed",
       "fog": {
-        "color": "#b8c2c7",
-        "near": 110,
-        "far": 3500
+        "color": "#b9c7d0",
+        "near": 210,
+        "far": 4900
       },
       "cameraFar": 7200,
-      "lighting": "Local late-autumn profile (ELEA runtime applies shared lights): hemisphere 1.12, sun 1.75 at ~25 degrees elevation, exposure 1.0; scene JPEG sky retained pending HDRI selection."
+      "lighting": "shared runtime profile; HDR-dependent light energy"
     },
     "lateAutumn": {
       "status": "code-integrated-pending-browser-qa",
@@ -913,5 +913,65 @@
       "status": "integrated-candidate-awaiting-in-game-visual-QA",
       "role": "youngFemale archetype"
     }
-  ]
+  ],
+  "environmentV2": {
+    "status": "code-integrated-pending-live-qa",
+    "approval": "2026-11-30 explicit approval of six Poly Haven IDs and procedural geography",
+    "period": "Eragon pre-first-snowfall; Eldest Roran for fall height",
+    "classification": "original production interpretation; compressed horizontal geography",
+    "approvedPolyHaven": [
+      {
+        "role": "sky",
+        "id": "kloofendal_38d_partly_cloudy_puresky",
+        "source": "https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky",
+        "license": "CC0 1.0",
+        "resolution": "desktop 2k/mobile 1k; rock 1k",
+        "status": "runtime loader; binary and CORS not verified"
+      },
+      {
+        "role": "soil",
+        "id": "dry_mud_field_001",
+        "source": "https://polyhaven.com/a/dry_mud_field_001",
+        "license": "CC0 1.0",
+        "resolution": "desktop 2k/mobile 1k; rock 1k",
+        "status": "runtime loader; binary and CORS not verified"
+      },
+      {
+        "role": "forest",
+        "id": "forest_ground_04",
+        "source": "https://polyhaven.com/a/forest_ground_04",
+        "license": "CC0 1.0",
+        "resolution": "desktop 2k/mobile 1k; rock 1k",
+        "status": "runtime loader; binary and CORS not verified"
+      },
+      {
+        "role": "bank",
+        "id": "rocks_ground_02",
+        "source": "https://polyhaven.com/a/rocks_ground_02",
+        "license": "CC0 1.0",
+        "resolution": "desktop 2k/mobile 1k; rock 1k",
+        "status": "runtime loader; binary and CORS not verified"
+      },
+      {
+        "role": "cliff",
+        "id": "mossy_rock",
+        "source": "https://polyhaven.com/a/mossy_rock",
+        "license": "CC0 1.0",
+        "resolution": "desktop 2k/mobile 1k; rock 1k",
+        "status": "runtime loader; binary and CORS not verified"
+      },
+      {
+        "role": "rocks",
+        "id": "rock_moss_set_01",
+        "source": "https://polyhaven.com/a/rock_moss_set_01",
+        "license": "CC0 1.0",
+        "resolution": "desktop 2k/mobile 1k; rock 1k",
+        "status": "runtime loader; binary and CORS not verified"
+      }
+    ],
+    "terrain": "continuous 7.2 km square adaptive grid, 2m local, level building pads, west riverbed",
+    "water": "animated PBR water with flow, foam, 805m regional cascade, mist",
+    "performance": "deterministic instancing and LOD; same actor roster",
+    "limitations": "DNS prevented download. New terrain maps blend albedo; existing meadow normal/roughness retained. No browser QA. No final visual approval."
+  }
 }

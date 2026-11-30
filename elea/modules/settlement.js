@@ -1,3 +1,5 @@
+import {loadPolyHavenEnvironment} from "./polyhaven.js";
+import {LOCAL_BOUNDS} from "./topography.js";
 import { createCarvahallMaterials } from "./materials.js";
 import { buildCarvahallLandscape } from "./landscape.js";
 import { buildCarvahallArchitecture } from "./architecture.js";
@@ -6,9 +8,10 @@ import { addCarvahallNaturalAssets } from "./natural-assets.js";
 export async function buildCarvahallBlockout(THREE, root, notify = () => {}, renderer = null, onProgress = () => {}, worldScene = root.parent) {
   const materials = createCarvahallMaterials(THREE);
   const landscape = buildCarvahallLandscape(THREE, root, materials);
-  const naturalAssets = renderer
-    ? await addCarvahallNaturalAssets(THREE, root, renderer, landscape.heightAt, onProgress, worldScene)
-    : { status: {}, update() {}, dispose() {} };
+  const mobile=typeof navigator!=="undefined"&&(navigator.maxTouchPoints>0||(typeof window!=="undefined"&&window.matchMedia("(max-width: 760px)").matches));
+  const [naturalAssets,poly]=renderer?await Promise.all([addCarvahallNaturalAssets(THREE,root,renderer,landscape.heightAt,onProgress,worldScene),loadPolyHavenEnvironment(THREE,root,renderer,mobile?"mobile":"desktop",onProgress)]):[{status:{},update(){},dispose(){}},{status:{},surfaceMaterials:{},metrics:{},skyFile:null,dispose(){}}];
+  landscape.setSurfaceMaterials(poly.surfaceMaterials);
+  if(poly.rocksLoaded)landscape.disableFallbackRocks();
 
   if (naturalAssets.meadowMaterial) landscape.setGroundMaterial(naturalAssets.meadowMaterial);
   if (naturalAssets.roadMaterial) landscape.setRoadMaterial(naturalAssets.roadMaterial);
@@ -23,10 +26,11 @@ export async function buildCarvahallBlockout(THREE, root, notify = () => {}, ren
     interactables: architecture.interactables,
     pointsOfInterest: architecture.pointsOfInterest,
     walkableSurfaces: [
-      { id: "palancar-valley-rolling-ground", type: "terrain", bounds: [-140, -160, 140, 160], heightAt: landscape.heightAt }
+      { id: "palancar-valley-rolling-ground", type: "terrain", bounds: [...LOCAL_BOUNDS], heightAt: landscape.heightAt }
     ],
     heightAt: landscape.heightAt,
-    assetStatus: naturalAssets.status,
+    assetStatus: {...naturalAssets.status,polyHaven:poly.status,polyHavenFiles:poly.metrics,topography:landscape.stats},
+    skyFile: poly.skyFile,
     update(dt, context = {}) {
       landscape.update(dt, context);
       architecture.update(dt, context);
@@ -36,6 +40,7 @@ export async function buildCarvahallBlockout(THREE, root, notify = () => {}, ren
       architecture.dispose();
       landscape.dispose();
       naturalAssets.dispose();
+      poly.dispose();
       materials.dispose();
       root.clear();
     }

@@ -14,8 +14,8 @@ export async function createEleaScene(context) {
 
   return {
     id: "carvahall",
-    version: "0.3.2-late-autumn-palette",
-    environmentProfile: CARVAHALL_AUTUMN,
+    version: "0.4.0-environment-v2",
+    environmentProfile: {...CARVAHALL_AUTUMN,hdrFile:local.skyFile},
     root,
     colliders: local.colliders,
     interactables: local.interactables,
