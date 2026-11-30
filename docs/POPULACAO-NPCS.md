@@ -307,3 +307,35 @@ O usuário anexou o ZIP original obtido da página oficial do Sketchfab. O arqui
 - Fit/transferência para Ara: **pendente**.
 - Integração/publicação no jogo: **não autorizada**.
 - Aprovação visual final: **não concedida**.
+
+
+## 15. Corpo-base Ara gerado por pipeline automatizado (30/11/2026)
+
+Em resposta à autorização para executar o teste técnico, foi configurado e executado o CLI oficial `ara3d` (versão 0.22.0) por meio de GitHub Actions, em branch isolada `test/ara3d-fit-body`. Nenhum arquivo dessa branch foi mesclado em `main` e nenhum modelo foi integrado à cena do jogo.
+
+**Configuração gerada**
+- Nome: Carvahall Outfit Fit Test — Ara reference.
+- Corpo humano adulto masculino, 30 anos; muscle/weight/height/proportions em 0,5 (parâmetros médios).
+- Sem roupa, top, jacket, bottom, underwear, sapato, chapéu, acessórios ou props.
+- Detalhe Medium.
+- Rig `game`: 65 ossos humanoides com nomes Mixamo + socket `WeaponR`.
+- Rest pose A.
+- Seis clipes exportados: Idle, Walk, Run, Sit down (chair), Sit idle (chair), Stand up (chair).
+- GLB de 3.879.716 bytes; SHA-256 `e1e1ae326bf3216d92d60221086ddff26cf4560a15e6eecfb5b5a5aacdeffebd`.
+- Malha: 18.133 posições de vértice, sete primitives/material slots; altura aproximada 1,756 m.
+
+**Verificação**
+- GLB v2 abriu e foi lido localmente.
+- Uma skin presente; 66 joint references no array de skin, sendo 65 bones do rig e o socket WeaponR.
+- Seis animações reconhecidas e exportadas; todas apontam para 67 canais.
+- Pose A visível; pés próximos do plano Y=0; eixo +Y para cima/+Z para frente.
+- Renderização diagnóstica frontal gerada e inspecionada.
+- A contagem de ossos confere com a documentação do Ara quando o socket WeaponR é separado da contagem de bones.
+
+**Artefato de teste**
+- GLB: `Carvahall_Outfit_Fit_Test_Ara_reference.glb`.
+- ZIP do artefato de CI: `ara3d-fit-test-body.zip` (3.003.085 bytes, retenção do Actions artifact de três dias a partir de 30/11/2026).
+- Pipeline/execução: https://github.com/eitaluis/CARVAHALL/actions/runs/46491997121
+
+**Limite restante**
+Este é o corpo-base rigado que faltava. O outfit Red_Ilya ainda não recebeu skin weights nem foi combinado a esse corpo; o teste de deformação da roupa permanece pendente. O GLB é apenas referência de teste isolada, não personagem final e não está no runtime de Carvahall.
