@@ -22,6 +22,7 @@ window.CARVAHALL_ERAGON_ERROR=null;
 const keys={};let locked=false,started=false;
 const touchMode=('ontouchstart' in window)||navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
 let touchActive=false,lookPointer=null,lookLastX=0,lookLastY=0,movePointer=null;
+window.CARVAHALL_TOUCH_DIAGNOSTICS=()=>({active:touchActive,cameraYaw,cameraPitch,keys:{...keys}});
 const movePad=document.getElementById('move-pad'),moveStick=document.getElementById('move-stick');
 const lookZone=document.getElementById('look-zone');
 function setTouchMove(x,y){
