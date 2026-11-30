@@ -224,3 +224,8 @@ A aparência anterior foi rejeitada. A seleção deve priorizar a anatomia de Sa
 
 ### Decisão e gate
 Nenhum dos candidatos acima está aprovado. A sequência obrigatória é: (1) visualizar o GLB real em frente, perfil e costas; (2) validar quatro patas + duas asas independentes, dedos/membranas, cauda, mandíbula e ossos; (3) reproduzir azul-safira e remover adornos incompatíveis; (4) verificar cada clip pelo nome real; (5) posicionar a sela conforme Brom; (6) conferir desktop e mobile; (7) só então pedir aprovação visual para ativar o modelo no jogo.
+
+## 9. Verificação adicional de loja e licença (30/11/2026)
+A ficha atual da CGTrader mostra preço unitário de US$ 37 e identifica a licença como Royalty Free; a ficha da ArtStation mostra US$ 39 e descreve a Standard Use License como um projeto comercial, até 2.000 vendas ou 20.000 visualizações. As duas páginas descrevem o mesmo autor e o mesmo conjunto de 13 animações, mas a condição comercial não deve ser tratada como idêntica sem confirmar a página de checkout e o arquivo/licença efetivamente fornecidos. A listagem classifica a versão animada como low-poly (10.618 vértices e 21.907 triângulos).
+
+**Decisão:** manter HiepVu/Ngchipv como referência visual preferida pelo usuário; não comprar nem integrar antes de confirmar a licença final, inspecionar a versão azul animada em alta resolução e verificar se a silhueta low-poly pode ser suavizada sem destruir a leitura das escamas e a topologia do rig.
