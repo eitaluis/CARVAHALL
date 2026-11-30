@@ -229,3 +229,37 @@ Nenhum dos candidatos acima está aprovado. A sequência obrigatória é: (1) vi
 A ficha atual da CGTrader mostra preço unitário de US$ 37 e identifica a licença como Royalty Free; a ficha da ArtStation mostra US$ 39 e descreve a Standard Use License como um projeto comercial, até 2.000 vendas ou 20.000 visualizações. As duas páginas descrevem o mesmo autor e o mesmo conjunto de 13 animações, mas a condição comercial não deve ser tratada como idêntica sem confirmar a página de checkout e o arquivo/licença efetivamente fornecidos. A listagem classifica a versão animada como low-poly (10.618 vértices e 21.907 triângulos).
 
 **Decisão:** manter HiepVu/Ngchipv como referência visual preferida pelo usuário; não comprar nem integrar antes de confirmar a licença final, inspecionar a versão azul animada em alta resolução e verificar se a silhueta low-poly pode ser suavizada sem destruir a leitura das escamas e a topologia do rig.
+
+
+## 10. Candidato técnico aprovado para inspeção — Fire Dragon, vinish.dev (30/11/2026)
+
+**Página do autor:** https://vinish.dev/free-3d-models/dragons  
+**Arquivo GLB:** https://vinish-models.pages.dev/dragons/fire-dragon.glb  
+**Visualizador/listagem:** https://vinish.dev/free-3d-models/dragons
+
+O usuário autorizou prosseguir com este candidato como base de teste. Isso autoriza a etapa técnica de inspeção, não a aprovação estética definitiva nem a ativação no jogo.
+
+- Dragão ocidental quadrúpede, 68.041 triângulos, GLB de aproximadamente 3,0 MB e dimensões publicadas de 7,99 × 8,18 × 3,80 m.
+- Rig skinned e clipes informados pelo autor: Idle, Walk, Fly, Roar e Attack.
+- Anatomia geral de quatro patas + duas asas; o catálogo descreve asas com braço, mão e dedos articulados, mandíbula funcional, dentes e língua.
+- Licença CC BY 4.0: uso comercial, alteração e redistribuição permitidos com atribuição. Crédito exigido: "Fire Dragon" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Se alterado, registrar "recoloured/modified".
+- Bloqueio visual conhecido: o modelo original é vermelho, com asas laranja, chifres curvados e barriga segmentada. Para Saphira, será necessário testar uma recoloração azul-safira coerente, preservando normal map, relevo e leitura das escamas; não basta aplicar um azul chapado se isso apagar as variações de superfície.
+- Limite de animação: o autor informa que Walk/Fly são ciclos no lugar, sem deslocamento do personagem. A velocidade e o deslocamento precisam ser controlados pelo jogo. O catálogo não anuncia clips separados de decolagem, planar, pairar, curva ou pouso; não presumir que existam.
+
+### Tentativa de obtenção e situação atual
+
+A página do autor e o link exato do GLB foram identificados. A ferramenta de navegação confirmou o link, mas não consegue ler o conteúdo binário GLB; a tentativa de baixar o arquivo no ambiente de trabalho falhou por indisponibilidade de resolução de rede. Portanto, ainda não foi possível inspecionar o arquivo real, contar ossos, verificar nomes exatos de nós/clipes, avaliar a topologia da cabeça/cauda ou testar a recoloração.
+
+**Estado:** candidato escolhido para inspeção técnica; asset ainda não está no repositório nem carregado no runtime. O módulo AFK antigo permanece desconectado e não deve ser reativado. Não apontar o jogo diretamente para um arquivo remoto antes de validar o GLB real, CORS, carregamento móvel e licença/atribuição no build.
+
+### Próximos passos obrigatórios
+
+1. Obter o arquivo GLB real do link acima e armazená-lo localmente em `assets/dragons/fire-dragon.glb`.
+2. Inspecionar frente, perfil, costas, cabeça, olhos, patas, asas, dedos, membranas, cauda, mandíbula, esqueleto e escala.
+3. Verificar os nomes reais dos ossos e clipes; confirmar que Idle, Walk, Fly, Roar e Attack estão no arquivo e reproduzem corretamente.
+4. Testar recoloração de textura/atributos de vértice para azul-safira, mantendo normal map e variações PBR. Não substituir por material azul liso.
+5. Comparar o resultado com a descrição canônica de Saphira e remover/alterar elementos incompatíveis somente se tecnicamente possível sem destruir a malha.
+6. Mostrar a prévia ao usuário para aprovação estética antes de ativar o modelo.
+7. Só depois integrar em módulos próprios, criar a sela e o ponto de montaria, construir a lógica de voo e validar desktop e mobile landscape.
+
+**Decisão registrada:** seguir com Fire Dragon, vinish.dev, como base gratuita de inspeção. A decisão não significa que o dragão vermelho será aceito como aparência final de Saphira.
