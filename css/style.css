@@ -54,8 +54,8 @@ body.first-person #crosshair { display:block; }
   #hud { top:env(safe-area-inset-top, 8px); left:env(safe-area-inset-left, 8px); max-width:min(58vw, 330px); padding:7px 9px; font-size:8px; line-height:1.4; }
   #phase { top:env(safe-area-inset-top, 8px); bottom:auto; right:env(safe-area-inset-right, 8px); max-width:38vw; text-align:right; font-size:8px; padding:6px 7px; }
   #help, #coords, #layout-note, #map-legend { display:none !important; }
-  #map-wrap { left:auto; right:env(safe-area-inset-right, 8px); bottom:calc(96px + env(safe-area-inset-bottom, 0px)); width:132px; height:132px; z-index:8; }
-  #tp { right:env(safe-area-inset-right, 8px); bottom:calc(8px + env(safe-area-inset-bottom, 0px)); max-width:42vw; font-size:8px; }
+  #map-wrap { left:auto; right:env(safe-area-inset-right, 8px); top:54px; bottom:auto; width:132px; height:132px; z-index:8; }
+  #tp { right:env(safe-area-inset-right, 8px); bottom:calc(164px + env(safe-area-inset-bottom, 0px)); max-width:42vw; font-size:8px; }
   #start, #resume { padding:16px; touch-action:manipulation; }
   #start .card { max-width:560px; width:100%; padding:22px 18px; }
   #start p { font-size:11px; margin:12px 0; }
@@ -79,7 +79,7 @@ body.first-person #crosshair { display:block; }
   #move-ring { width:100px; height:100px; }
   #move-stick { width:44px; height:44px; }
   #mobile-actions button { min-width:54px; min-height:42px; font-size:8px; }
-  #map-wrap { width:112px; height:112px; bottom:calc(166px + env(safe-area-inset-bottom, 0px)); }
+  #map-wrap { width:112px; height:112px; top:52px; bottom:auto; }
 }
 
 @media (pointer:coarse), (max-width:720px) {
