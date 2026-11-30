@@ -1,6 +1,6 @@
 // SAPHIRA — DRAGÃO RIGGADO, MONTARIA E VOO
 // Modelo-base: Fire Dragon, vinish.dev — GLB CC BY 4.0, recoloured/modified for Saphira.
-// Asset validado a partir do GLB enviado pelo usuário; runtime usa o CDN oficial do autor.
+// Asset local enviado pelo usuário; o CDN oficial fica apenas como fallback.
 (() => {
   'use strict';
 
@@ -16,6 +16,7 @@
 
   let loaded = false, mounted = false, loading = false, failed = false;
   let modelPivot = null, saphiraMixer = null, saphiraClips = [], saphiraActions = {}, currentAction = null;
+  let mountBone = null, modelScale = 1;
   let flightState = 'grounded', flightSpeed = 0, bodyLength = TARGET_ADULT_WINGSPAN, bodyHeight = 12.0;
   let bodyWidth = 3.0, seatX = 0, seatY = 1.8, seatZ = 0, flightYaw = Math.PI;
   let takeoffTimer = 0, landingTimer = 0, lastHudText = '';
@@ -209,7 +210,15 @@
   function addSaddle(length, height) {
     const group = new THREE.Group();
     group.name = 'Sela de couro acolchoada de Saphira';
-    group.position.set(seatX, seatY, seatZ);
+    const anchorWorld=saphiraRoot.localToWorld(new THREE.Vector3(seatX,seatY,seatZ));
+    if (mountBone) {
+      group.position.copy(mountBone.worldToLocal(anchorWorld.clone()));
+      group.scale.setScalar(1/modelScale);
+      mountBone.add(group);
+    } else {
+      group.position.set(seatX,seatY,seatZ);
+      saphiraRoot.add(group);
+    }
     const riderScale = Math.max(.9, Math.min(1.08, eragonHeight*.60));
     const padLength = Math.max(1.75, Math.min(2.15, eragonHeight*1.18));
     const padWidth = Math.max(.86, Math.min(1.12, riderScale));
@@ -265,7 +274,6 @@
     const seam=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(seamPoints),64,.008,5,false),stitchMat);
     group.add(seam);
     saddle=group;
-    saphiraRoot.add(group);
   }
 
   function createGroundShadow() {
@@ -302,6 +310,7 @@
     bodyWidth=Math.max(2.2,bodyLength*.11);
 
     // A sela acompanha a vértebra dorsal, atrás da base do pescoço.
+    mountBone=spineBone || null;
     const spineWorld=spineBone
       ? spineBone.getWorldPosition(new THREE.Vector3())
       : saphiraRoot.localToWorld(new THREE.Vector3(0,bodyHeight*.42,0));
@@ -313,8 +322,15 @@
     addSaddle(bodyLength,bodyHeight);
     riderSocket=new THREE.Group();
     riderSocket.name='Ponto de montaria de Eragon — sobre a sela';
-    riderSocket.position.set(seatX,seatY+.17,seatZ);
-    saphiraRoot.add(riderSocket);
+    const socketWorld=saphiraRoot.localToWorld(new THREE.Vector3(seatX,seatY+.17,seatZ));
+    if (mountBone) {
+      riderSocket.position.copy(mountBone.worldToLocal(socketWorld.clone()));
+      riderSocket.scale.setScalar(1/modelScale);
+      mountBone.add(riderSocket);
+    } else {
+      riderSocket.position.set(seatX,seatY+.17,seatZ);
+      saphiraRoot.add(riderSocket);
+    }
     groundShadow=createGroundShadow();
     const dimensions={
       length:bodyLength,
@@ -326,6 +342,7 @@
     window.CARVAHALL_SAPHIRA_DIMENSIONS=dimensions;
     window.CARVAHALL_SAPHIRA_RIDER_SOCKET=riderSocket;
     window.CARVAHALL_SAPHIRA_SADDLE=saddle;
+    window.CARVAHALL_SAPHIRA_MOUNT_BONE=mountBone;
     window.CARVAHALL_SAPHIRA_MOUNT_AUDIT=dimensions;
   }
 
@@ -394,6 +411,7 @@
       const centeredBounds=new THREE.Box3().setFromObject(modelPivot);
       // Escala adulta: o maior eixo horizontal do GLB passa a medir cerca de 100 ft.
       const unitScale=TARGET_ADULT_WINGSPAN/Math.max(.1,initialSize.x,initialSize.z);
+      modelScale=unitScale;
       modelPivot.scale.setScalar(unitScale);
       modelPivot.position.y=-centeredBounds.min.y*unitScale;
       saphiraRoot.add(modelPivot);
