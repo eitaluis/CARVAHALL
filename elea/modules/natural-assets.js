@@ -1,5 +1,6 @@
 const MODEL_BASE = "https://tevy.dev/models";
 const MATERIAL_BASE = "https://tevy.dev/materials";
+const SKY_BASE = "https://tevy.dev/skies";
 
 const ASSETS = {
   spruce: [
@@ -12,9 +13,16 @@ const ASSETS = {
     MODEL_BASE + "/grass-clump/v1/lod1.glb",
     MODEL_BASE + "/grass-clump/v1/lod2.glb"
   ],
+  meadowGrass: [
+    MODEL_BASE + "/meadow-grass-patch/v1/lod0.glb",
+    MODEL_BASE + "/meadow-grass-patch/v1/lod1.glb",
+    MODEL_BASE + "/meadow-grass-patch/v1/lod2.glb"
+  ],
   ridge: MODEL_BASE + "/mountain-ridge/v1/lod2.glb",
   meadow: MATERIAL_BASE + "/meadow-ground/v1/",
-  forest: MATERIAL_BASE + "/forest-floor/v1/"
+  forest: MATERIAL_BASE + "/forest-floor/v1/",
+  road: MATERIAL_BASE + "/dirt-road/v1/",
+  sky: SKY_BASE + "/scattered-cumulus/v1/2k.jpg"
 };
 
 function seededRandom(seed = 91731) {
@@ -25,21 +33,25 @@ function seededRandom(seed = 91731) {
   };
 }
 
-function setRepeat(texture, x, y) {
-  texture.wrapS = texture.wrapT = 1000; // THREE.RepeatWrapping
+function setRepeat(texture, THREE, x, y, maxAnisotropy = 4) {
+  // UVs are already expressed in real-world tile units; material repeat stays at 1.
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
   texture.repeat.set(x, y);
-  texture.anisotropy = 4;
+  texture.anisotropy = Math.max(1, maxAnisotropy);
+  // Wrapping is a GPU sampler state. Without needsUpdate the texture can remain clamped.
+  texture.needsUpdate = true;
   return texture;
 }
 
-async function loadPbrMaterial(THREE, ktx2, baseUrl, repeatX, repeatY) {
+async function loadPbrMaterial(THREE, ktx2, baseUrl, repeatX, repeatY, resolution, maxAnisotropy) {
   const [color, normal, orm] = await Promise.all([
-    ktx2.loadAsync(baseUrl + "color-1k.ktx2"),
-    ktx2.loadAsync(baseUrl + "normal-1k.ktx2"),
-    ktx2.loadAsync(baseUrl + "orm-1k.ktx2")
+    ktx2.loadAsync(baseUrl + "color-" + resolution + ".ktx2"),
+    ktx2.loadAsync(baseUrl + "normal-" + resolution + ".ktx2"),
+    ktx2.loadAsync(baseUrl + "orm-" + resolution + ".ktx2")
   ]);
   color.colorSpace = THREE.SRGBColorSpace;
-  for (const texture of [color, normal, orm]) setRepeat(texture, repeatX, repeatY);
+  for (const texture of [color, normal, orm]) setRepeat(texture, THREE, repeatX, repeatY, maxAnisotropy);
   return new THREE.MeshStandardMaterial({
     map: color,
     normalMap: normal,
@@ -92,6 +104,7 @@ function addForestPatch(THREE, root, material, heightAt, centerX, centerZ, width
       const u = ix / nx;
       const x = centerX + (u - 0.5) * width;
       positions.push(x, heightAt(x, z) + 0.035, z);
+      // Meadow/forest materials are 2 m tiles; geometry UVs already carry world scale.
       uvs.push((x - centerX + width / 2) / 2, (z - centerZ + depth / 2) / 2);
     }
   }
@@ -117,15 +130,15 @@ function addForestPatch(THREE, root, material, heightAt, centerX, centerZ, width
   return { mesh, geometry };
 }
 
-function makeGroundSpots(heightAt) {
-  const random = seededRandom(46821);
+function makeGroundSpots(heightAt, count = 92, seed = 46821) {
+  const random = seededRandom(seed);
   const spots = [];
   const occupied = [
     [-25, -8, 12], [21, -18, 11], [23, 16, 11], [-36, 43, 12], [34, -49, 12],
     [-13, -40, 15], [-13, 39, 16], [22, 41, 12], [8, 7.5, 5]
   ];
   let attempts = 0;
-  while (spots.length < 48 && attempts < 1100) {
+  while (spots.length < count && attempts < count * 18) {
     attempts += 1;
     const x = (random() - 0.5) * 230;
     const z = (random() - 0.5) * 286;
@@ -133,7 +146,7 @@ function makeGroundSpots(heightAt) {
     if (Math.abs(x - roadX) < 5.5 || Math.abs(x + 52) < 8) continue;
     if (occupied.some(([ox, oz, radius]) => Math.hypot(x - ox, z - oz) < radius)) continue;
     spots.push({
-      x, z, y: heightAt(x, z),
+      x, z, y: heightAt(x, z) + 0.015,
       scale: 0.76 + random() * 0.55,
       yaw: random() * Math.PI * 2
     });
@@ -141,21 +154,137 @@ function makeGroundSpots(heightAt) {
   return spots;
 }
 
-export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt, onProgress = () => {}) {
+function makeMeadowSpots(heightAt, count = 900) {
+  const random = seededRandom(20261130);
+  const spots = [];
+  const occupied = [
+    [-25, -8, 10], [21, -18, 9], [23, 16, 9], [-36, 43, 10], [34, -49, 10],
+    [-13, -40, 12], [-13, 39, 13], [22, 41, 10], [8, 7.5, 5]
+  ];
+  let attempts = 0;
+  while (spots.length < count && attempts < count * 24) {
+    attempts += 1;
+    const x = (random() - 0.5) * 244;
+    const z = (random() - 0.5) * 296;
+    const roadX = 1.5 + 2.2 * Math.sin((z + 95) * 0.09) + 0.8 * Math.sin((z + 95) * 0.24);
+    if (Math.abs(x - roadX) < 4.1 || Math.abs(x + 52) < 8.2) continue;
+    if (occupied.some(([ox, oz, radius]) => Math.hypot(x - ox, z - oz) < radius)) continue;
+    // Leave small paths and clear working space around buildings; grass density stays continuous outside the village.
+    if (Math.abs(x) < 37 && Math.abs(z) < 58 && random() > 0.28) continue;
+    spots.push({
+      x, z, y: heightAt(x, z) + 0.01,
+      scale: 0.82 + random() * 0.34,
+      yaw: random() * Math.PI * 2
+    });
+  }
+  return spots;
+}
+
+function makeInstancedLodField(THREE, root, gltfLevels, spots, distances = [24, 64]) {
+  const batches = [];
+  const allMeshes = [];
+  for (const gltf of gltfLevels) {
+    gltf.scene.updateMatrixWorld(true);
+    const parts = [];
+    gltf.scene.traverse((node) => {
+      if (!node.isMesh) return;
+      const mesh = new THREE.InstancedMesh(node.geometry, node.material, spots.length);
+      mesh.name = "Carvahall meadow grass · instanced LOD";
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.count = 0;
+      mesh.castShadow = false;
+      mesh.receiveShadow = false;
+      mesh.frustumCulled = true;
+      root.add(mesh);
+      allMeshes.push(mesh);
+      parts.push({ mesh, sourceMatrix: node.matrixWorld.clone() });
+    });
+    batches.push(parts);
+  }
+
+  const dummy = new THREE.Object3D();
+  const cameraPosition = new THREE.Vector3();
+  let elapsed = 1;
+  const update = (camera, dt = 0) => {
+    elapsed += Math.max(0, Number(dt) || 0);
+    if (!camera || elapsed < 0.22) return;
+    elapsed = 0;
+    camera.getWorldPosition(cameraPosition);
+    root.worldToLocal(cameraPosition);
+
+    const groups = gltfLevels.map(() => []);
+    for (const spot of spots) {
+      const dx = spot.x - cameraPosition.x;
+      const dy = spot.y - cameraPosition.y;
+      const dz = spot.z - cameraPosition.z;
+      const distance = Math.hypot(dx, dy, dz);
+      let level;
+      if (gltfLevels.length === 3) level = distance < distances[0] ? 0 : distance < distances[1] ? 1 : 2;
+      else level = distance < distances[1] ? 0 : 1;
+      groups[level].push(spot);
+    }
+
+    batches.forEach((parts, level) => {
+      for (const part of parts) {
+        const mesh = part.mesh;
+        const list = groups[level];
+        mesh.count = list.length;
+        for (let i = 0; i < list.length; i += 1) {
+          const spot = list[i];
+          dummy.position.set(spot.x, spot.y, spot.z);
+          dummy.rotation.set(0, spot.yaw, 0);
+          dummy.scale.setScalar(spot.scale);
+          dummy.updateMatrix();
+          const instanceMatrix = dummy.matrix.clone().multiply(part.sourceMatrix);
+          mesh.setMatrixAt(i, instanceMatrix);
+        }
+        mesh.instanceMatrix.needsUpdate = true;
+        mesh.computeBoundingSphere();
+      }
+    });
+  };
+  return { update, meshes: allMeshes };
+}
+
+export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt, onProgress = () => {}, worldScene = root.parent) {
   const disposables = [];
   const lodObjects = [];
   const modelRoots = [];
+  const modelInstances = [];
+  const fieldInstances = [];
   let ktx2 = null;
-  let modelLoader = null;
   let meadowMaterial = null;
   let forestMaterial = null;
-  let status = { pbr: false, spruce: false, grass: false, ridge: false };
+  let roadMaterial = null;
+  let meadowField = null;
+  let skyTexture = null;
+  const previousBackground = worldScene?.background ?? null;
+  const status = {
+    meadowGround: false, forestFloor: false, roadPbr: false, sky: false,
+    spruce: false, grass: false, meadowGrass: false, ridge: false
+  };
 
   const isMobile = (typeof navigator !== "undefined" && navigator.maxTouchPoints > 0) ||
     (typeof window !== "undefined" && window.matchMedia("(max-width: 760px)").matches);
+  const resolution = isMobile ? "1k" : "2k";
+  const maxAnisotropy = Math.min(8, renderer?.capabilities?.getMaxAnisotropy?.() || 4);
+
+  // The Tevy sky is an Ultra HDR JPEG. TextureLoader reads its ordinary JPEG base layer,
+  // giving us a real cloud panorama even on Three.js r160 (before UltraHDRLoader).
+  try {
+    onProgress("CARREGANDO CÉU E ATMOSFERA", 0.08);
+    skyTexture = await new THREE.TextureLoader().loadAsync(ASSETS.sky);
+    skyTexture.mapping = THREE.EquirectangularReflectionMapping;
+    skyTexture.colorSpace = THREE.SRGBColorSpace;
+    skyTexture.anisotropy = Math.min(4, maxAnisotropy);
+    if (worldScene) worldScene.background = skyTexture;
+    status.sky = true;
+  } catch (error) {
+    console.warn("Carvahall: panorama de céu não carregou; mantendo céu azul de fallback.", error);
+  }
 
   try {
-    onProgress("CARREGANDO TEXTURAS PBR 1K", 0.12);
+    onProgress("CARREGANDO MATERIAIS PBR", 0.16);
     const [{ KTX2Loader }, { GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
       import("https://unpkg.com/three@0.160.0/examples/jsm/loaders/KTX2Loader.js"),
       import("https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js"),
@@ -164,28 +293,44 @@ export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt,
     ktx2 = new KTX2Loader()
       .setTranscoderPath("https://unpkg.com/three@0.160.0/examples/jsm/libs/basis/")
       .detectSupport(renderer);
-    modelLoader = new GLTFLoader()
+    const loader = new GLTFLoader()
       .setKTX2Loader(ktx2)
       .setMeshoptDecoder(MeshoptDecoder);
 
-    try {
-      [meadowMaterial, forestMaterial] = await Promise.all([
-        loadPbrMaterial(THREE, ktx2, ASSETS.meadow, 280 / 2, 320 / 2),
-        loadPbrMaterial(THREE, ktx2, ASSETS.forest, 40 / 2, 320 / 2)
-      ]);
-      disposables.push(meadowMaterial, forestMaterial);
-      status.pbr = true;
+    const [meadowResult, forestResult, roadResult] = await Promise.allSettled([
+      loadPbrMaterial(THREE, ktx2, ASSETS.meadow, 1, 1, resolution, maxAnisotropy),
+      loadPbrMaterial(THREE, ktx2, ASSETS.forest, 1, 1, resolution, maxAnisotropy),
+      loadPbrMaterial(THREE, ktx2, ASSETS.road, 1, 1, resolution, maxAnisotropy)
+    ]);
+
+    if (meadowResult.status === "fulfilled") {
+      meadowMaterial = meadowResult.value;
+      disposables.push(meadowMaterial);
+      status.meadowGround = true;
+    } else console.warn("Carvahall: Meadow Ground PBR falhou.", meadowResult.reason);
+
+    if (forestResult.status === "fulfilled") {
+      forestMaterial = forestResult.value;
+      disposables.push(forestMaterial);
+      status.forestFloor = true;
+    } else console.warn("Carvahall: Spruce Forest Floor PBR falhou.", forestResult.reason);
+
+    if (roadResult.status === "fulfilled") {
+      roadMaterial = roadResult.value;
+      disposables.push(roadMaterial);
+      status.roadPbr = true;
+    } else console.warn("Carvahall: Forest Gravel Road PBR falhou.", roadResult.reason);
+
+    if (forestMaterial) {
       const patchA = addForestPatch(THREE, root, forestMaterial, heightAt, -118, 0, 42, 320);
       const patchB = addForestPatch(THREE, root, forestMaterial, heightAt, 118, 0, 42, 320);
       disposables.push(patchA.geometry, patchB.geometry);
-    } catch (error) {
-      console.warn("Carvahall: texturas PBR externas não carregaram; mantendo fallback procedural.", error);
     }
 
-    onProgress("CARREGANDO VEGETAÇÃO E ÁRVORES", 0.38);
+    onProgress("CARREGANDO ÁRVORES E VEGETAÇÃO", 0.38);
     const treeLevelIndices = isMobile ? [1, 2] : [0, 1, 2];
     try {
-      const treeLevels = await loadModelLevels(modelLoader, treeLevelIndices.map((level) => ASSETS.spruce[level]));
+      const treeLevels = await loadModelLevels(loader, treeLevelIndices.map((level) => ASSETS.spruce[level]));
       modelRoots.push(...treeLevels.map((entry) => entry.scene));
       const treeSpots = [
         [-102, -138, 0.88], [-112, -87, 0.96], [-109, -25, 0.82], [-114, 42, 1.02],
@@ -206,12 +351,27 @@ export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt,
       console.warn("Carvahall: Norway Spruce não carregou.", error);
     }
 
-    onProgress("ADICIONANDO CAPIM NATURAL", 0.66);
+    onProgress("FORMANDO CAMPOS DE CAPIM", 0.56);
     try {
       const grassLevelIndices = isMobile ? [1, 2] : [0, 1, 2];
-      const grassLevels = await loadModelLevels(modelLoader, grassLevelIndices.map((level) => ASSETS.grass[level]));
+      const grassLevels = await loadModelLevels(loader, grassLevelIndices.map((level) => ASSETS.meadowGrass[level]));
       modelRoots.push(...grassLevels.map((entry) => entry.scene));
-      const spots = makeGroundSpots(heightAt);
+      meadowField = makeInstancedLodField(
+        THREE, root, grassLevels, makeMeadowSpots(heightAt, 900),
+        isMobile ? [0, 44] : [23, 62]
+      );
+      fieldInstances.push(...meadowField.meshes);
+      status.meadowGrass = true;
+    } catch (error) {
+      console.warn("Carvahall: Meadow Grass Patch não carregou.", error);
+    }
+
+    onProgress("DETALHANDO CAPIM E VEGETAÇÃO BAIXA", 0.68);
+    try {
+      const grassLevelIndices = isMobile ? [1, 2] : [0, 1, 2];
+      const grassLevels = await loadModelLevels(loader, grassLevelIndices.map((level) => ASSETS.grass[level]));
+      modelRoots.push(...grassLevels.map((entry) => entry.scene));
+      const spots = makeGroundSpots(heightAt, 92);
       const distances = isMobile ? [0, 42] : [0, 22, 58];
       for (let i = 0; i < spots.length; i += 1) {
         const spot = spots[i];
@@ -225,37 +385,56 @@ export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt,
       console.warn("Carvahall: Wild Grass Clump não carregou.", error);
     }
 
-    onProgress("CARREGANDO RELEVO DISTANTE", 0.86);
+    onProgress("FORMANDO O HORIZONTE DE PALANCAR", 0.84);
     try {
-      const ridge = await modelLoader.loadAsync(ASSETS.ridge);
-      ridge.scene.name = "Forested Mountain Ridge · Palancar horizon";
-      ridge.scene.position.set(-340, -3, -620);
-      ridge.scene.scale.setScalar(0.18);
-      ridge.scene.rotation.y = 0.06;
+      const ridge = await loader.loadAsync(ASSETS.ridge);
+      ridge.scene.name = "Forested Mountain Ridge · source";
+      ridge.scene.updateMatrixWorld(true);
       ridge.scene.traverse((node) => {
         if (node.isMesh) {
           node.castShadow = false;
           node.receiveShadow = false;
         }
       });
-      root.add(ridge.scene);
+      // Six overlapping, distant ridge segments form a continuous valley horizon instead of one isolated mountain.
+      const ridgeSpecs = [
+        [0, -2180, 0.0], [1888, -1090, 1.047], [1888, 1090, 2.094],
+        [0, 2180, Math.PI], [-1888, 1090, 4.189], [-1888, -1090, 5.236]
+      ];
+      for (let i = 0; i < ridgeSpecs.length; i += 1) {
+        const [x, z, yaw] = ridgeSpecs[i];
+        const instance = ridge.scene.clone(true);
+        instance.name = "Palancar distant mountain ridge " + (i + 1);
+        instance.position.set(x, -12, z);
+        instance.scale.setScalar(0.5);
+        instance.rotation.y = yaw;
+        root.add(instance);
+        modelInstances.push(instance);
+      }
       modelRoots.push(ridge.scene);
       status.ridge = true;
     } catch (error) {
       console.warn("Carvahall: Forested Mountain Ridge não carregou.", error);
     }
 
-    onProgress("ASSETS AMBIENTAIS PRONTOS", 1);
+    onProgress("AMBIENTE E HORIZONTE PRONTOS", 1);
   } catch (error) {
-    console.warn("Carvahall: inicialização dos loaders externos falhou; usando a cena procedural disponível.", error);
+    console.warn("Carvahall: inicialização de loaders externos falhou; confira status dos assets.", error);
   }
+
+  const previousStatus = { ...status };
+  console.info("ELEA Carvahall environment asset status:", previousStatus);
 
   return {
     status,
     meadowMaterial,
     forestMaterial,
-    update(camera) {
-      if (camera) for (const lod of lodObjects) lod.update(camera);
+    roadMaterial,
+    update(camera, dt = 0) {
+      if (camera) {
+        for (const lod of lodObjects) lod.update(camera);
+        meadowField?.update(camera, dt);
+      }
     },
     dispose() {
       for (const item of disposables) {
@@ -283,7 +462,9 @@ export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt,
       }
       for (const texture of modelTextures) texture.dispose?.();
       if (ktx2) ktx2.dispose();
-      root.remove(...lodObjects, ...modelRoots);
+      root.remove(...lodObjects, ...modelInstances, ...fieldInstances);
+      if (worldScene?.background === skyTexture) worldScene.background = previousBackground;
+      skyTexture?.dispose?.();
     }
   };
 }
