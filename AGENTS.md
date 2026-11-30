@@ -34,3 +34,9 @@ A cidade apenas registra pontos no contrato global. Não instalar listeners de t
 - Objetos examináveis: bigorna, balcão e outros elementos locais.
 
 Desktop e mobile devem usar a mesma cena, geometria, lógica e interações.
+
+
+
+## População local de NPCs
+
+Carvahall fornece roster, recorte temporal, profissões, tarefas, rotas, estações e evidências do livro. O motor de NPCs é compartilhado pelo ELEA; não implementar uma segunda máquina de estados, controlador ou carregador dentro da cidade. Separar cânone textual, inferência funcional e ambientação; não misturar períodos. Nesta fase, NPCs não interagem diretamente com Eragon ou Saphira. Seguir o gate visual antes de gerar/integrar modelos, roupas, ferramentas ou animações. Consulte `docs/POPULACAO-NPCS.md` e o [sistema global](https://github.com/eitaluis/ELEA/blob/main/docs/SISTEMA-GLOBAL-DE-NPCS.md).
