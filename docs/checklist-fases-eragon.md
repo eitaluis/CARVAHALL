@@ -334,3 +334,18 @@
 - [ ] Revisar a disposição dos controles em retrato e paisagem após inspeção visual no aparelho.
 - [ ] Confirmar que o desempenho da cena no celular permanece aceitável; se necessário, ajustar pixel ratio e orçamento gráfico por dispositivo sem alterar a qualidade desktop.
 - [ ] Só marcar a fase como concluída depois do teste em aparelho real.
+
+## Fase 21 — Saphira adulta, materiais e montagem no dorso (30/11/2026)
+
+- [x] Aumentar o modelo para a escala adulta, usando envergadura de referência de aproximadamente 30,48 m.
+- [x] Clarear o retheme de escamas e membranas para azul-safira e tratar olhos em azul-gelo.
+- [x] Evitar o recebimento da sombra estática do cenário pelo GLB carregado depois da primeira renderização.
+- [x] Posicionar a sela a partir da vértebra dorsal do rig, atrás da base do pescoço.
+- [x] Redimensionar o assento para a escala de Eragon e reposicionar o ponto de montaria sobre a sela.
+- [x] Adicionar checagem automatizada da escala adulta e de Eragon como filho do rider socket.
+- [ ] Confirmar em captura visual que a cor está legível em diferentes ângulos e condições de luz.
+- [ ] Confirmar contato da sela com o dorso e ausência de interseção com espinhas.
+- [ ] Ajustar a pose sentada de Eragon: o GLB não fornece animação própria de cavalgada.
+- [ ] Validar proporção final no cenário, desempenho mobile e ciclos de voo/pouso.
+
+**Estado:** correções implementadas no código; validação visual de desktop e iPhone ainda necessária. A envergadura de 30,48 m é referência adulta de projeto baseada em material oficial de Paolini, não uma medida exata publicada para Saphira.
