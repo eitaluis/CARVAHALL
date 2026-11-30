@@ -1,0 +1,42 @@
+name: Ara 3D fit-test body
+
+on:
+  push:
+    branches:
+      - test/ara3d-fit-body
+    paths:
+      - tests/ara3d-fit-test/character.json
+      - .github/workflows/ara3d-fit-test.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build-reference-body:
+    runs-on: ubuntu-latest
+    env:
+      ARA3D_VERSION: 0.22.0
+      ARA3D_CACHE: ${{ github.workspace }}/.ara3d-cache
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: .ara3d-cache
+          key: ara3d-data-${{ runner.os }}-${{ env.ARA3D_VERSION }}
+      - name: Generate clean rigged body
+        run: >-
+          npx -y "ara3d@${ARA3D_VERSION}" export
+          --params tests/ara3d-fit-test/character.json
+          --formats glb
+          --detail medium
+          --animations idle,walk,run,sit
+          --out ara3d-fit-test-output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ara3d-fit-test-body
+          path: ara3d-fit-test-output/*.glb
+          if-no-files-found: error
+          retention-days: 3
