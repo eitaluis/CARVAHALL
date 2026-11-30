@@ -22,7 +22,7 @@ jobs:
       - name: Check out approved integration branch
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.ref_name }}
+          ref: ${{ github.ref_name }}
           persist-credentials: true
 
       - name: Download and validate approved binaries
@@ -46,4 +46,4 @@ jobs:
             exit 0
           fi
           git commit -m "Import user-approved environment and Saphira assets"
-          git push origin "HEAD:\${{ github.ref_name }}"
+          git push origin "HEAD:${{ github.ref_name }}"
