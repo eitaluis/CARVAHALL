@@ -2,10 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Carvahall — Eragon · Palancar Valley</title>
 <meta name="carvahall-build" content="20261129-14-saphira-review">
-<link rel="stylesheet" href="./css/style.css?v=20261129-ara-glb-08">
+<link rel="stylesheet" href="./css/style.css?v=20261130-mobile-controls-v1">
 
 </head>
 <body>
@@ -35,6 +35,15 @@
 <div id="crosshair"></div>
 <div id="map-legend"><span>Norte ↑ · Sul ↓ · Leste → · Oeste ←</span><span id="map-scale">visão geral</span></div>
 <div id="map-wrap"><canvas id="map" width="220" height="220"></canvas></div>
+<div id="look-zone" aria-hidden="true"></div>
+<div id="mobile-controls" aria-label="Controles táteis de Carvahall">
+  <div id="move-pad" aria-label="Direcional de movimento"><div id="move-ring"><div id="move-stick"></div></div><span>MOVER</span></div>
+  <div id="mobile-actions">
+    <div class="mobile-action-row"><button id="mobile-map" type="button">MAPA</button><button id="mobile-camera" type="button">3ª PESSOA</button></div>
+    <div class="mobile-action-row"><button id="mobile-run" type="button">CORRER</button><button id="mobile-jump" type="button">PULAR</button></div>
+    <div class="mobile-action-row"><button id="mobile-prev" type="button" aria-label="Ponto anterior">◀</button><button id="mobile-next" type="button" aria-label="Próximo ponto">▶</button></div>
+  </div>
+</div>
 <div id="layout-note">Cena-base: Carvahall em Eragon · T ativa o mercado de inverno · posições internas interpretativas quando não fixadas no texto</div>
 <div id="start"><div class="card">
   <h1>CARVAHALL</h1>
@@ -88,15 +97,15 @@ window.CARVAHALL_ARA_VERSION = "0.20.0";
 window.CARVAHALL_ARA_MODEL_MODE = "pre-generated-local-glb";
 
 const scripts = [
-  "./js/00-scene-core.js?v=20261129-ara-glb-08",
-  "./js/01-procedural-materials.js?v=20261129-ara-glb-08",
-  "./js/02-valley-terrain.js?v=20261129-ara-glb-08",
-  "./js/03-river-roads-falls.js?v=20261129-ara-glb-08",
-  "./js/04-forest-ground-cover.js?v=20261129-ara-glb-08",
-  "./js/05-rural-architecture.js?v=20261129-ara-glb-08",
-  "./js/06-winter-market.js?v=20261129-ara-glb-08",
-  "./js/07-points-minimap-shortcuts.js?v=20261129-ara-glb-08",
-  "./js/08-player-animation.js?v=20261129-ara-glb-08"
+  "./js/00-scene-core.js?v=20261130-mobile-controls-v1",
+  "./js/01-procedural-materials.js?v=20261130-mobile-controls-v1",
+  "./js/02-valley-terrain.js?v=20261130-mobile-controls-v1",
+  "./js/03-river-roads-falls.js?v=20261130-mobile-controls-v1",
+  "./js/04-forest-ground-cover.js?v=20261130-mobile-controls-v1",
+  "./js/05-rural-architecture.js?v=20261130-mobile-controls-v1",
+  "./js/06-winter-market.js?v=20261130-mobile-controls-v1",
+  "./js/07-points-minimap-shortcuts.js?v=20261130-mobile-controls-v1",
+  "./js/08-player-animation.js?v=20261130-mobile-controls-v1"
 ];
 
 const phase = document.getElementById("phase");
