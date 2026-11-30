@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1.0",
   "locality": "carvahall",
-  "policy": "Nenhum asset visual final foi aprovado, baixado ou integrado. O cenário atual é somente blockout técnico.",
+  "policy": "Nenhum asset visual final foi integrado. O outfit masculino Red_Ilya foi autorizado exclusivamente para teste técnico isolado; o download oficial está pendente. O cenário atual permanece somente blockout técnico.",
   "approvedAssets": [],
   "researchedCandidates": [
     {
@@ -68,5 +68,28 @@
     "old ELLESMERA build",
     "old TRONJHEIM build",
     "all previous locality scenes, code, assets, screenshots and visual decisions"
+  ],
+  "authorizedTechnicalTests": [
+    {
+      "id": "red-ilya-medieval-peasant-outfit-male",
+      "name": "Medieval Peasant Outfit Free",
+      "creator": "Red_Ilya",
+      "source": "https://sketchfab.com/3d-models/medieval-peasant-outfit-free-e7aa183b848646558ceb3a3f449e344b",
+      "modelId": "e7aa183b848646558ceb3a3f449e344b",
+      "license": "CC-BY-4.0",
+      "licenseEvidence": "Sketchfab model page indexed with Creative Commons Attribution; verify license metadata inside the downloaded source package before any public release.",
+      "advertisedGeometry": {
+        "triangles": 14141,
+        "vertices": 7300,
+        "materials": 4,
+        "textureResolution": "2K"
+      },
+      "authorizedScope": "Download via official Sketchfab download and inspect/adapt only in an isolated technical test against the Ara human rig.",
+      "status": "authorized-download-pending",
+      "downloadAttempt": "Sketchfab page returned HTTP 403 to automated access in this session; execution environment has no outbound network. No scraper, viewer extraction, or third-party mirror used.",
+      "integration": "forbidden-until-separate-explicit-approval",
+      "finalVisualApproval": false,
+      "repositoryBinary": false
+    }
   ]
 }
