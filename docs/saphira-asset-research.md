@@ -266,3 +266,31 @@ O catálogo do autor declara CC BY 4.0. Crédito no projeto: **"Fire Dragon" by 
 - [ ] Testar montagem, caminhada, decolagem, voo, descida e pouso.
 - [ ] Validar mobile landscape e desktop; conferir desempenho e colisões.
 - [ ] Solicitar aprovação visual antes de considerar Saphira concluída.
+
+## 10. Integração técnica do modelo enviado e escala adulta (30/11/2026)
+
+O GLB enviado pelo usuário (assets/dragons/fire-dragon.glb) permanece como base técnica do protótipo. A versão atual usa o arquivo local do repositório, mantém os cinco clipes originais (Idle, Walk, Fly, Roar, Attack) e não declara animações inexistentes de decolagem, planar ou pouso.
+
+### Referência de tamanho adulto
+
+- Christopher Paolini respondeu que Saphira, ao final de Inheritance, é maior que a maioria das casas comuns: https://www.paolini.net/2015/10/29/qas-saphiras-size/
+- A enciclopédia oficial de Alagaësia informa que a envergadura de um dragão adulto pode chegar a 100 pés (aprox. 30,48 m): https://www.paolini.net/2017/06/05/encyclopedia-alagaesia-dragons/
+
+A implementação usa 30,48 m como alvo técnico de envergadura adulta para a base 3D. Isso é uma decisão de escala para o jogo, não uma medida exata publicada para Saphira. A escala adulta substitui o antigo comprimento de 9 m.
+
+### Correções da integração
+
+- [x] Aumentar a escala do GLB para a referência adulta, mantendo a mesma escala em desktop e mobile.
+- [x] Retunar os materiais de escamas e membranas para azul-safira visível; olhos azul-gelo, placas claras e garras/dentes marfim.
+- [x] Evitar que o dragão receba a sombra estática da cena calculada antes do carregamento do GLB.
+- [x] Calcular a sela e o rider socket a partir da vértebra dorsal do rig, atrás da base do pescoço.
+- [x] Redimensionar o assento para um cavaleiro humano; as barrigueiras passam a envolver o tórax em vez de pender como aros isolados.
+- [x] Acrescentar teste de envergadura adulta e de vínculo entre Eragon e o socket da sela.
+
+### Limitações ainda abertas para inspeção visual
+
+- [ ] Confirmar visualmente no desktop e no iPhone que as escamas aparecem azul-safira e que as membranas não ficam negras.
+- [ ] Confirmar se a sela encosta no dorso sem atravessar as espinhas.
+- [ ] Avaliar a pose montada. O asset de Eragon não tem animação específica de cavalgada; a pose atual é uma adaptação do idle e ainda pode exigir ajuste de quadril, joelhos, pernas e braços.
+- [ ] Avaliar proporção visual da envergadura e comprimento no cenário de Carvahall; os 30,48 m são referência de implementação, não uma medida canônica exata de Saphira.
+- [ ] Testar decolagem, voo, pouso e desmontagem após validação do encaixe visual.
