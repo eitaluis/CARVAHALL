@@ -207,7 +207,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
       box(id + "-leg", dx, 0.24, dz, 0.11, 0.48, 0.11, materials.darkWood, group);
     }
     const anchor = new THREE.Object3D();
-    anchor.position.set(x, 0, z + 0.76);
+    anchor.position.set(x + Math.sin(yaw) * 0.76, 0, z + Math.cos(yaw) * 0.76);
     anchor.rotation.y = yaw;
     root.add(anchor);
     interactables.push({
@@ -216,7 +216,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
       label: "Sentar",
       shortLabel: "SENTAR",
       prompt: "Sentar · E",
-      position: new THREE.Vector3(x, 0, z + 0.76),
+      position: new THREE.Vector3(x + Math.sin(yaw) * 0.76, 0, z + Math.cos(yaw) * 0.76),
       anchor,
       yaw,
       maxDistance: 2.0
@@ -263,9 +263,12 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
     group.position.set(x, 0, z); group.rotation.y = yaw; root.add(group);
     box(id + "-seat", 0, 0.46, 0, 1.65, 0.14, 0.55, materials.plank, group);
     for (const x0 of [-0.62, 0.62]) box(id + "-leg", x0, 0.23, 0, 0.15, 0.46, 0.15, materials.darkWood, group);
-    const anchor = new THREE.Object3D(); anchor.position.set(x, 0, z + 0.67); anchor.rotation.y = yaw; root.add(anchor);
+    const anchor = new THREE.Object3D();
+    anchor.position.set(x + Math.sin(yaw) * 0.67, 0, z + Math.cos(yaw) * 0.67);
+    anchor.rotation.y = yaw;
+    root.add(anchor);
     interactables.push({ id: id + "-sit", action: "sit", label: "Sentar", shortLabel: "SENTAR",
-      prompt: "Sentar no banco · E", position: new THREE.Vector3(x, 0, z + 0.67), anchor, yaw, maxDistance: 2.0 });
+      prompt: "Sentar no banco · E", position: new THREE.Vector3(x + Math.sin(yaw) * 0.67, 0, z + Math.cos(yaw) * 0.67), anchor, yaw, maxDistance: 2.0 });
   }
 
   function addWindowPair(id, x, z, width, depth, front = true) {
@@ -330,13 +333,13 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
     chimney.position.set(x, y, z);
     parent.add(chimney);
     box(id + "-chimney-base", 0, 0.8, 0, 1.15, 1.7, 1.05, materials.stone, chimney);
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 7; i++) {
       const sx = 0.78 + (i % 2) * 0.08;
-      box(id + "-stone-course-" + i, (i % 2 ? -0.12 : 0.12), 1.75 + i * 0.34, 0,
-        sx, 0.27, 0.82, i % 3 ? materials.stone : materials.stoneDark, chimney);
+      box(id + "-stone-course-" + i, (i % 2 ? -0.12 : 0.12), 1.68 + i * 0.24, 0,
+        sx, 0.24, 0.82, i % 3 ? materials.stone : materials.stoneDark, chimney);
     }
-    box(id + "-chimney-cap", 0, 4.5, 0, 1.05, 0.28, 1.0, materials.stoneDark, chimney);
-    addSmoke(id, x, z, y + 4.65);
+    box(id + "-chimney-cap", 0, 3.45, 0, 1.05, 0.24, 1.0, materials.stoneDark, chimney);
+    addSmoke(id, x, z, y + 3.75);
     return chimney;
   }
 
@@ -544,16 +547,16 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
     addCabin({ id: "carvahall-home-west", label: "Casa de morador — oeste", x: -25, z: -8, width: 8.6, depth: 7.3, roofType: "thatch" }),
     addCabin({ id: "carvahall-home-east", label: "Casa de morador — leste", x: 21, z: -18, width: 7.8, depth: 6.8, roofType: "shingle" }),
     addCabin({ id: "carvahall-home-south", label: "Casa de morador — sul", x: 23, z: 16, width: 8.1, depth: 7.0, roofType: "thatch" }),
-    addCabin({ id: "carvahall-home-northwest", label: "Casa de morador — noroeste", x: -29, z: 39, width: 8.8, depth: 7.5, roofType: "shingle" }),
+    addCabin({ id: "carvahall-home-northwest", label: "Casa de morador — noroeste", x: -36, z: 43, width: 8.8, depth: 7.5, roofType: "shingle" }),
     addCabin({ id: "carvahall-home-southeast", label: "Casa de morador — sudeste", x: 34, z: -49, width: 8.0, depth: 7.0, roofType: "thatch" })
   ];
 
   const forge = addCabin({
-    id: "horst-forge", label: "Forja de Horst", x: -3, z: -40, width: 11.5, depth: 9.0,
+    id: "horst-forge", label: "Forja de Horst", x: -13, z: -40, width: 11.5, depth: 9.0,
     roofType: "shingle", doorWidth: 1.55, kind: "workshop", sign: "FORJA DE HORST"
   });
   const tavern = addCabin({
-    id: "seven-sheaves", label: "Seven Sheaves", x: -7, z: 39, width: 13.0, depth: 10.0,
+    id: "seven-sheaves", label: "Seven Sheaves", x: -13, z: 39, width: 13.0, depth: 10.0,
     roofType: "shingle", doorWidth: 1.4, kind: "tavern", sign: "SEVEN SHEAVES"
   });
   const butcher = addCabin({
@@ -566,7 +569,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
   addButcherInterior(butcher.x, butcher.z);
 
   // Fisk's hand-cranked well: the source describes the bucket and crank, not a canonical masonry design.
-  const wellX = 1.5, wellZ = 6.5;
+  const wellX = 8.0, wellZ = 7.5;
   cylinder("fisk-well-stone-ring", wellX, 0.46, wellZ, 1.12, 1.18, 0.86, materials.stone, 18);
   cylinder("fisk-well-dark-opening", wellX, 0.91, wellZ, 0.78, 0.82, 0.09, materials.stoneDark, 18);
   for (const x of [wellX - 1.02, wellX + 1.02]) {

@@ -12,7 +12,7 @@ export async function createEleaScene(context) {
 
   return {
     id: "carvahall",
-    version: "0.2.0-log-village",
+    version: "0.2.1-log-village-layout",
     root,
     colliders: local.colliders,
     interactables: local.interactables,
