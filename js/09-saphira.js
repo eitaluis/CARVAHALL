@@ -1,10 +1,10 @@
 // SAPHIRA — DRAGÃO RIGGADO, MONTARIA E VOO
-// Modelo-base externo: AFK.ai sample dragon — GLB, CC0.
-// A cena continua no Three.js r160; o modelo é carregado diretamente da origem pública.
+// Modelo-base: Fire Dragon, vinish.dev — GLB CC BY 4.0, recoloured/modified for Saphira.
+// Asset validado a partir do GLB enviado pelo usuário; runtime usa o CDN oficial do autor.
 (() => {
   'use strict';
 
-  const MODEL_URL = 'https://afk.ai/auto-rig-models/dragon.glb';
+  const MODEL_URL = 'https://vinish-models.pages.dev/dragons/fire-dragon.glb';
   const SPAWN = new THREE.Vector3(430, 0, 250);
   const TARGET_LENGTH = 9.0;
   const saphiraRoot = new THREE.Group();
@@ -25,6 +25,7 @@
   window.CARVAHALL_SAPHIRA_LOADING = false;
   window.CARVAHALL_SAPHIRA_ERROR = null;
   window.CARVAHALL_SAPHIRA_SOURCE = MODEL_URL;
+  window.CARVAHALL_SAPHIRA_LICENSE = 'CC BY 4.0 — Fire Dragon by vinish.dev; recoloured/modified';
   window.CARVAHALL_SAPHIRA_MOUNTED = false;
   window.CARVAHALL_SAPHIRA_STATE = 'loading';
 
@@ -70,6 +71,12 @@
       if (exact) return exact;
       const partial = saphiraClips.find(clip => normalizeName(clip.name).includes(needle));
       if (partial) return partial;
+    }
+    // O GLB real só possui Idle, Walk, Fly, Roar e Attack.
+    // Fly é reutilizado como ciclo de asas nas transições sem inventar clips inexistentes.
+    const flightAliases = ['takeoff','take off','land','fly flap','flap','fly glide','glide','fly hover','hover'];
+    if (wanted.some(token => flightAliases.includes(String(token).toLowerCase()))) {
+      return saphiraClips.find(clip => normalizeName(clip.name) === 'fly') || null;
     }
     return null;
   }
@@ -129,16 +136,20 @@
         if (materials.has(key)) return materials.get(key);
         const material = original.clone();
         const label = normalizeName((original.name || '') + ' ' + (object.name || ''));
-        if (/horn|claw|tooth|fang|bone|ivory|talon/.test(label)) {
-          material.color.set('#d6e0e6'); material.roughness = .48;
+        if (/claw|tooth|fang|ivory|talon/.test(label)) {
+          material.color.set('#e7ddc7'); material.roughness = .62;
+        } else if (/horn/.test(label)) {
+          material.color.set('#315a86'); material.roughness = .58;
+        } else if (/plate/.test(label)) {
+          material.color.set('#8fb5d0'); material.roughness = .48;
         } else if (/belly|throat|chest|underside|jawbottom/.test(label)) {
           material.color.set('#8ebbd5'); material.roughness = .42;
         } else if (/wing|membrane/.test(label)) {
           material.color.set('#173b70'); material.roughness = .39;
         } else if (/eye|iris/.test(label)) {
-          material.color.set('#a8e6f3');
-          material.emissive = new THREE.Color('#163849');
-          material.emissiveIntensity = .16; material.roughness = .22;
+          material.color.set('#b8efff');
+          material.emissive = new THREE.Color('#247b9c');
+          material.emissiveIntensity = .32; material.roughness = .18;
         } else {
           material.color.set('#2866b8'); material.roughness = .34;
           material.metalness = Math.min(.16, material.metalness || 0);
@@ -247,7 +258,7 @@
   async function loadSaphira() {
     if (loading || loaded) return;
     loading=true; window.CARVAHALL_SAPHIRA_LOADING=true;
-    setPrompt('Buscando Saphira · GLB AFK.ai · CC0…',true);
+    setPrompt('Carregando Saphira · Fire Dragon / vinish.dev…',true);
     try {
       if (typeof window.CARVAHALL_GLTFLoader !== 'function') throw new Error('GLTFLoader do Three.js não está disponível.');
       const loader=new window.CARVAHALL_GLTFLoader();
@@ -349,9 +360,9 @@
       window.CARVAHALL_SAPHIRA_ERROR=error && error.stack ? error.stack : String(error);
       if (window.CARVAHALL_RUNTIME_ERRORS) window.CARVAHALL_RUNTIME_ERRORS.push('Saphira: '+(error.message||String(error)));
       console.error('Falha ao carregar Saphira:',error);
-      setPrompt('Não foi possível carregar Saphira do servidor AFK.ai. ' + (error.message || String(error)),true);
+      setPrompt('Não foi possível carregar o GLB de Saphira. ' + (error.message || String(error)),true);
       const phase=document.getElementById('phase');
-      if (phase) phase.textContent='SAPHIRA · FALHA AO CARREGAR O GLB EXTERNO';
+      if (phase) phase.textContent='SAPHIRA · FALHA AO CARREGAR O GLB VINISH';
     } finally {
       loading=false; window.CARVAHALL_SAPHIRA_LOADING=false;
     }
@@ -420,13 +431,13 @@
   function beginTakeoff() {
     if (!mounted || flightState!=='grounded') return;
     setState('takeoff'); takeoffTimer=0; flightSpeed=5.5;
-    playSaphira(['Take Off','Takeoff'],false,.16);
+    playSaphira(['Take Off','Takeoff'],true,.16);
     setPrompt('Saphira está decolando…',true);
   }
   function beginLanding() {
     if (!mounted || flightState!=='flying') return;
     setState('landing'); landingTimer=0;
-    playSaphira(['Land'],false,.18);
+    playSaphira(['Land'],true,.18);
     setPrompt('Pousando · aguarde as quatro patas tocarem o solo',true);
   }
 
