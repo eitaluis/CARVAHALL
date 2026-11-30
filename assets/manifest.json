@@ -1,8 +1,58 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "locality": "carvahall",
-  "policy": "Apenas geometria temporária de blockout. Nenhum asset visual final aprovado ou integrado.",
+  "policy": "Nenhum asset visual final foi aprovado, baixado ou integrado. O cenário atual é somente blockout técnico.",
   "approvedAssets": [],
+  "researchedCandidates": [
+    {
+      "id": "mint-wooden-log-cabin",
+      "name": "Wooden Log Cabin",
+      "source": "https://mint.gg/free-3d-models/wooden-log-cabin",
+      "license": "CC0-1.0",
+      "status": "researched-and-previewed-not-approved",
+      "fit": "Exterior de toras e varanda; mesh estático único, sem interior/porta móvel confirmados."
+    },
+    {
+      "id": "tevy-timber-framed-house",
+      "name": "Timber-Framed House",
+      "source": "https://tevy.dev/models/timber-frame-house",
+      "license": "CC0-1.0",
+      "status": "researched-and-previewed-not-approved",
+      "fit": "Interior caminhável e porta/venezianas móveis; dois pisos/enxaimel e taipa divergem das casas de toras baixas."
+    },
+    {
+      "id": "tevy-medieval-tavern",
+      "name": "Medieval Tavern",
+      "source": "https://tevy.dev/models/medieval-tavern",
+      "license": "CC0-1.0",
+      "status": "researched-and-previewed-not-approved",
+      "fit": "Taverna com interior e porta móvel; dois pisos e base de pedra exigem revisão visual."
+    },
+    {
+      "id": "tevy-blacksmith-forge",
+      "name": "Blacksmith Forge",
+      "source": "https://tevy.dev/models/blacksmith-forge",
+      "license": "CC0-1.0",
+      "status": "researched-and-previewed-not-approved",
+      "fit": "Fole/bigorna/estação de ofício com peças móveis; oficina aberta na frente, sem porta de acesso."
+    },
+    {
+      "id": "algumacoisaqq-medieval-village-kit",
+      "name": "Medieval Village & Dungeon Kit",
+      "source": "https://algumacoisaqq.itch.io/medieval-village-dungeon-kit",
+      "license": "CC0-1.0",
+      "status": "researched-rejected-as-primary-baseline",
+      "fit": "Kit grande/top-down, interiores feitos para recorte de paredes, inconsistência entre subkits e pacote pesado."
+    },
+    {
+      "id": "almsyone-low-poly-medieval-village",
+      "name": "Low Poly Medieval Village",
+      "source": "https://almsyone.itch.io/low-poly-medieval-village",
+      "license": "see-source-page",
+      "status": "researched-rejected-as-primary-baseline",
+      "fit": "Flat-shaded low-poly diverge da direção naturalista procurada."
+    }
+  ],
   "temporaryProxies": [
     {
       "id": "carvahall-environment-blockout",

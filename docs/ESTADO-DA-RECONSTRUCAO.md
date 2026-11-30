@@ -1,38 +1,34 @@
 # Estado da reconstrução — 30/11/2026
 
-## Fase atual
-**Blockout navegável e vertical slice de interação.** A geometria é temporária, gerada por primitivas Three.js e não pretende definir a aparência final de Carvahall.
+## Diagnóstico honesto da imagem publicada
+A imagem atual mostra somente um blockout técnico cinza, não a vila de Carvahall. Há poucas caixas de teste, três interiores simplificados e uma faixa de estrada/terreno neutra. Não há arquitetura de toras final, telhados, varandas reais, terreno do vale, vegetação, fumaça, rio modelado, cataratas ou população. O elemento de Eragon é um manequim neutro; a forma à direita é apenas marcador geométrico de Saphira. O resultado não pode ser apresentado como Carvahall visualmente construído.
 
-## Conteúdo do primeiro corte
-- Terreno plano de teste e faixa de rio/estrada em geometria neutra.
-- Três casas com interior aberto para validação da circulação.
-- Forja, Seven Sheaves e açougue com interior de teste.
-- Poço com manivela e balde em animação simples.
-- Portas com abertura unilateral persistente.
-- Cadeiras/bancos com ação sentar/levantar.
-- Cama com ação deitar/levantar.
-- Colisores simples para impedir atravessar paredes e edifícios.
+## Implementado (somente protótipo funcional)
+- Adaptador de cena local para o runtime ELEA.
+- Blockout de três casas genéricas, forja, taverna, açougue e poço.
+- Registro de interações de porta, sentar, deitar e examinar/usar objetos.
+- Colisores temporários e pontos de interesse.
 
-## Não concluído
-- Paisagem real de Palancar Valley, relevo, cataratas e hidrologia.
-- Modelos e materiais finais de casas, telhados, varandas, ferramentas e móveis.
-- Personagens/NPCs e suas rotinas.
-- Animações definitivas de sentar/deitar, porta, fole e trabalho.
-- Iluminação e som finais.
-- Otimização de LOD/instancing, streaming e integração final com o Atlas.
-- QA visual em desktop e mobile.
+## Não implementado — construção visual da vila
+- Palancar Valley: relevo, encostas, cataratas de Igualda e Anora.
+- Casas reconhecíveis de toras com telhados baixos de palha/shingle, varandas e chaminés.
+- Fachadas próprias da forja, Seven Sheaves e açougue.
+- Interiores acabados e integrados à geometria externa.
+- Materiais, iluminação, fumaça, vegetação, estradas/trilhas e props naturais.
+- População autônoma e rotinas.
+- QA visual e de navegação em desktop/mobile.
 
-## Asset gate
-Nenhum asset externo final foi baixado, adaptado ou integrado. A lista de candidatos continua em pesquisa/apresentação. A aprovação visual não é presumida.
+## Pesquisa de assets
+Ver docs/PESQUISA-ASSETS-ETAPA-01.md. Há candidatos comparados e uma recomendação; nenhum foi aprovado, baixado ou integrado.
 
+## Atores globais
+Eragon e Saphira estão atualmente representados por proxies neutros no ELEA. Os modelos antigos da branch de arquivo permanecem excluídos pela regra clean-slate. Novos modelos devem passar por pesquisa, prévia e aprovação no repositório ELEA antes da integração.
 
-
-## NPCs — próxima etapa
-- [x] Sistema global de população autônoma documentado em ELEA: https://github.com/eitaluis/ELEA/blob/main/docs/SISTEMA-GLOBAL-DE-NPCS.md.
-- [x] Pesquisa inicial da população de Carvahall registrada em `docs/POPULACAO-NPCS.md`.
-- [ ] Fixar recorte temporal ativo e separar variantes de outros livros.
-- [ ] Apresentar e aprovar prévias reais de modelos, vestuário e animações.
-- [ ] Criar roster e rotinas locais usando exclusivamente o runtime global ELEA.
-- [ ] Implementar NPCs ambientais sem interação direta com Eragon/Saphira nesta fase.
-
-Nenhum modelo de NPC está aprovado ou integrado. Nenhum GLB antigo foi mantido no novo blockout. A geração começa novamente após o gate visual da SKILL ALAGAESIA.
+## Estado do pipeline
+1. [x] Pesquisa canônica inicial.
+2. [x] Pesquisa visual/analógica inicial e comparação de opções.
+3. [ ] Aprovação de arquitetura/asset pelo usuário.
+4. [ ] Integração de assets e construção modular.
+5. [ ] Interior, portas e objetos com acabamento final.
+6. [ ] NPCs/rotinas.
+7. [ ] QA desktop + mobile.
