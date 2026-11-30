@@ -28,3 +28,30 @@ Interpretação: posição e dimensões dos edifícios, número de residências,
 
 ## Asset gate
 A direção arquitetônica original foi aprovada pelo usuário. A construção procedural está implementada como arte original do projeto. Nenhum modelo externo foi baixado ou integrado. O GLB Wooden Log Cabin da Mint permanece apenas pesquisado; não integra o cenário.
+
+
+## Atualização — terreno irregular e assets ambientais (30/11/2026)
+
+### Implementado no código
+- O heightfield de Palancar foi ampliado para 280 × 320 m e recebeu ondulações de múltiplas frequências, lombadas suaves, depressões e elevação progressiva nas bordas.
+- O leito do Anora recebe uma depressão longitudinal; a estrada e o curso d'água continuam acompanhando a amostragem do relevo.
+- Casas, pisos, paredes, telhados, portas, chaminés, fole, poço, assentos, camas e âncoras/pontos de interação passaram a receber a elevação local.
+- O runtime compartilhado ajusta a altura de Eragon ao terreno a cada quadro quando está no chão; o salto usa a altura local como plano de aterrissagem. O placeholder de Saphira também é posicionado sobre o chão.
+- Criado `elea/modules/natural-assets.js` com Three.js r160 GLTFLoader, KTX2Loader, Basis e MeshoptDecoder.
+- Integrados por URLs versionadas/pinned os assets CC0 aprovados: Norway Spruce, Wild Grass Clump, Meadow Ground, Spruce Forest Floor e Forested Mountain Ridge.
+- Materiais PBR utilizam mapas 1K; árvores e capim usam LOD por distância, com LOD0/1/2 no desktop e LOD1/2 no mobile; a cordilheira usa LOD2.
+- Os materiais/vegetação procedurais anteriores permanecem como fallback quando a origem remota falhar.
+
+### Limites de cânone
+As ondulações, alturas e depressões são interpretação de produção para dar forma caminhável ao vale. O livro não fornece levantamento topográfico métrico nem coordenadas exatas. O curso do Anora, o vale, as cataratas e o caráter rural seguem o dossiê de cânone; as dimensões e o perfil de relevo não devem ser tratados como medidas do texto.
+
+### Estado de validação
+- [x] Assets aprovados pelo usuário e registrados no manifesto.
+- [x] URLs remotas versionadas e loaders adicionados ao código.
+- [x] Integração de altura com arquitetura, interações e movimento compartilhado.
+- [ ] Abrir no navegador e inspecionar a forma do terreno, encaixe dos modelos e materiais.
+- [ ] Testar portas, circulação, salto, colisões e pontos de interação em encostas.
+- [ ] Medir download, FPS, memória e estabilidade no desktop e no mobile.
+- [ ] Revisar visualmente o resultado final com o usuário.
+
+**Atenção:** commits realizados não comprovam que os arquivos GLB/KTX2 foram carregados pelo navegador. A etapa de QA visual e WebGL permanece aberta.
