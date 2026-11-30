@@ -240,7 +240,7 @@
   }
 
   function prepareMountPoint(originalBounds, headTailDistance) {
-    const finalSize=originalBounds.getSize(new THREE.Vector3()).multiplyScalar(modelPivot.scale.x);
+    const finalSize=originalBounds.getSize(new THREE.Vector3()); // settledBounds já inclui a escala do modelo.
     bodyLength=Math.max(5.5,Math.min(13,headTailDistance*modelPivot.scale.x || TARGET_LENGTH));
     bodyHeight=Math.max(2.5,Math.min(6.5,finalSize.y));
     bodyWidth=Math.max(1.0,Math.min(3.0,bodyLength*.18));
