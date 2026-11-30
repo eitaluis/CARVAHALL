@@ -403,3 +403,66 @@ O ZIP original já existente na Biblioteca do usuário foi recuperado sem novo e
 - Teste de animações: seis clipes concluídos.
 - Aprovação visual para Carvahall: **não**.
 - Integração/publicação em main: **não**.
+
+
+## 17. Nova triagem de vestuário após o teste Red_Ilya (30/11/2026)
+
+Objetivo desta triagem: encontrar roupa de trabalhador rural medieval com rosto descoberto, pernas cobertas até o calçado, volume moderado, PBR e compatibilidade com o corpo/rig Ara. A direção visual rural pseudo-medieval já está aprovada; cada peça individual continua sujeita a aprovação.
+
+### Candidato visual mais promissor — Faezeh-najafi, “3D medieval outfits farmer character clothing” (CGTrader)
+
+- Página original: https://www.cgtrader.com/3d-models/character/clothing/3d-medieval-outfits-farmer-character-clothing
+- Prévia real: a página mostra três conjuntos; pelo menos uma variação usa túnica longa, calças, faixas/ligaduras nas pernas e calçado simples. Silhueta muito mais próxima da cobertura desejada do que a peça Red_Ilya testada.
+- Preço exibido na consulta: US$ 19.
+- Criado em Marvelous Designer e texturizado no Substance Painter; inclui 3 outfits, arquivos thick/thin FBX e OBJ, projetos ZPRJ em A-pose, texturas PBR 4K. A página diz que se ajusta a Genesis 8.
+- **Limitações:** a página declara high-poly e “No Retopology”; não inclui avatar, nem confirma skin weights/rig. A página apresenta pacotes de cerca de 183 MB. O teste Ara exigiria examinar cada roupa, reduzir/retopologizar se necessário e transferir pesos; 4K seria reduzido para uma variante mobile.
+- **Licença:** Royalty Free CGTrader. Permite usar o modelo como produto incorporado em jogo, mas proíbe redistribuir o arquivo-fonte/asset como produto independente. O modelo não pode ser colocado sem proteção em um repositório público; só considerar se o pipeline conseguir manter o arquivo-fonte fora do alcance de download e satisfazer as regras para produto incorporado.
+- Estado: **candidato visual/técnico não aprovado; não baixado nem comprado**.
+
+Fontes: https://www.cgtrader.com/3d-models/character/clothing/3d-medieval-outfits-farmer-character-clothing · https://help.cgtrader.com/hc/en-us/articles/360015124437-Royalty-Free-License
+
+### Alternativa CC0 de roupas modulares — Quaternius, “Modular Character Outfits - Fantasy”
+
+- Página: https://quaternius.itch.io/modular-character-outfits-fantasy
+- 12 outfits, 62 peças modulares, 3 variantes de textura por outfit; Humanoid rig/retarget; compatível com Universal Base Characters. CC0; a página declara uso pessoal, educacional e comercial; sem uso de IA.
+- Pacote Standard indicado com 280 MB; pacote Source de 724 MB para apoiadores.
+- A prévia mostra roupas com túnicas, calças e botas, inclusive variantes peasant/ranger. O rosto fica descoberto em parte das combinações.
+- **Limitação visual:** linguagem explicitamente stylized/fantasy, com silhuetas e materiais mais simplificados e armaduras chamativas. Não é uma correspondência direta com a direção mais naturalista desejada para Carvahall. O rig é compatível com Humanoid, mas será necessário confirmar o mapeamento ao Ara e o comportamento das peças selecionadas.
+- Estado: **alternativa CC0 e referência técnica; não aprovada como padrão visual, não baixada**.
+
+Fontes: https://quaternius.itch.io/modular-character-outfits-fantasy · https://quaternius.com/packs/universalbasecharacters.html
+
+### Personagem completo de realismo mais alto — 3d_molier International, “Medieval Peasant Rigged” (TurboSquid 2376612)
+
+- Página: https://www.turbosquid.com/3d-models/medieval-peasant-rigged-3d-model-2376612
+- Prévia real: personagem masculino com rosto visível, camisa clara de linho, colete, calças e botas altas de couro; proporção geral próxima da referência rural.
+- 19.853 polígonos, 19.021 vértices, rigged, PBR, UVs não sobrepostos; cena nativa 3ds Max 2020, três variantes de render (V-Ray/Arnold/Corona) e pacote de texturas RAR. Preço exibido: US$ 189.
+- **Limitações:** é personagem completo, não roupa modular; skeleton/nomes de ossos e compatibilidade com o Ara não confirmados. Não há GLB/FBX diretamente listado nos formatos mostrados na página; converter pode exigir solicitação após compra. A licença TurboSquid permite uso em games somente com asset integrado e protegido; distribuição direta do GLB/source em repositório público é vedada, e uso WebGL fora de Unity/Unreal/Lumberyard pode requerer aprovação prévia.
+- Estado: **referência visual realista, não recomendado como asset de produção por preço, pipeline e licença**.
+
+Fontes: https://www.turbosquid.com/3d-models/medieval-peasant-rigged-3d-model-2376612 · https://www.turbosquid.com/licensing
+
+### Alternativa CC0 completa — Grab3D, “Medieval Villager”
+
+- Página: https://grab3d.com/models/characters/medieval-villager/
+- CC0 1.0; GLB/FBX/BLEND/USDZ/OBJ. Corpo de 1,75 m; versão rigged com Walk/Run.
+- Visual: cabelo ruivo, capelet verde com capuz empurrado para trás, túnica marrom, calças remendadas e botas; rosto visível.
+- **Limitação:** aparência quente e stylized, não realista; versão high-detail 647.846 triângulos e light 323.923, mesmo com textura 1K. Versão rigged indicada com 13 MB; seria necessário decimate/retopology severa e validar que o resultado preserve a silhueta.
+- Estado: **referência visual/técnica, não selecionada para NPC mobile sem otimização substancial**.
+
+Fonte: https://grab3d.com/models/characters/medieval-villager/
+
+### Pacotes de multidão descartados para a arte de Carvahall
+
+**BennyTheHeal — Medieval Village NPCs:** 22 personagens, ~10 mil triângulos cada, rig humanoide compartilhado, 14 clipes e 20 props, GLB/FBX, textura 1K, US$ 5,99 na consulta. A licença permite uso em jogos comerciais mas proíbe revenda/redistribuição dos modelos por si só; o visual é stylized e feito com ferramentas de IA. É útil como benchmark de população e organização técnica, não para a aparência visual atual. Página: https://elliottfhotmailfr.itch.io/medieval-village-npcs
+
+**algumacoisaqq — Medieval Humans, Orcs & Goblins:** CC0 e roupa modular com encaixe exato por corpo; mas é stylized, feito para câmera top-down, pacote FBX de 598 MB, clipes limitados a idle e hair depende de compute shaders não suportados em WebGL. Não atende à fidelidade visual nem ao target WebGL/mobile de Carvahall. Página: https://algumacoisaqq.itch.io/medieval-humans-orcs-goblins-rigged
+
+### Conclusão desta triagem
+
+- Melhor **silhueta de roupa realista** entre as peças pesquisadas: Faezeh-najafi (três conjuntos), ainda exige custo de retopologia/rigging e tem licença Royalty Free que não permite deixar os arquivos-fonte expostos no repositório público.
+- Melhor **licença e modularidade**: Quaternius CC0, mas o estilo é mais simplificado do que a meta visual naturalista.
+- Melhor **personagem completo realista**: 3d_molier, mas custa US$ 189, tem pipeline proprietário e limitações de distribuição/WebGL.
+- Nenhuma dessas opções foi baixada, comprada, modificada ou integrada. Não foi escolhida nova peça final.
+
+**Próximo gate:** antes de baixar ou comprar qualquer um dos candidatos, apresentar o conjunto escolhido e receber aprovação explícita para seu teste técnico. Se nenhum candidato for aceito, desenvolver uma proposta original de roupa no corpo Ara a partir da referência histórica (camada de linho, túnica de lã até o joelho, calças/pernas cobertas e calçado/ligaduras), apresentar preview e aguardar aprovação antes de modelar.
