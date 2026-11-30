@@ -81,3 +81,8 @@ body.first-person #crosshair { display:block; }
   #mobile-actions button { min-width:54px; min-height:42px; font-size:8px; }
   #map-wrap { width:112px; height:112px; bottom:calc(166px + env(safe-area-inset-bottom, 0px)); }
 }
+
+@media (pointer:coarse), (max-width:720px) {
+  #start .desktop-keyline { display:none; }
+  #start .mobile-keyline { display:block; color:#d7bd91; font-size:9px; }
+}
