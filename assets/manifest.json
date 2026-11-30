@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.2.0",
   "locality": "carvahall",
-  "policy": "Assets ambientais Tevy CC0 1.0 aprovados pelo usuário e referenciados por URLs HTTPS versionadas/pinned; os binários permanecem na origem Tevy e não são copiados para este repositório. A prévia original masculina Ara v0.18 continua pendente de aprovação visual e não está integrada. O runtime browser/WebGL e o visual desktop/mobile dos novos assets ainda precisam de QA humano.",
+  "policy": "Assets ambientais Tevy CC0 1.0 aprovados e referenciados por URLs HTTPS versionadas/pinned. A população inicial de 12 NPCs está integrada ao ELEA como proxies humanos cinza temporários, sem arte final aprovada; a prévia masculina Ara v0.18 continua pendente de aprovação e não está integrada. QA visual browser/WebGL e performance desktop/mobile ainda pendentes.",
   "approvedAssets": [
     {
       "id": "tevy-norway-spruce-v1",
