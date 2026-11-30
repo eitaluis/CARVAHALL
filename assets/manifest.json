@@ -1,66 +1,65 @@
 {
-  "schemaVersion": "1.1.0",
+  "schemaVersion": "1.2.0",
   "locality": "carvahall",
-  "policy": "Nenhum asset visual final foi integrado. O outfit masculino Red_Ilya foi autorizado exclusivamente para teste técnico isolado; o download oficial está pendente. O cenário atual permanece somente blockout técnico.",
+  "policy": "Direção de arquitetura procedural original aprovada pelo usuário em 2026-11-30. Nenhum modelo externo foi baixado ou integrado nesta etapa.",
   "approvedAssets": [],
+  "approvedProductionDirection": {
+    "id": "carvahall-low-log-houses",
+    "approvedOn": "2026-11-30",
+    "features": [
+      "casas térreas e baixas de toras",
+      "telhados baixos alternando palha e shingles",
+      "varandas largas de madeira",
+      "chaminés com fumaça",
+      "interiores integrados e exploráveis",
+      "forja, taverna e açougue com fachadas próprias"
+    ],
+    "status": "implemented-in-original-procedural-threejs-modules"
+  },
   "researchedCandidates": [
     {
       "id": "mint-wooden-log-cabin",
       "name": "Wooden Log Cabin",
       "source": "https://mint.gg/free-3d-models/wooden-log-cabin",
       "license": "CC0-1.0",
-      "status": "researched-and-previewed-not-approved",
-      "fit": "Exterior de toras e varanda; mesh estático único, sem interior/porta móvel confirmados."
+      "status": "researched-only-not-downloaded-or-integrated",
+      "fit": "Referência de forma e material de paredes de toras/varanda; GLB é um mesh estático e não comprova interior ou porta móvel."
+    },
+    {
+      "id": "innerscene-log-cabin-3x3",
+      "name": "Log cabin 3 x 3 m, apex roof",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/log-cabin-3-x-3-m-apex-roof-ed7532ac",
+      "license": "CC0",
+      "status": "researched-only-not-downloaded-or-integrated",
+      "fit": "Toras intertravadas, telhado shingle, porta e janelas; descrito como cabana genérica de jardim, não casa habitada pronta para Carvahall."
     },
     {
       "id": "tevy-timber-framed-house",
       "name": "Timber-Framed House",
       "source": "https://tevy.dev/models/timber-frame-house",
       "license": "CC0-1.0",
-      "status": "researched-and-previewed-not-approved",
-      "fit": "Interior caminhável e porta/venezianas móveis; dois pisos/enxaimel e taipa divergem das casas de toras baixas."
-    },
-    {
-      "id": "tevy-medieval-tavern",
-      "name": "Medieval Tavern",
-      "source": "https://tevy.dev/models/medieval-tavern",
-      "license": "CC0-1.0",
-      "status": "researched-and-previewed-not-approved",
-      "fit": "Taverna com interior e porta móvel; dois pisos e base de pedra exigem revisão visual."
-    },
-    {
-      "id": "tevy-blacksmith-forge",
-      "name": "Blacksmith Forge",
-      "source": "https://tevy.dev/models/blacksmith-forge",
-      "license": "CC0-1.0",
-      "status": "researched-and-previewed-not-approved",
-      "fit": "Fole/bigorna/estação de ofício com peças móveis; oficina aberta na frente, sem porta de acesso."
-    },
-    {
-      "id": "algumacoisaqq-medieval-village-kit",
-      "name": "Medieval Village & Dungeon Kit",
-      "source": "https://algumacoisaqq.itch.io/medieval-village-dungeon-kit",
-      "license": "CC0-1.0",
-      "status": "researched-rejected-as-primary-baseline",
-      "fit": "Kit grande/top-down, interiores feitos para recorte de paredes, inconsistência entre subkits e pacote pesado."
-    },
-    {
-      "id": "almsyone-low-poly-medieval-village",
-      "name": "Low Poly Medieval Village",
-      "source": "https://almsyone.itch.io/low-poly-medieval-village",
-      "license": "see-source-page",
-      "status": "researched-rejected-as-primary-baseline",
-      "fit": "Flat-shaded low-poly diverge da direção naturalista procurada."
+      "status": "researched-rejected-as-residential-baseline",
+      "fit": "Interior caminhável e partes móveis, mas dois pisos e enxaimel não correspondem ao perfil textual."
     }
   ],
-  "temporaryProxies": [
+  "proceduralModules": [
     {
-      "id": "carvahall-environment-blockout",
-      "source": "elea/modules/settlement.js",
-      "type": "procedural-primitive-geometry",
-      "status": "temporary-technical-blockout-only",
-      "license": "original project code",
-      "finalVisualApproval": false
+      "id": "carvahall-log-architecture",
+      "source": "elea/modules/architecture.js",
+      "status": "implemented-after-user-approval",
+      "license": "original project code"
+    },
+    {
+      "id": "palancar-landscape",
+      "source": "elea/modules/landscape.js",
+      "status": "implemented-as-production-interpretation",
+      "license": "original project code"
+    },
+    {
+      "id": "carvahall-materials",
+      "source": "elea/modules/materials.js",
+      "status": "procedural-textures-original",
+      "license": "original project code"
     }
   ],
   "excludedLegacySources": [
@@ -68,28 +67,5 @@
     "old ELLESMERA build",
     "old TRONJHEIM build",
     "all previous locality scenes, code, assets, screenshots and visual decisions"
-  ],
-  "authorizedTechnicalTests": [
-    {
-      "id": "red-ilya-medieval-peasant-outfit-male",
-      "name": "Medieval Peasant Outfit Free",
-      "creator": "Red_Ilya",
-      "source": "https://sketchfab.com/3d-models/medieval-peasant-outfit-free-e7aa183b848646558ceb3a3f449e344b",
-      "modelId": "e7aa183b848646558ceb3a3f449e344b",
-      "license": "CC-BY-4.0",
-      "licenseEvidence": "Sketchfab model page indexed with Creative Commons Attribution; verify license metadata inside the downloaded source package before any public release.",
-      "advertisedGeometry": {
-        "triangles": 14141,
-        "vertices": 7300,
-        "materials": 4,
-        "textureResolution": "2K"
-      },
-      "authorizedScope": "Download via official Sketchfab download and inspect/adapt only in an isolated technical test against the Ara human rig.",
-      "status": "authorized-download-pending",
-      "downloadAttempt": "Sketchfab page returned HTTP 403 to automated access in this session; execution environment has no outbound network. No scraper, viewer extraction, or third-party mirror used.",
-      "integration": "forbidden-until-separate-explicit-approval",
-      "finalVisualApproval": false,
-      "repositoryBinary": false
-    }
   ]
 }

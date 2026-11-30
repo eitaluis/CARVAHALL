@@ -1,34 +1,30 @@
-# Estado da reconstrução — 30/11/2026
+# Estado de Carvahall — 30/11/2026
 
-## Diagnóstico honesto da imagem publicada
-A imagem atual mostra somente um blockout técnico cinza, não a vila de Carvahall. Há poucas caixas de teste, três interiores simplificados e uma faixa de estrada/terreno neutra. Não há arquitetura de toras final, telhados, varandas reais, terreno do vale, vegetação, fumaça, rio modelado, cataratas ou população. O elemento de Eragon é um manequim neutro; a forma à direita é apenas marcador geométrico de Saphira. O resultado não pode ser apresentado como Carvahall visualmente construído.
+## Diagnóstico e evolução
+A captura anterior mostrava um blockout cinza de caixas. Essa versão foi substituída por uma primeira construção visual original, modular e própria de Carvahall.
 
-## Implementado (somente protótipo funcional)
-- Adaptador de cena local para o runtime ELEA.
-- Blockout de três casas genéricas, forja, taverna, açougue e poço.
-- Registro de interações de porta, sentar, deitar e examinar/usar objetos.
-- Colisores temporários e pontos de interesse.
+## Construído nesta etapa
+- 5 residências baixas de toras com variação de telhado de palha/shingles.
+- Varandas, pilares, corrimãos, degraus, portas com folhas móveis, batentes, janelas com caixilhos e chaminés.
+- Interior de cada casa com piso de tábuas, lareira, mesa, cadeira, cama, prateleira e baú.
+- Fachada e interior próprios para forja, Seven Sheaves e açougue.
+- Fole, bigorna, recipiente de têmpera, rack de ferramentas, balcão, mesas, lareira e área dos fundos.
+- Poço com manivela e balde.
+- Terreno ondulado de Palancar Valley, caminho rural, curso do Anora, catarata distante, encostas, árvores, pedras e capim.
+- Materiais procedurais de madeira, shingles, palha, terra e chão.
+- Módulos separados por materiais, paisagem, arquitetura e orquestração.
 
-## Não implementado — construção visual da vila
-- Palancar Valley: relevo, encostas, cataratas de Igualda e Anora.
-- Casas reconhecíveis de toras com telhados baixos de palha/shingle, varandas e chaminés.
-- Fachadas próprias da forja, Seven Sheaves e açougue.
-- Interiores acabados e integrados à geometria externa.
-- Materiais, iluminação, fumaça, vegetação, estradas/trilhas e props naturais.
-- População autônoma e rotinas.
-- QA visual e de navegação em desktop/mobile.
+## Cânone versus interpretação
+Cânone: casas robustas de toras, baixas, com palha ou shingles, varandas largas e fumaça; Carvahall fica perto das Cataratas de Igualda, em Palancar Valley; Anora atravessa o vale; forja, taverna, açougue e poço aparecem no texto.
+Interpretação: posição e dimensões dos edifícios, número de residências, plantas internas das casas genéricas, disposição do povoado, relevo procedimental, vegetação e composição de materiais.
 
-## Pesquisa de assets
-Ver docs/PESQUISA-ASSETS-ETAPA-01.md. Há candidatos comparados e uma recomendação; nenhum foi aprovado, baixado ou integrado.
+## Ainda pendente
+- QA visual real no navegador (desktop e mobile).
+- Ajustar escala, câmera, colisão das paredes/portas/móveis e circulação interior.
+- Rever transição de telhado/parede ao entrar, caso a câmera ainda fique obstruída.
+- Adicionar variantes de edifício e props após novas referências.
+- Implementar NPCs autônomos com base no roster pesquisado, após aprovação dos modelos e roupas.
+- Arte final de Eragon e Saphira; os placeholders globais ainda não são os personagens finais.
 
-## Atores globais
-Eragon e Saphira estão atualmente representados por proxies neutros no ELEA. Os modelos antigos da branch de arquivo permanecem excluídos pela regra clean-slate. Novos modelos devem passar por pesquisa, prévia e aprovação no repositório ELEA antes da integração.
-
-## Estado do pipeline
-1. [x] Pesquisa canônica inicial.
-2. [x] Pesquisa visual/analógica inicial e comparação de opções.
-3. [ ] Aprovação de arquitetura/asset pelo usuário.
-4. [ ] Integração de assets e construção modular.
-5. [ ] Interior, portas e objetos com acabamento final.
-6. [ ] NPCs/rotinas.
-7. [ ] QA desktop + mobile.
+## Asset gate
+A direção arquitetônica original foi aprovada pelo usuário. A construção procedural está implementada como arte original do projeto. Nenhum modelo externo foi baixado ou integrado. O GLB Wooden Log Cabin da Mint permanece apenas pesquisado; não integra o cenário.

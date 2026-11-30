@@ -1,28 +1,27 @@
-# CARVAHALL — reconstrução ELEA
+# CARVAHALL — reconstrução original para ELEA
 
-Esta é a nova produção de Carvahall, construída do zero para o mundo explorável ELEA. O conteúdo antigo permanece somente na branch histórica legacy-archive e não é dependência, referência visual aprovada ou fonte de código/assets.
+Carvahall está sendo reconstruída do zero como localidade independente de ELEA. A branch histórica \`legacy-archive\` fica fora da produção.
 
-## Estado atual
+## Primeira construção visual
 
-- Cena 3D modular integrada pelo contrato ELEA.
-- Blockout técnico para testar circulação externa/interna e interações.
-- Três casas de teste, forja, Seven Sheaves, açougue e poço em geometria temporária.
-- Abrir portas, sentar, deitar e interagir com objetos via sistema global ELEA.
-- A vila visual ainda não foi construída. A captura atual mostra apenas volumes cinza de teste.
-- Nenhum asset visual final foi aprovado, baixado ou integrado.
+- Cinco casas residenciais construídas com módulos de toras, aberturas reais de porta, janelas, telhados baixos, varandas e chaminés com fumaça.
+- Mistura de telhados de palha e shingles.
+- Forja de Horst, Seven Sheaves e açougue de Sloan com fachadas identificáveis e interiores contextualizados.
+- Poço de Fisk com manivela e balde.
+- Palancar Valley: chão de vale, estrada de terra, Anora, catarata distante, encostas, árvores de borda, pedras e vegetação esparsa.
+- Interações registradas no runtime global ELEA: abrir porta, sentar, deitar e examinar/usar objetos.
+- Telhado da construção ativa é ocultado durante a entrada para permitir visualizar o interior.
 
-## Pesquisa e documentos
+## Separação de responsabilidades
 
-- docs/CANONE.md: fatos do livro versus inferência.
-- docs/PESQUISA-ASSETS-ETAPA-01.md: comparação de assets reais, licenças, limites e recomendação.
-- docs/INTERACOES.md: comportamento interativo solicitado.
-- docs/POPULACAO-NPCS.md: pesquisa de população e rotina.
-- assets/manifest.json: estado e proveniência de assets.
+- ELEA mantém player, companion, câmera, input, colisão global, interações e HUD.
+- Este repositório mantém apenas a paisagem, arquitetura, interiores, materiais locais, objetos, colisores e pontos de interesse.
+- Módulos separados: \`materials.js\`, \`landscape.js\`, \`architecture.js\`, \`settlement.js\`.
 
-## Fonte de runtime
+## Cânone e interpretação
 
-O núcleo compartilhado vive em https://github.com/eitaluis/ELEA. Esta localidade não implementa um segundo personagem, câmera, controlador ou sistema de interação.
+O livro sustenta casas robustas de toras, telhados baixos (palha ou shingles), varandas largas, fumaça de chaminés, povoado remoto, Anora a oeste, forja, taverna, açougue e poço. A posição exata das construções, dimensão dos cômodos, distribuição de móveis, detalhes de portas/janelas, paisagem tridimensional e composição de materiais são interpretação de produção, não coordenadas ou plantas canônicas.
 
-## Regra de produção
+## Estado
 
-Toda casa precisa ter estrutura externa e interior explorável integrados: porta e colisores precisam corresponder à abertura real; o teto deve ser ocultável/cortado quando necessário sem remover o interior. Qualquer asset ou design final segue o gate de pesquisa, prévia e aprovação da SKILL ALAGAESIA.
+Esta é a primeira versão visual construída por geometria modular original em Three.js. Ainda requer abertura real em navegador, inspeção de escala, QA de colisões, teste desktop/mobile e revisão visual. Eragon e Saphira permanecem placeholders temporários do runtime central.
