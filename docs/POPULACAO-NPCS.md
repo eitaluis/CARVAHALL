@@ -1,0 +1,84 @@
+# População de Carvahall — pesquisa e proposta
+
+**Estado:** pesquisa narrativa inicial documentada; roster ainda não integrado. Nenhum modelo, roupa, ferramenta ou animação final de NPC está aprovado.
+
+## 1. Recorte temporal
+
+A primeira população deve representar **Carvahall no cotidiano do primeiro romance, antes da crise dos Ra'zac**. Não misturar nesse conjunto pessoas, tarefas ou condições que só aparecem depois, durante os acontecimentos de *Eldest*, a defesa da vila ou o êxodo.
+
+A história altera o povoado. Um período posterior deve virar uma variante própria (por exemplo, `carvahall-eldest-before-exodus`), com elenco, disponibilidade, vestuário e rotinas revistos a partir daquele livro. O runtime é o mesmo; os dados locais mudam.
+
+A fazenda de Garrow fica distante de Carvahall e não deve ser representada como parte do núcleo da vila.
+
+## 2. Pessoas e fatos sustentados pela fonte
+
+| Pessoa/grupo | Cânone confirmado | Limite |
+|---|---|---|
+| Horst | Ferreiro de Carvahall; marido de Elain; pai de Albriech e Baldor. Trabalha com metal, recebe encomendas e intervém no açougue quando Sloan se recusa a vender carne. | A coreografia exata de golpes, ferramentas e tempos é inferência. |
+| Albriech e Baldor | Filhos de Horst; aparecem ligados à família e à forja em acontecimentos narrados. | Não atribuir turnos ou tarefas exatas a cada filho sem passagem específica. |
+| Sloan | Açougueiro. No primeiro romance aparece atrás do balcão, limpando-o com um pano; usa avental manchado e carrega facas. É viúvo e pai de Katrina. | Não caricaturar o corpo/rosto além da descrição nem modernizar o açougue. |
+| Katrina | Filha de Sloan; jovem de dezesseis anos no episódio do açougue; aparece na cena e participa do conflito. | Não transformá-la automaticamente em funcionária da loja. |
+| Morn | Taverneiro de Carvahall; a taverna é Seven Sheaves. | Servir, limpar balcão e atender clientes são inferências funcionais, não coreografias descritas em detalhe. |
+| Gertrude | Curandeira da vila; é chamada para cuidar de Garrow depois do ataque dos Ra'zac. | Preparar remédios e cuidar de pequenos ferimentos são inferências; não antecipar o tratamento de Garrow/Eragon para antes do incidente. |
+| Gedric | Ligado ao curtume e às tinas de curtimento nos arredores da vila; há peles e um espaço de trabalho na periferia. | O processo exato e os gestos de trabalho precisam de referência e animação interpretativa. |
+| Elain | Esposa de Horst e mãe de Albriech/Baldor; material oficial complementar destaca pão e habilidade culinária. | Preparar comida em casa é compatível; não colocá-la como comerciante ou trabalhadora da forja. |
+| Moradores anônimos | Carvahall é uma comunidade rural com casas, estabelecimentos e relações cotidianas. | Quantidade, idade, corpo, rosto, roupas e micro-rotinas dos anônimos são decisões de produção. |
+
+## 3. Habitantes de outros períodos
+
+Não inserir automaticamente na primeira população:
+
+- **Quimby e Birgit:** o material oficial descreve Quimby como agricultor/cervejeiro e Birgit como esposa. São referências importantes em *Eldest*; usar apenas na variante temporal correspondente.
+- **Nolfavrell, Loring, Fisk e outros moradores citados em *Eldest*:** incluir conforme o momento narrativo e a necessidade da cena; não antecipar acontecimentos.
+- **Trincheiras, paliçada, acampamentos, evacuação e movimentação de refugiados:** pertencem a eventos posteriores, não à ambientação cotidiana permanente do primeiro livro.
+
+## 4. Exemplo do jogador versus cânone
+
+Cortar madeira pode ser plausível numa região rural, mas a pesquisa não identificou uma profissão geral de lenhador em Carvahall no recorte inicial. Em *Eldest*, Roran corta madeira para reconstruir a propriedade de Garrow, fora do povoado. Portanto, não apresentar um lenhador no centro como fato canônico. Carregar lenha ou preparar madeira em casa/oficina pode entrar como inferência doméstica, depois de referência visual e aprovação.
+
+## 5. Rotinas ambientais propostas — ainda não integradas
+
+| Local | Pessoa/função | Ação proposta | Classificação |
+|---|---|---|---|
+| Forja | Horst | Trabalhar junto à bigorna/forja, manipular ferramentas e fazer pausas | Profissão canônica; sequência corporal inferida |
+| Forja | Albriech/Baldor | Ajudar com peças, ferramentas ou transporte quando o recorte temporal justificar | Inferência funcional; validar presença/atividade no capítulo |
+| Açougue | Sloan | Limpar balcão, preparar embrulhos e atender o espaço de trabalho | Balcão e limpeza são textuais; microações adicionais inferidas |
+| Seven Sheaves | Morn | Atender no balcão e circular entre balcão e salão | Taverneiro confirmado; ação específica inferida |
+| Seven Sheaves | Moradores | Entrar, sair, sentar e conversar em momentos diferentes | Vida social compatível; rotas/horários são interpretação |
+| Curtume periférico | Gedric | Trabalhar próximo às tinas/peles e transportar material no pátio | Profissão/local sustentados; coreografia inferida |
+| Casa de Horst | Elain | Preparar pão/comida e mover-se entre cozinha e mesa | Habilidade culinária em fonte complementar; coreografia inferida |
+| Ruas/varandas | Moradores anônimos | Circular entre casa, comércio e pontos de trabalho | Ambientação interpretativa ajustada à escala rural |
+
+Rotas, pausas, velocidades, horários e posições são dados de produção. Não existem coordenadas métricas canônicas para cada NPC ou edifício.
+
+## 6. Variedade humana
+
+A população deve ter leitura de comunidade, não de clones: homens e mulheres, jovens/adultos/idosos, alturas e proporções distintas, corpos magros/médios/robustos/pesados, rostos, cabelos, barbas e tons de pele variados. Roupas de trabalho, capas, aventais, túnicas, saias/vestidos, botas e camadas precisam parecer coerentes com a cultura, os recursos e o clima.
+
+Traços físicos dos personagens nomeados só serão fixados quando sustentados pela fonte. A diversidade de moradores anônimos é interpretação de produção.
+
+## 7. Candidato técnico de personagem — Ara 3D
+
+Ara 3D Gen é o candidato inicial por oferecer corpos personalizáveis, rig, exportação GLB e animações prontas. A biblioteca oficial lista 65 personagens prontos, com perfis de corpo atlético, pesado, idoso e adolescente; a documentação inclui controles de idade, gênero, altura, peso, cabelo, barba e roupa.
+
+**Limitação visual:** o catálogo de roupas deve ser verificado. Não presumir que uma túnica ou peça contemporânea seja automaticamente adequada a Carvahall. Pode ser necessário pesquisar vestuário histórico apropriado e criar/adaptar roupa somente após aprovação.
+
+**Limitação de animação:** a biblioteca consultada lista Idle, Walk, Run, Talk with gestures, Sweep, Carry, Pick up/Put down e ações gerais. Não foi encontrada nessa lista animação específica de ferreiro golpeando bigorna, açougueiro cortando carne ou curtidor trabalhando nas peles. Essas ações exigirão clipes próprios ou coreografia aprovada; não mascarar um gesto genérico como tarefa de ofício.
+
+**Gate:** Ara é candidato, não escolha aprovada. Apresentar prévias reais de perfis masculinos/femininos, jovem/idoso e corpos variados; verificar roupa, rig, escala, licença, custo mobile e compatibilidade antes de gerar/integrar modelos.
+
+## 8. Sem interação direta com Eragon ou Saphira
+
+O escopo desta etapa é população ambiental. NPCs podem usar o lugar e, quando sustentado pela rotina local, conversar entre si. Não adicionar conversa com o jogador, missões, comércio controlado, seguir Eragon, reagir a Eragon/Saphira, combate ou ações contextuais entre jogador e NPC.
+
+## 9. Fontes para validação
+
+- Christopher Paolini, *Eragon*, amostra oficial Penguin com a cena do açougue, descrição de Sloan, balcão e limpeza: https://cdn.penguin.co.uk/dam-assets/books/9780241681510/9780241681510-sample.pdf
+- Christopher Paolini, Encyclopedia Alagaësia — Horst: https://www.paolini.net/2016/05/03/encyclopedia-alagaesia-horst/
+- Christopher Paolini, Encyclopedia Alagaësia — Birgit: https://www.paolini.net/2016/07/06/encyclopedia-alagaesia-birgit/
+- Christopher Paolini, artigo que identifica Morn como taverneiro de Carvahall: https://www.paolini.net/2015/01/23/nods-inheritance-cycle/
+- Christopher Paolini, Teachers Guide — pão de Elain e sua habilidade culinária: https://www.paolini.net/wp-content/uploads/2016/07/Teachers-Guide-Final.pdf
+- Ara 3D Gen, personagens e corpos: https://ara3dgen.com/characters/ e https://ara3dgen.com/docs/characters/
+- Ara 3D Gen, animações e content packs: https://ara3dgen.com/docs/animations/
+
+As fontes auxiliares oficiais confirmam identidades e contextos; o romance e seu período continuam determinando quais habitantes e rotinas estão ativos.
