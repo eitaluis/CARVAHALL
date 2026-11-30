@@ -198,14 +198,14 @@ try {
     throw new Error("Mobile: interface/controles táteis não foram ativados: " + JSON.stringify(controlsVisible));
   }
   const pad = await mobilePage.locator("#move-pad").boundingBox();
-  const beforeMove = await mobilePage.evaluate(() => window.CARVAHALL_ERAGON_POSITION.clone());
+  const beforeMove = await mobilePage.evaluate(() => { const p = window.CARVAHALL_ERAGON_POSITION; return {x:p.x,y:p.y,z:p.z}; });
   await mobilePage.mouse.move(pad.x + pad.width / 2, pad.y + pad.height / 2);
   await mobilePage.mouse.down();
   await mobilePage.mouse.move(pad.x + pad.width / 2, pad.y + pad.height / 2 - 34, { steps: 5 });
   await mobilePage.waitForTimeout(650);
   await mobilePage.mouse.up();
-  const afterMove = await mobilePage.evaluate(() => window.CARVAHALL_ERAGON_POSITION.clone());
-  if (beforeMove.distanceTo(afterMove) < 0.15) {
+  const afterMove = await mobilePage.evaluate(() => { const p = window.CARVAHALL_ERAGON_POSITION; return {x:p.x,y:p.y,z:p.z}; });
+  if (Math.hypot(afterMove.x-beforeMove.x, afterMove.y-beforeMove.y, afterMove.z-beforeMove.z) < 0.15) {
     throw new Error("Mobile: o direcional não movimentou Eragon.");
   }
   const beforeLook = await mobilePage.evaluate(() => window.CARVAHALL_TOUCH_DIAGNOSTICS().cameraYaw);
