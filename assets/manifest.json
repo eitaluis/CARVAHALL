@@ -72,6 +72,9 @@
         "orm-1k.ktx2"
       ],
       "files": [
+        "https://tevy.dev/materials/meadow-ground/v1/color-2k.ktx2",
+        "https://tevy.dev/materials/meadow-ground/v1/normal-2k.ktx2",
+        "https://tevy.dev/materials/meadow-ground/v1/orm-2k.ktx2",
         "https://tevy.dev/materials/meadow-ground/v1/color-1k.ktx2",
         "https://tevy.dev/materials/meadow-ground/v1/normal-1k.ktx2",
         "https://tevy.dev/materials/meadow-ground/v1/orm-1k.ktx2"
@@ -97,6 +100,9 @@
         "orm-1k.ktx2"
       ],
       "files": [
+        "https://tevy.dev/materials/forest-floor/v1/color-2k.ktx2",
+        "https://tevy.dev/materials/forest-floor/v1/normal-2k.ktx2",
+        "https://tevy.dev/materials/forest-floor/v1/orm-2k.ktx2",
         "https://tevy.dev/materials/forest-floor/v1/color-1k.ktx2",
         "https://tevy.dev/materials/forest-floor/v1/normal-1k.ktx2",
         "https://tevy.dev/materials/forest-floor/v1/orm-1k.ktx2"
@@ -172,7 +178,10 @@
       "files": [
         "https://tevy.dev/materials/dirt-road/v1/color-2k.ktx2",
         "https://tevy.dev/materials/dirt-road/v1/normal-2k.ktx2",
-        "https://tevy.dev/materials/dirt-road/v1/orm-2k.ktx2"
+        "https://tevy.dev/materials/dirt-road/v1/orm-2k.ktx2",
+        "https://tevy.dev/materials/dirt-road/v1/color-1k.ktx2",
+        "https://tevy.dev/materials/dirt-road/v1/normal-1k.ktx2",
+        "https://tevy.dev/materials/dirt-road/v1/orm-1k.ktx2"
       ],
       "status": "approved-integrated-pbr-road",
       "integration": "Road ribbon UVs repeat in 4 m world-space intervals; two darker wheel tracks and grassy center strip replace the previous single-color procedural brown material.",
