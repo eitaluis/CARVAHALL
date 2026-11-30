@@ -625,3 +625,20 @@ Essas associações escolhem um modelo humano de produção para aparecer no jog
 **Prioridade de produção (não contagem canônica):** cavalos, galinhas, ovelhas/cabras e cervos, depois vacas/burros; distribuir por habitat e propriedades efetivamente construídas. Não transferir Birka e Brugh para a rua como residentes; se a fazenda ainda não estiver implementada, manter esses indivíduos pendentes. Locais, densidade, quantidades e rotinas são interpretação de produção e dependem da geometria atual e aprovação visual. A fauna deve permanecer autônoma, sem mecânicas adicionais de interação com o jogador.
 
 O roster atual em `elea/npc-population.js` tem 12 humanos e maxActors:12. Não acrescentar espécies ao catálogo humanoide sem extensão prévia do motor global; não substituir moradores. A localidade fornece dados/zonas e evidências; ELEA executa. **Estado:** pesquisado e documentado, não integrado; seleção de modelos e aprovação visual pendentes.
+
+
+### Fauna — seleção aprovada para validação técnica
+
+O usuário aprovou a coleção Rigged Animals (cinco candidatos) para a primeira etapa de validação técnica e visual. Fonte: https://models.codelove.in/models/collection/rigged-animals/ ; licença publicada: https://models.codelove.in/license/ (MIT; preservar aviso de copyright e texto da licença).
+
+| Modelo | Triângulos declarados | Ossos declarados | Altura declarada (m) | População proposta |
+|---|---:|---:|---:|---:|
+| horse-brown-01 | 3272 | 39 | 2.04 | 3 |
+| bird-chicken-brown-01 | 1658 | 28 | 0.41 | 8 |
+| sheep-white-01 | 2186 | 30 | 1.03 | 6 |
+| goat-brown-01 | 2536 | 32 | 0.90 | 4 |
+| deer-roe-tabby-01 | 2286 | 31 | 0.91 | 5 |
+
+Quantidades propostas de produção, não canônicas; distribuir por habitat, validar área realmente existente, preservar os 12 humanos. Cada página original é acessível em https://models.codelove.in/models/<modelo>/ . Os cinco GLBs são anunciados com rig, um material e duas texturas WebP 1024; clipes animais não são confirmados pelo catálogo. A licença individual e autoria exigem leitura dos GLBs/ZIP e avisos originais.
+
+**Bloqueio desta sessão:** tentativa de baixar o GLB do cavalo pelo URL fornecido pelo catálogo falhou (DNS no ambiente de execução; download alternativo também falhou). Sem bytes disponíveis, não foi possível inspecionar rig, clipes, escala, materiais, licença embutida ou renderizar. Não confundir aprovação de candidato com integração ou QA. Nenhum animal adicionado ao runtime ou cena. Próxima ação: obter o ZIP original com licença e analisar os cinco GLBs antes de adaptar o motor compartilhado; se faltarem clipes, validar rig e criar animações específicas para cada espécie, sem deslocamento de malha rígida. Não alterar câmera, humanos ou roupas nesta tarefa.
