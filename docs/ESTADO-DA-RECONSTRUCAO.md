@@ -23,16 +23,17 @@ Interpretação: posição e dimensões dos edifícios, número de residências,
 - Ajustar escala, câmera, colisão das paredes/portas/móveis e circulação interior.
 - Rever transição de telhado/parede ao entrar, caso a câmera ainda fique obstruída.
 - Adicionar variantes de edifício e props após novas referências.
-- Implementar NPCs autônomos com base no roster pesquisado, após aprovação dos modelos e roupas.
+- Testar e ajustar o roster autônomo de Carvahall já exposto ao runtime global ELEA; os corpos atuais são proxies cinza temporários e aguardam assets/aprovação visual.
 - Arte final de Eragon e Saphira; os placeholders globais ainda não são os personagens finais.
 
 ## Asset gate
-A direção arquitetônica original foi aprovada pelo usuário. A construção procedural está implementada como arte original do projeto. Nenhum modelo externo foi baixado ou integrado. O GLB Wooden Log Cabin da Mint permanece apenas pesquisado; não integra o cenário.
+A direção arquitetônica original foi aprovada pelo usuário. A construção procedural continua sendo original. Cinco assets ambientais Tevy CC0 foram aprovados e integrados por URLs HTTPS versionadas/pinned; os binários permanecem hospedados na origem e não foram copiados para o repositório. O GLB Wooden Log Cabin da Mint permanece apenas pesquisado; não integra o cenário.
 
 
 ## Atualização — terreno irregular e assets ambientais (30/11/2026)
 
 ### Implementado no código
+- A população do primeiro livro foi exposta em `npcPopulation` e conectada ao runtime autônomo compartilhado de ELEA. Horst, Albriech, Baldor, Sloan, Katrina, Morn, Gertrude, Elain, Gedric e moradores anônimos usam rotas locais; a aparência atual continua em proxies técnicos cinza.
 - O heightfield de Palancar foi ampliado para 280 × 320 m e recebeu ondulações de múltiplas frequências, lombadas suaves, depressões e elevação progressiva nas bordas.
 - O leito do Anora recebe uma depressão longitudinal; a estrada e o curso d'água continuam acompanhando a amostragem do relevo.
 - Casas, pisos, paredes, telhados, portas, chaminés, fole, poço, assentos, camas e âncoras/pontos de interação passaram a receber a elevação local.
