@@ -521,24 +521,50 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
   }
 
   function addButcherInterior(x, z) {
-    box("sloan-fireplace-stone", x - 2.7, 0.98, z - 2.55, 1.5, 1.95, 0.75, materials.stone);
-    box("sloan-fireplace-opening", x - 2.7, 0.62, z - 2.13, 0.9, 0.75, 0.08, materials.stoneDark);
-    box("sloan-shop-counter", x + 2.55, 0.68, z - 2.65, 3.6, 1.28, 0.78, materials.plank);
-    box("sloan-counter-top", x + 2.55, 1.34, z - 2.65, 3.7, 0.14, 0.92, materials.darkWood);
-    box("sloan-backroom-partition", x - 0.2, 1.2, z - 0.35, 0.18, 2.4, 3.4, materials.darkWood);
-    box("sloan-backroom-doorway-header", x - 0.2, 2.28, z + 1.18, 0.18, 0.22, 1.05, materials.wood);
-    // Straw scattered on the floor; instances are light flat tufts.
+    // Customer room occupies the front half; the working/back room remains reachable through a real opening.
+    box("sloan-fireplace-stone", x - 2.65, 0.98, z + 0.65, 1.5, 1.95, 0.75, materials.stone);
+    box("sloan-fireplace-opening", x - 2.65, 0.62, z + 1.07, 0.9, 0.75, 0.08, materials.stoneDark);
+    box("sloan-shop-counter", x + 2.45, 0.68, z + 0.75, 3.45, 1.28, 0.78, materials.plank);
+    box("sloan-counter-top", x + 2.45, 1.34, z + 0.75, 3.58, 0.14, 0.92, materials.darkWood);
+
+    const partitionZ = z - 0.9;
+    const partitionDoorWidth = 1.2;
+    const partitionDoorX = x + 0.35;
+    const wallLeft = x - 4.1;
+    const wallRight = x + 4.1;
+    const doorLeft = partitionDoorX - partitionDoorWidth / 2;
+    const doorRight = partitionDoorX + partitionDoorWidth / 2;
+    const leftLength = doorLeft - wallLeft;
+    const rightLength = wallRight - doorRight;
+    box("sloan-backroom-partition-left", wallLeft + leftLength / 2, 1.2, partitionZ,
+      leftLength, 2.4, 0.18, materials.darkWood);
+    box("sloan-backroom-partition-right", doorRight + rightLength / 2, 1.2, partitionZ,
+      rightLength, 2.4, 0.18, materials.darkWood);
+    box("sloan-backroom-doorway-header", partitionDoorX, 2.34, partitionZ,
+      partitionDoorWidth, 0.18, 0.2, materials.wood);
+    addBoxCollider("sloan-backroom-partition-left-collider", wallLeft + leftLength / 2, partitionZ, leftLength, 0.28);
+    addBoxCollider("sloan-backroom-partition-right-collider", doorRight + rightLength / 2, partitionZ, rightLength, 0.28);
+
+    box("sloan-backroom-worktable", x + 1.7, 0.72, z - 2.55, 2.0, 0.16, 0.95, materials.plank);
+    box("sloan-backroom-wrapping-shelf", x - 2.45, 1.42, z - 2.55, 1.4, 0.14, 0.35, materials.darkWood);
+
+    // Straw is scattered through the customer room, leaving the rear work surface clear.
     for (let i = 0; i < 28; i++) {
       const straw = box("sloan-floor-straw-" + i,
         x - 3.1 + Math.random() * 6.0, 0.18 + Math.random() * 0.025,
-        z - 3.0 + Math.random() * 5.5, 0.34 + Math.random() * 0.24, 0.018, 0.025,
+        z - 0.5 + Math.random() * 3.8, 0.34 + Math.random() * 0.24, 0.018, 0.025,
         materials.strawFloor);
       straw.rotation.y = Math.random() * Math.PI;
     }
     interactables.push({
       id: "sloan-counter-inspect", action: "inspect", label: "Examinar balcão", shortLabel: "BALCÃO",
-      prompt: "Examinar o balcão · E", position: new THREE.Vector3(x + 2.55, 0, z - 1.8), maxDistance: 2.1,
+      prompt: "Examinar o balcão · E", position: new THREE.Vector3(x + 2.45, 0, z + 1.4), maxDistance: 2.1,
       onInteract() { notify("O açougue de Sloan tem salão aquecido, balcão e cômodo dos fundos, conforme a descrição do primeiro livro."); return true; }
+    });
+    interactables.push({
+      id: "sloan-backroom-inspect", action: "inspect", label: "Examinar área de preparo", shortLabel: "PREPARO",
+      prompt: "Examinar a área de preparo · E", position: new THREE.Vector3(x + 1.7, 0, z - 1.9), maxDistance: 2.0,
+      onInteract() { notify("Área dos fundos para cortar e embrulhar a carne, conforme a cena do açougue no primeiro livro."); return true; }
     });
   }
 
