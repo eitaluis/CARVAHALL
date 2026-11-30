@@ -40,7 +40,8 @@ export function buildCarvahallLandscape(THREE, root, materials) {
     for (let ix = 0; ix <= nx; ix++) {
       const x = (ix / nx - 0.5) * width;
       positions.push(x, heightAt(x, z), z);
-      uvs.push(ix / nx * 8, iz / nz * 10);
+      // Meadow Ground is authored at 2 m per repeat: UVs represent actual world metres.
+      uvs.push((x + width / 2) / 2, (z + depth / 2) / 2);
     }
   }
   for (let iz = 0; iz < nz; iz++) {
@@ -60,7 +61,7 @@ export function buildCarvahallLandscape(THREE, root, materials) {
   groundGeo.computeVertexNormals();
   const groundMesh = addMesh("Palancar-valley-ground · rolling heightfield", groundGeo, materials.terrain);
 
-  function ribbon(name, points, ribbonWidth, material, lift = 0.11) {
+  function ribbon(name, points, ribbonWidth, material, lift = 0.11, longitudinalRepeats = 7) {
     const verts = [], tex = [], faces = [];
     for (let i = 0; i < points.length; i++) {
       const p = points[i];
@@ -74,7 +75,7 @@ export function buildCarvahallLandscape(THREE, root, materials) {
       const y = heightAt(p.x, p.z) + lift;
       verts.push(p.x + nx * w * 0.5, y, p.z + nz * w * 0.5);
       verts.push(p.x - nx * w * 0.5, y, p.z - nz * w * 0.5);
-      tex.push(0, i / (points.length - 1) * 7, 1, i / (points.length - 1) * 7);
+      tex.push(0, i / (points.length - 1) * longitudinalRepeats, 1, i / (points.length - 1) * longitudinalRepeats);
       if (i < points.length - 1) {
         const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
         faces.push(a, c, b, b, c, d);
@@ -102,7 +103,7 @@ export function buildCarvahallLandscape(THREE, root, materials) {
     const x = 1.5 + 2.2 * Math.sin(i * 0.09) + 0.8 * Math.sin(i * 0.24);
     roadPoints.push({ x, z });
   }
-  ribbon("Rural-road-through-Carvahall", roadPoints, 5.1, materials.dirt, 0.16);
+  const roadMesh = ribbon("Rural-road-through-Carvahall", roadPoints, 5.1, materials.dirt, 0.16, 48);
 
   // Igualda Falls: a narrow distant cascade over a broken slate escarpment.
   const cliffL = addMesh("Igualda-west-cliff", new THREE.DodecahedronGeometry(1, 1), materials.mountain,
@@ -226,6 +227,9 @@ export function buildCarvahallLandscape(THREE, root, materials) {
     groundMesh,
     setGroundMaterial(material) {
       if (material) groundMesh.material = material;
+    },
+    setRoadMaterial(material) {
+      if (material) roadMesh.material = material;
     },
     disableFallbackVegetation() {
       root.remove(trunks, crowns, grass);
