@@ -9,7 +9,7 @@ export async function createEleaScene(context) {
   const root = new THREE.Group();
   root.name = "Carvahall · vila modular original";
   worldRoot.add(root);
-  const local = await buildCarvahallBlockout(THREE, root, context.notify || (() => {}), context.renderer || null, context.onProgress || (() => {}));
+  const local = await buildCarvahallBlockout(THREE, root, context.notify || (() => {}), context.renderer || null, context.onProgress || (() => {}), worldRoot);
 
   return {
     id: "carvahall",
@@ -22,6 +22,7 @@ export async function createEleaScene(context) {
     portals: [],
     spawnPoints: [{ id: "south-village-entry", position: [0, local.heightAt(0, 60), 60], yaw: Math.PI }],
     heightAt: local.heightAt,
+    assetStatus: local.assetStatus,
     npcPopulation: CARVAHALL_NPC_POPULATION,
     update: local.update,
     dispose() {
