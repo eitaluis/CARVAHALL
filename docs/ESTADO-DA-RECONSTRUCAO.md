@@ -87,3 +87,11 @@ As ondulações, alturas e depressões são interpretação de produção para d
 - [ ] Testar material da estrada, transição da floresta, FPS, memória e estabilidade em desktop/mobile.
 
 **Importante:** os módulos foram atualizados e os endereços dos assets conferidos nas páginas oficiais do fornecedor; não foi possível executar a cena WebGL nesta sessão. Não marcar o acabamento visual como aprovado antes do QA no navegador.
+
+
+## Acabamento de outono tardio — 30/11/2026
+- [x] Reconfirmado o recorte anterior à primeira nevasca em *Eragon*, capítulos Palancar Valley e Dragon Tales.
+- [x] Implementado perfil local de luz, exposição e névoa para consumo pelo ELEA e recoloração seletiva dos materiais de campo/capim existentes. Mantidos modelos, densidade, UVs, PBR, alfa, LODs, NPCs, arquitetura e interações.
+- [ ] Inspecionar no navegador o resultado, inclusive compilação do shader e coerência com o céu JPEG existente. Não é HDRI de iluminação.
+- [ ] Geada visível, rochas/ardósia, cascata e rio Anora animados, novo HDRI e solos extras: seleção específica de assets/design e integração pendentes.
+- [ ] QA desktop/mobile e aprovação visual do resultado.

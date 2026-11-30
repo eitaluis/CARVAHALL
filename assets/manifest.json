@@ -645,6 +645,12 @@
       "source": "elea/modules/natural-assets.js",
       "status": "implemented-pinned-cc0-remote-assets-with-lod-and-fallback",
       "license": "original project code"
+    },
+    {
+      "id": "carvahall-late-autumn-profile",
+      "source": "elea/modules/autumn.js",
+      "status": "code-integrated-pending-browser-qa",
+      "license": "original project code"
     }
   ],
   "excludedLegacySources": [
@@ -810,12 +816,20 @@
       "sky": "Scattered Cumulus 2K Ultra HDR panorama used as an equirectangular background via Three.js r160 TextureLoader. The loader reads the ordinary JPEG base layer; HDR gain-map decoding is not claimed.",
       "horizon": "Six LOD1 Forested Mountain Ridge segments form a continuous distant horizon around the valley.",
       "fog": {
-        "color": "#b4c9d5",
-        "near": 1350,
-        "far": 5600
+        "color": "#b8c2c7",
+        "near": 110,
+        "far": 3500
       },
       "cameraFar": 7200,
-      "lighting": "Blue-sky hemisphere, warm midday directional sun at approximately 45° elevation, and distant blue atmospheric fog."
+      "lighting": "Local late-autumn profile (ELEA runtime applies shared lights): hemisphere 1.12, sun 1.75 at ~25 degrees elevation, exposure 1.0; scene JPEG sky retained pending HDRI selection."
+    },
+    "lateAutumn": {
+      "status": "code-integrated-pending-browser-qa",
+      "approval": "Claude conversation: late autumn with frost and dry grass; palette, light and fog on previously approved assets authorized.",
+      "source": "Eragon, Palancar Valley and Dragon Tales; Eldest, Roran (height of falls only).",
+      "palette": "Desaturate and warm meadow and grass base color in existing shaders; retain alpha, normal/ORM, texture scale, model counts and LOD.",
+      "frost": "Not yet visually integrated; no claim of ice or snow cover.",
+      "newAssets": "No new external asset introduced; HDRI, rock, river and waterfall candidates require exact selection."
     }
   },
   "integratedActorModels": [

@@ -1,3 +1,4 @@
+import { CARVAHALL_AUTUMN } from "./modules/autumn.js";
 import { buildCarvahallBlockout } from "./modules/settlement.js";
 import { CARVAHALL_NPC_POPULATION } from "./npc-population.js";
 
@@ -13,7 +14,8 @@ export async function createEleaScene(context) {
 
   return {
     id: "carvahall",
-    version: "0.3.1-autonomous-npc-roster",
+    version: "0.3.2-late-autumn-palette",
+    environmentProfile: CARVAHALL_AUTUMN,
     root,
     colliders: local.colliders,
     interactables: local.interactables,

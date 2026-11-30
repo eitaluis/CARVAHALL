@@ -1,3 +1,5 @@
+import { applyDryMeadowPalette } from "./autumn.js";
+
 export function createCarvahallMaterials(THREE) {
   const textures = [];
   const makeTexture = (draw, size = 512) => {
@@ -150,6 +152,8 @@ export function createCarvahallMaterials(THREE) {
     smoke: new THREE.MeshBasicMaterial({ color: 0xc8c6b9, transparent: true, opacity: 0.24, depthWrite: false }),
     sign: new THREE.MeshStandardMaterial({ color: 0x8d643d, map: woodMap, roughness: 1 })
   };
+  applyDryMeadowPalette(mats.terrain);
+  applyDryMeadowPalette(mats.grass, 0.90);
   return {
     ...mats,
     textures,

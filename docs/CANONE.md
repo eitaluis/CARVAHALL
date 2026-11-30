@@ -53,3 +53,9 @@
 - Layout do poço e organização dos espaços internos para fins de gameplay.
 
 Todas as medidas e posições do protótipo atual são parâmetros de circulação, não dados canônicos.
+
+
+### Recorte ambiental e escala de Igualda — revisão 30/11/2026
+- *Eragon*, Palancar Valley: vale bege/arenoso com capim morto, Anora serpenteante, ardósia úmida e penhascos com musgo; frio e gelo noturno, sem neve durante a caçada. *Dragon Tales*: primeira nevasca nove dias depois do retorno. O recorte aprovado é anterior à nevasca.
+- *Eldest*, Roran: a queda de Igualda é descrita como tendo meia milha de altura (~805 m). É uma descrição aproximada da altura, não uma medida de largura, perfil ou distância da vila. A primavera de Roran não altera o recorte de outono de Eragon.
+- Perfil de cor, luz, névoa e futura solução de geada são interpretação de produção. A representação local anterior de Igualda é provisória e não possui escala canônica.

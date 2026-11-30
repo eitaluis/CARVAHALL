@@ -1,3 +1,4 @@
+import { applyDryMeadowPalette, applyDryGrassLevels } from "./autumn.js";
 const MODEL_BASE = "https://tevy.dev/models";
 const MATERIAL_BASE = "https://tevy.dev/materials";
 const SKY_BASE = "https://tevy.dev/skies";
@@ -305,6 +306,7 @@ export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt,
 
     if (meadowResult.status === "fulfilled") {
       meadowMaterial = meadowResult.value;
+      applyDryMeadowPalette(meadowMaterial);
       disposables.push(meadowMaterial);
       status.meadowGround = true;
     } else console.warn("Carvahall: Meadow Ground PBR falhou.", meadowResult.reason);
@@ -355,6 +357,7 @@ export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt,
     try {
       const grassLevelIndices = isMobile ? [1, 2] : [0, 1, 2];
       const grassLevels = await loadModelLevels(loader, grassLevelIndices.map((level) => ASSETS.meadowGrass[level]));
+      applyDryGrassLevels(grassLevels);
       modelRoots.push(...grassLevels.map((entry) => entry.scene));
       meadowField = makeInstancedLodField(
         THREE, root, grassLevels, makeMeadowSpots(heightAt, 900),
@@ -370,6 +373,7 @@ export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt,
     try {
       const grassLevelIndices = isMobile ? [1, 2] : [0, 1, 2];
       const grassLevels = await loadModelLevels(loader, grassLevelIndices.map((level) => ASSETS.grass[level]));
+      applyDryGrassLevels(grassLevels);
       modelRoots.push(...grassLevels.map((entry) => entry.scene));
       const spots = makeGroundSpots(heightAt, 92);
       const distances = isMobile ? [0, 42] : [0, 22, 58];
