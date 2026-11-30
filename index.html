@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Carvahall — Eragon · Palancar Valley</title>
-<meta name="carvahall-build" content="20261129-13-saphira">
+<meta name="carvahall-build" content="20261129-14-saphira-review">
 <link rel="stylesheet" href="./css/style.css?v=20261129-ara-glb-08">
 
 </head>
@@ -13,7 +13,7 @@
 <div id="hud">
   <b>CARVAHALL — PALANCAR VALLEY</b><br>
   WASD mover · Mouse orbitar · Shift correr · Espaço pular · <b>V</b> 1ª/3ª pessoa<br>
-  <b>H</b> centro · <b>J</b> forja · <b>G</b> rio · <b>F</b> cataratas · <b>P</b> Saphira · <b>E</b> montar<br>
+  <b>H</b> centro · <b>J</b> forja · <b>G</b> rio · <b>F</b> cataratas<br>
   <b>T</b> mercado de inverno dos mercadores<br>
   <b>M/N</b> próximo/anterior ponto · <b>TAB</b> minimapa · roda do mouse no mapa: zoom
 </div>
@@ -98,8 +98,7 @@ const scripts = [
   "./js/05-rural-architecture.js?v=20261129-ara-glb-08",
   "./js/06-winter-market.js?v=20261129-ara-glb-08",
   "./js/07-points-minimap-shortcuts.js?v=20261129-ara-glb-08",
-  "./js/08-player-animation.js?v=20261129-ara-glb-08",
-  "./js/09-saphira.js?v=20261129-saphira-01"
+  "./js/08-player-animation.js?v=20261129-ara-glb-08"
 ];
 
 const phase = document.getElementById("phase");
@@ -118,7 +117,7 @@ try {
     });
   }
   window.CARVAHALL_READY = true;
-  phase.textContent = "CARVAHALL · PALANCAR VALLEY · BUILD 20261129-13 · SAPHIRA";
+  phase.textContent = "CARVAHALL · PALANCAR VALLEY · BUILD 20261129-14 · REVISÃO SAPHIRA";
 } catch (error) {
   console.error(error);
   phase.textContent = "FALHA AO CARREGAR · " + error.message;
