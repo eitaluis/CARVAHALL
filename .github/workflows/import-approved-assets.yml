@@ -1,0 +1,49 @@
+name: Import approved Carvahall assets
+
+on:
+  push:
+    branches:
+      - alagaesia/approved-assets-integration
+    paths:
+      - assets/import-approved-assets.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: approved-carvahall-assets
+  cancel-in-progress: false
+
+jobs:
+  download-validate-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out approved integration branch
+        uses: actions/checkout@v4
+        with:
+          ref: \${{ github.ref_name }}
+          persist-credentials: true
+
+      - name: Download and validate approved binaries
+        run: python3 scripts/import-approved-assets.py
+
+      - name: Upload inspection bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: approved-carvahall-assets-validation
+          path: assets/approved/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Commit validated files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/approved/
+          if git diff --cached --quiet; then
+            echo "No asset changes to commit."
+            exit 0
+          fi
+          git commit -m "Import user-approved environment and Saphira assets"
+          git push origin "HEAD:\${{ github.ref_name }}"

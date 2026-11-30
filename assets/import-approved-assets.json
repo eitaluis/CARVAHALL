@@ -1,0 +1,179 @@
+{
+  "schemaVersion": "1.0.0",
+  "approvedOn": "2026-11-30",
+  "purpose": "Download and validate the specific visual assets approved by the user for the new ELEA/Carvahall build. All files are pinned to immutable v1 source URLs where available.",
+  "assets": [
+    {
+      "id": "tevy-norway-spruce",
+      "creator": "Tevy",
+      "license": "CC0 1.0",
+      "category": "tree",
+      "sourcePage": "https://tevy.dev/models/norway-spruce",
+      "files": [
+        {
+          "id": "lod0",
+          "url": "https://tevy.dev/models/norway-spruce/v1/lod0.glb",
+          "path": "assets/approved/tevy/norway-spruce/lod0.glb",
+          "format": "glb"
+        },
+        {
+          "id": "lod1",
+          "url": "https://tevy.dev/models/norway-spruce/v1/lod1.glb",
+          "path": "assets/approved/tevy/norway-spruce/lod1.glb",
+          "format": "glb"
+        },
+        {
+          "id": "lod2",
+          "url": "https://tevy.dev/models/norway-spruce/v1/lod2.glb",
+          "path": "assets/approved/tevy/norway-spruce/lod2.glb",
+          "format": "glb"
+        }
+      ]
+    },
+    {
+      "id": "tevy-wild-grass-clump",
+      "creator": "Tevy",
+      "license": "CC0 1.0",
+      "category": "vegetation",
+      "sourcePage": "https://tevy.dev/models/grass-clump",
+      "files": [
+        {
+          "id": "lod0",
+          "url": "https://tevy.dev/models/grass-clump/v1/lod0.glb",
+          "path": "assets/approved/tevy/grass-clump/lod0.glb",
+          "format": "glb"
+        },
+        {
+          "id": "lod1",
+          "url": "https://tevy.dev/models/grass-clump/v1/lod1.glb",
+          "path": "assets/approved/tevy/grass-clump/lod1.glb",
+          "format": "glb"
+        },
+        {
+          "id": "lod2",
+          "url": "https://tevy.dev/models/grass-clump/v1/lod2.glb",
+          "path": "assets/approved/tevy/grass-clump/lod2.glb",
+          "format": "glb"
+        }
+      ]
+    },
+    {
+      "id": "tevy-meadow-grass-patch",
+      "creator": "Tevy",
+      "license": "CC0 1.0",
+      "category": "vegetation",
+      "sourcePage": "https://tevy.dev/models/meadow-grass-patch",
+      "files": [
+        {
+          "id": "lod0",
+          "url": "https://tevy.dev/models/meadow-grass-patch/v1/lod0.glb",
+          "path": "assets/approved/tevy/meadow-grass-patch/lod0.glb",
+          "format": "glb"
+        },
+        {
+          "id": "lod1",
+          "url": "https://tevy.dev/models/meadow-grass-patch/v1/lod1.glb",
+          "path": "assets/approved/tevy/meadow-grass-patch/lod1.glb",
+          "format": "glb"
+        },
+        {
+          "id": "lod2",
+          "url": "https://tevy.dev/models/meadow-grass-patch/v1/lod2.glb",
+          "path": "assets/approved/tevy/meadow-grass-patch/lod2.glb",
+          "format": "glb"
+        }
+      ]
+    },
+    {
+      "id": "tevy-forested-mountain-ridge",
+      "creator": "Tevy",
+      "license": "CC0 1.0",
+      "category": "mountain-horizon",
+      "sourcePage": "https://tevy.dev/models/mountain-ridge",
+      "files": [
+        {
+          "id": "lod0",
+          "url": "https://tevy.dev/models/mountain-ridge/v1/lod0.glb",
+          "path": "assets/approved/tevy/mountain-ridge/lod0.glb",
+          "format": "glb"
+        },
+        {
+          "id": "lod1",
+          "url": "https://tevy.dev/models/mountain-ridge/v1/lod1.glb",
+          "path": "assets/approved/tevy/mountain-ridge/lod1.glb",
+          "format": "glb"
+        },
+        {
+          "id": "lod2",
+          "url": "https://tevy.dev/models/mountain-ridge/v1/lod2.glb",
+          "path": "assets/approved/tevy/mountain-ridge/lod2.glb",
+          "format": "glb"
+        }
+      ]
+    },
+    {
+      "id": "tevy-meadow-ground",
+      "creator": "Tevy",
+      "license": "CC0 1.0",
+      "category": "ground-material",
+      "sourcePage": "https://tevy.dev/materials/meadow-ground",
+      "tileSizeMeters": 2,
+      "maps": [
+        "color",
+        "normal",
+        "orm"
+      ],
+      "files": [
+        {
+          "id": "color-1k",
+          "url": "https://tevy.dev/materials/meadow-ground/v1/color-1k.ktx2",
+          "path": "assets/approved/tevy/meadow-ground/color-1k.ktx2",
+          "format": "ktx2"
+        },
+        {
+          "id": "normal-1k",
+          "url": "https://tevy.dev/materials/meadow-ground/v1/normal-1k.ktx2",
+          "path": "assets/approved/tevy/meadow-ground/normal-1k.ktx2",
+          "format": "ktx2"
+        },
+        {
+          "id": "orm-1k",
+          "url": "https://tevy.dev/materials/meadow-ground/v1/orm-1k.ktx2",
+          "path": "assets/approved/tevy/meadow-ground/orm-1k.ktx2",
+          "format": "ktx2"
+        }
+      ]
+    },
+    {
+      "id": "tevy-scattered-cumulus",
+      "creator": "Tevy",
+      "license": "CC0 1.0",
+      "category": "sky",
+      "sourcePage": "https://tevy.dev/skies/scattered-cumulus",
+      "files": [
+        {
+          "id": "background-2k",
+          "url": "https://tevy.dev/skies/scattered-cumulus/v1/2k.jpg",
+          "path": "assets/approved/tevy/scattered-cumulus/2k.jpg",
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": "vinish-fire-dragon",
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "credit": "Fire Dragon by vinish.dev (https://vinish.dev/free-3d-models/dragons), CC BY 4.0. Recolored for Saphira; original model modified.",
+      "category": "dragon-base",
+      "sourcePage": "https://vinish.dev/free-3d-models/dragons",
+      "files": [
+        {
+          "id": "glb",
+          "url": "https://vinish-models.pages.dev/dragons/fire-dragon.glb",
+          "path": "assets/approved/vinish/fire-dragon/fire-dragon.glb",
+          "format": "glb"
+        }
+      ]
+    }
+  ]
+}
