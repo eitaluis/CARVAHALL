@@ -5,6 +5,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
   const materialsOwned = [];
   const colliders = [];
   const interactables = [];
+  const combatItems = [];
   const pointsOfInterest = [];
   const structures = [];
   const smokeSystems = [];
@@ -482,7 +483,18 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
     for (let i = 0; i < 6; i++) {
       const tool = cylinder("horst-hanging-tool-" + i, x + 3.2 + i * 0.19, 1.75 + (i % 2) * 0.18, z - 0.52, 0.045, 0.045, 0.85, materials.iron, 6);
       tool.rotation.z = (i - 2.5) * 0.09;
-      box("horst-tool-head-" + i, x + 3.2 + i * 0.19, 2.12 + (i % 2) * 0.18, z - 0.52, 0.32, 0.12, 0.14, materials.iron);
+      const head = box("horst-tool-head-" + i, x + 3.2 + i * 0.19, 2.12 + (i % 2) * 0.18, z - 0.52, 0.32, 0.12, 0.14, materials.iron);
+      if(i===2) {
+        // Existing blockout meshes only. Preserve their rest transforms; this is a non-final pickup test.
+        const group=new THREE.Group();
+        group.name="horst-tool-pickup-technical";
+        group.position.copy(tool.position);group.position.y-=.28;root.add(group);
+        root.updateMatrixWorld(true);
+        group.attach(tool);group.attach(head);
+        combatItems.push({id:"horst-tool-test",label:"Ferramenta de forja (teste)",object3D:group,
+          profile:{damage:22,reach:1.9,windup:.34,recovery:.95},
+          visualStatus:"technical-existing-blockout-not-approved",gripRotation:[0,0,0]});
+      }
     }
     const bellows = new THREE.Group();
     bellows.position.set(x - 3.65, 0.86 + groundAt(x - 3.65, z + 1.2), z + 1.2);
@@ -686,6 +698,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
   return {
     colliders,
     interactables,
+    combatItems,
     pointsOfInterest,
     structures,
     update: decorUpdate.update,

@@ -21,6 +21,7 @@ export const CARVAHALL_NPC_POPULATION = {
   settings: { visibleDistance: 165, simulationDistance: 112, maxActors: 12 },
   actors: [
     {
+      combat: { courage: 0.94, allies: ["albriech","baldor","elain"] }, // provisional gameplay interpretation
       id: "horst", displayName: "Horst", identityType: "named", profession: "Ferreiro", visualKey: "workerMale",
       canonStatus: "profissão canônica; rotina inferida",
       evidence: "Ferreiro de Carvahall; a forja e o trabalho com metal aparecem em Eragon.",
@@ -28,6 +29,7 @@ export const CARVAHALL_NPC_POPULATION = {
       route: indoor([[-11.75,-39.75,18,"work",0.1],[-14.55,-40.35,7,"idle",-0.45],[-16.2,-38.9,8,"work",0.8],[-11.75,-39.75,16,"work",0.1]])
     },
     {
+      combat: { courage: 0.84, allies: ["horst","baldor","elain"] }, // provisional gameplay interpretation
       id: "albriech", displayName: "Albriech", identityType: "named", profession: "Filho de Horst", visualKey: "workerMale",
       canonStatus: "relação familiar canônica; rotina ambiental inferida",
       evidence: "Filho de Horst e Elain; não se atribui um ofício específico nesta rotina.",
@@ -35,6 +37,7 @@ export const CARVAHALL_NPC_POPULATION = {
       route: outdoor([[-18.1,-32.9,10],[ -15.2,-31.8,5],[-9,-32.7,9],[-12.6,-33.2,5]])
     },
     {
+      combat: { courage: 0.74, allies: ["horst","albriech","elain"] }, // provisional gameplay interpretation
       id: "baldor", displayName: "Baldor", identityType: "named", profession: "Filho de Horst", visualKey: "workerMale",
       canonStatus: "relação familiar canônica; rotina ambiental inferida",
       evidence: "Filho de Horst e Elain; a circulação é interpretação, sem inventar profissão.",
@@ -42,6 +45,7 @@ export const CARVAHALL_NPC_POPULATION = {
       route: outdoor([[-7.3,-28.2,7],[-3.4,-26.4,6],[0.5,-30.6,7],[-4.8,-33.1,5]])
     },
     {
+      combat: { courage: 0.8, allies: ["katrina"] }, // provisional gameplay interpretation
       id: "sloan", displayName: "Sloan", identityType: "named", profession: "Açougueiro", visualKey: "workerMale",
       canonStatus: "profissão e cena do balcão canônicas; rota inferida",
       evidence: "Em Eragon, Sloan aparece atrás do balcão, limpando-o com um pano e usando avental manchado.",
@@ -49,6 +53,7 @@ export const CARVAHALL_NPC_POPULATION = {
       route: indoor([[24.45,41.75,20,"work",Math.PI],[22.35,40.65,4,"idle",Math.PI],[22.35,39.9,2,"idle",Math.PI],[23.7,38.45,10,"work",0],[22.35,40.65,3,"idle",0],[24.45,41.75,18,"work",Math.PI]])
     },
     {
+      combat: { courage: 0.24, allies: ["sloan"] }, // provisional gameplay interpretation
       id: "katrina", displayName: "Katrina", identityType: "named", profession: "Filha de Sloan", visualKey: "youngFemale",
       canonStatus: "relação e presença canônicas",
       evidence: "Filha de Sloan; tem dezesseis anos na cena do açougue. Não é definida como funcionária.",
@@ -63,6 +68,7 @@ export const CARVAHALL_NPC_POPULATION = {
       route: indoor([[-16.25,36.4,17,"work",Math.PI/2],[-13,36.5,8,"idle",0],[-11.9,40.5,7,"work",-Math.PI/2],[-13.2,42,5,"idle",Math.PI],[-16.25,36.4,15,"work",Math.PI/2]])
     },
     {
+      combat: { courage: 0.24, allies: [] }, // provisional gameplay interpretation
       id: "gertrude", displayName: "Gertrude", identityType: "named", profession: "Curandeira", visualKey: "elderFemale",
       canonStatus: "profissão canônica; rotina ambiental inferida",
       evidence: "Curandeira da vila; é chamada para cuidar de Garrow após o ataque dos Ra'zac. Nenhum evento posterior é antecipado aqui.",
@@ -70,6 +76,7 @@ export const CARVAHALL_NPC_POPULATION = {
       route: outdoor([[-35,38,9],[-30.5,31.5,7],[-25.5,24,8],[-29.5,30.5,6]])
     },
     {
+      combat: { courage: 0.35, allies: ["horst","albriech","baldor"] }, // provisional gameplay interpretation
       id: "elain", displayName: "Elain", identityType: "named", profession: "Família de Horst · culinária", visualKey: "adultFemale",
       canonStatus: "relação canônica; referência culinária oficial; rotina inferida",
       evidence: "Esposa de Horst e mãe de Albriech e Baldor; material oficial complementar menciona sua habilidade culinária.",
