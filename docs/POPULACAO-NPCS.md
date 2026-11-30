@@ -82,3 +82,72 @@ O escopo desta etapa é população ambiental. NPCs podem usar o lugar e, quando
 - Ara 3D Gen, animações e content packs: https://ara3dgen.com/docs/animations/
 
 As fontes auxiliares oficiais confirmam identidades e contextos; o romance e seu período continuam determinando quais habitantes e rotinas estão ativos.
+
+
+## 10. Decisão e comparação visual — base humana e vestuário (30/11/2026)
+
+### Aprovação do Ara 3D
+
+O usuário aprovou o **Ara 3D Gen como base técnica de corpo humano e rig** para os NPCs humanos. A aprovação não inclui roupas, rostos, cabelo, aparência final de nomeados, ferramentas ou animações específicas. Não se estende automaticamente a personagens não humanos.
+
+Dados técnicos consultados:
+- MakeHuman CC0: 935 morph targets, 219 sliders de detalhe e 20 texturas de pele (jovem/meia-idade/idoso × três grupos étnicos × masculino/feminino).
+- Rig game: 65 ossos com nomes Mixamo; variantes lite (25) e full MakeHuman (163).
+- GLB/FBX exportáveis com skin weights e animações.
+- Low: cerca de 25–50 mil triângulos por personagem vestido; Medium: 45–65 mil; High: 130–170 mil.
+- Ara indica uso de clones para compartilhar geometria/texturas e `game_lite` para atores distantes. O orçamento real de NPCs no ELEA ainda precisa ser medido em mobile.
+
+Fontes técnicas: https://ara3dgen.com/docs/characters/ · https://ara3dgen.com/docs/rigging/ · https://ara3dgen.com/docs/engines/ · https://ara3dgen.com/docs/library/
+
+### Direção de vestuário proposta — ainda não aprovada como arte final
+
+**Recomendação:** referência rural pseudo-medieval do norte/centro da Europa, aproximadamente século XIII, adaptada à cultura fictícia de Carvahall. É analogia histórica de produção, não cânone de Alagaësia. A documentação oficial do autor descreve o mundo como pseudo-medieval e sugere ferramentas e ofícios tradicionais como referência geral.
+
+Princípios:
+- linho como camada interna e lã como camada exterior;
+- túnica masculina normalmente até o joelho, com cinto, calças/pernas cobertas e sapato/bota simples;
+- vestido/cotte feminino mais longo, com camada de linho, cinto e cobertura de cabeça opcional conforme personagem e atividade;
+- aventais e proteção adicional apenas onde a profissão/tarefa justificar;
+- variedade de cores tingidas e tecidos, evitando tanto o uniforme marrom quanto o aspecto limpo/urbano moderno;
+- capas, capuzes e mantos como peças de clima/viagem, não como uniforme obrigatório.
+
+Fontes de analogia: https://www.ruralhistory.eu/pdfs/rh2019book.pdf · https://reenactor.hu/en/english/explore/historical-costume-guides-by-period/french-clothing-in-the-13th-century/ · Reiner Musterbuch, ÖNB Cod. 507, datado 1208–1213: https://onb.digital/result/100480FF.
+
+### Candidatos de roupa encontrados (prévia mostrada; nenhum integrado)
+
+**Masculino — Red_Ilya, Medieval Peasant Outfit Free**
+- Preview: https://sketchfab.com/3d-models/medieval-peasant-outfit-free-e7aa183b848646558ceb3a3f449e344b
+- CC BY (atribuição); 14.141 triângulos, 7.300 vértices, 4 materiais e conjuntos de mapas 2K; partes declaradas: capuz, túnica, calças e botas.
+- A silhueta é útil como referência de trabalhador rural.
+- Rig, bind pose, dimensões, eixos, pivô e possibilidade de transferir skin weights para Ara não estão confirmados. Exige teste técnico antes de qualquer integração.
+
+**Feminino — Red_Ilya, Medieval Peasant Female Outfit Free**
+- Preview: https://sketchfab.com/3d-models/medieval-peasant-female-outfit-free-045592cd151a48da8ab025f980c6b709
+- A prévia mostra blusa clara, corpete e avental verde sobre saia longa; é uma boa referência de silhueta de trabalho.
+- A busca consultada não confirmou com segurança a licença exata, o formato completo, rig, eixos ou pivô. Manter apenas como referência visual até verificação da página/arquivo.
+
+**Não recomendado para morador comum — Andy Woodhead, Tunic - medieval - for animation**
+- Preview: https://sketchfab.com/3d-models/tunic-medieval-for-animation-b3cf100c7fed4468a193e0133002cc03
+- CC BY, 18,5 mil triângulos conforme a página; a peça traz heráldica vermelho/azul com flores-de-lis e leão, inadequada como uniforme de trabalhador anônimo. Pode ser útil apenas em outro contexto de prestígio/heráldica, após pesquisa própria.
+
+**Não selecionado — 3dia, Female Medieval Peasant Girl Outfit**
+- A página informa que o uso do modelo em jogos é condicionado a impedir que os arquivos-fonte sejam baixados; isso não atende ao modelo de hospedagem transparente do ELEA. Não usar sem uma licença de redistribuição compatível e confirmada.
+
+### Limites do catálogo nativo Ara
+
+O catálogo descreve 44 estilos e inclui opções como sleeveless tunic, woven tunic, thobe, loose trousers, wrappers e bib apron, mas não estabelece uma roupa de aldeão europeu do século XIII pronta para uso. A possibilidade de usar peças nativas recoloridas deve ser julgada por prévia; não assumir fidelidade histórica.
+
+### Animações
+
+Ara documenta 261 clipes gerais, incluindo Idle, Walk, Run, Carry walk, Head-load walk, Talk with gestures, Sweep, Pick up/Put down, Use/press, Sit, Lie down e Sleep. A lista consultada não identifica ações específicas de martelar bigorna, cortar carne ou trabalhar couro. Para esses ofícios será necessário pesquisar clipes externos ou criar coreografias próprias, retargetadas como content pack e aprovadas separadamente.
+
+O banco CMU permite uso em produtos comerciais, mas não permite revender os dados de movimento diretamente, nem mesmo convertidos; essa restrição precisa ser respeitada na distribuição dos assets. Ara aceita animações externas em content packs: https://ara3dgen.com/docs/animations/ · https://ara3dgen.com/docs/packs/ · https://mocap.cs.cmu.edu/
+
+### Estado
+
+- Ara corpo/rig: **aprovado**.
+- Direção pseudo-medieval rural: **proposta, aguardando aprovação**.
+- Outfit masculino Red_Ilya: **candidato para teste, aguardando aprovação e verificação técnica**.
+- Outfit feminino Red_Ilya: **referência visual; licença/compatibilidade pendentes**.
+- Ferramentas, roupas finais e animações de ofício: **não aprovadas**.
+- Nenhum modelo/roupa foi baixado, modificado, gerado ou integrado nesta etapa.
