@@ -37,7 +37,10 @@ jobs:
       - name: Load Ara Eragon and verify third-person / animations
         run: node tests/eragon-smoke-test.mjs
 
-      - name: Test the real desktop and mobile game with touch input\n        run: node tests/smoke-test.mjs\n\n      - name: Upload browser captures
+      - name: Test the real desktop and mobile game with touch input
+        run: node tests/smoke-test.mjs
+
+      - name: Upload browser captures
         if: always()
         uses: actions/upload-artifact@v4
         with:
