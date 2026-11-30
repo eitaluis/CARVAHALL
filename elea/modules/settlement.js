@@ -1,26 +1,38 @@
 import { createCarvahallMaterials } from "./materials.js";
 import { buildCarvahallLandscape } from "./landscape.js";
 import { buildCarvahallArchitecture } from "./architecture.js";
+import { addCarvahallNaturalAssets } from "./natural-assets.js";
 
-export function buildCarvahallBlockout(THREE, root, notify = () => {}) {
+export async function buildCarvahallBlockout(THREE, root, notify = () => {}, renderer = null, onProgress = () => {}) {
   const materials = createCarvahallMaterials(THREE);
   const landscape = buildCarvahallLandscape(THREE, root, materials);
-  const architecture = buildCarvahallArchitecture(THREE, root, materials, notify);
+  const naturalAssets = renderer
+    ? await addCarvahallNaturalAssets(THREE, root, renderer, landscape.heightAt, onProgress)
+    : { status: {}, update() {}, dispose() {} };
+
+  if (naturalAssets.meadowMaterial) landscape.setGroundMaterial(naturalAssets.meadowMaterial);
+  if (naturalAssets.status?.spruce && naturalAssets.status?.grass) landscape.disableFallbackVegetation();
+  if (naturalAssets.status?.ridge) landscape.disableFallbackMountains();
+
+  const architecture = buildCarvahallArchitecture(THREE, root, materials, notify, landscape.heightAt);
 
   return {
     colliders: architecture.colliders,
     interactables: architecture.interactables,
     pointsOfInterest: architecture.pointsOfInterest,
     walkableSurfaces: [
-      { id: "palancar-valley-floor", type: "terrain", bounds: [-105, -122, 105, 122] }
+      { id: "palancar-valley-rolling-ground", type: "terrain", bounds: [-140, -160, 140, 160], heightAt: landscape.heightAt }
     ],
+    heightAt: landscape.heightAt,
     update(dt, context = {}) {
       landscape.update(dt, context);
       architecture.update(dt, context);
+      naturalAssets.update(context.camera);
     },
     dispose() {
       architecture.dispose();
       landscape.dispose();
+      naturalAssets.dispose();
       materials.dispose();
       root.clear();
     }
