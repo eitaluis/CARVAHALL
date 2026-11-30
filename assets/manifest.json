@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.2.0",
   "locality": "carvahall",
-  "policy": "Nenhum asset visual final foi integrado. O outfit masculino Red_Ilya teve transferência de skin weights ao corpo Ara e teste em seis clipes concluídos em GLB isolado; compatibilidade técnica demonstrada, mas adequação visual reprovada para aldeão padrão. Sem publicação ou integração.",
+  "policy": "Nenhum asset visual final foi integrado. Outfit Red_Ilya reprovado visualmente como roupa padrão. Prévia original masculina v0.1 criada isoladamente sobre Ara, com skinning validado estruturalmente e seis clipes amostrados numericamente; aguarda revisão visual do usuário. Sem integração ou publicação.",
   "approvedAssets": [],
   "approvedProductionDirection": {
     "id": "carvahall-low-log-houses",
@@ -123,6 +123,56 @@
       "bodyArtifact": "https://github.com/eitaluis/CARVAHALL/actions/runs/46491997121",
       "status": "completed-technical-pass-visual-fit-rejected",
       "result": "Skin weights transferidos às quatro peças; seis clipes avaliados; capuz invade região da face e há intervalo de aproximadamente 25 cm entre calças e botas. GLB de teste mantido fora do repositório e da cena."
+    }
+  ],
+  "developmentPreviews": [
+    {
+      "id": "carvahall-original-male-worker-outfit-preview-v01",
+      "name": "Original male rural worker outfit — Ara preview v0.1",
+      "status": "preview-created-awaiting-user-visual-review",
+      "createdOn": "2026-11-30",
+      "files": {
+        "glb": "Carvahall_Ara_Male_Worker_Outfit_PREVIEW_v01.glb",
+        "reviewBundle": "Carvahall_Ara_Original_Outfit_Preview_v01.zip",
+        "imageBoard": "Carvahall_Ara_Outfit_Preview_Board_v01.png"
+      },
+      "design": [
+        "sage wool knee-length tunic",
+        "undyed linen collar and cuffs",
+        "charcoal-brown wool trousers",
+        "linen leg wraps",
+        "brown leather boots",
+        "simple leather belt and aged-brass buckle"
+      ],
+      "technical": {
+        "body": "Ara technical reference",
+        "heightMeters": 1.7557,
+        "joints": 66,
+        "pieces": 17,
+        "vertices": 3768,
+        "triangles": 6396,
+        "textureMaps": 5,
+        "textureResolution": "512x512",
+        "glbBytes": 5032756,
+        "weightSumMaxError": 1.1920928955078125e-7,
+        "maxReferencedJointIndex": 63,
+        "sampledClips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Sit down (chair)",
+          "Sit idle (chair)",
+          "Stand up (chair)"
+        ]
+      },
+      "limitations": [
+        "Shoulder/underarm and sleeve-to-torso visual junction need refinement",
+        "Boot silhouette remains simplified",
+        "Fabric folds, fine stitching and weathering not completed",
+        "Runtime, continuous playback visual QA and mobile performance not tested"
+      ],
+      "approval": "User approved development of a first preview only; final visual approval and integration remain pending.",
+      "productionIntegrated": false
     }
   ]
 }
