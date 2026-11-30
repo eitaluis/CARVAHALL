@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.2.0",
   "locality": "carvahall",
-  "policy": "Assets ambientais Tevy CC0 1.0 aprovados e referenciados por URLs HTTPS versionadas/pinned. A população inicial de 12 NPCs está integrada ao ELEA como proxies humanos cinza temporários, sem arte final aprovada; a prévia masculina Ara v0.18 continua pendente de aprovação e não está integrada. QA visual browser/WebGL e performance desktop/mobile ainda pendentes.",
+  "policy": "Tevy CC0 1.0 environment assets (PBR ground, gravel road, forest floor, tree, wild grass, meadow grass patches, mountain ridge and cloud sky) are referenced by pinned HTTPS v1 URLs. Meadow Ground UV scale and sampler state were corrected; the road now uses a dedicated gravel PBR material; a dense instanced meadow field and equirectangular cloud panorama were added. Visual browser QA remains pending. NPC actors and Eragon/Saphira still use technical proxies; the Ara v0.18 clothing preview remains unapproved and unintegrated.",
   "approvedAssets": [
     {
       "id": "tevy-norway-spruce-v1",
@@ -77,7 +77,7 @@
         "https://tevy.dev/materials/meadow-ground/v1/orm-1k.ktx2"
       ],
       "status": "approved-integrated-via-pinned-remote-urls",
-      "integration": "Main Palancar terrain material. Three.js r160 KTX2Loader, color in sRGB, normal map OpenGL, ORM channels mapped to AO/roughness/metalness. 1K selected for web/mobile.",
+      "integration": "Main Palancar terrain material. UVs are now measured in world metres (one repeat per 2 m) and material repeat remains 1×1, avoiding the previous double tiling. Desktop uses 2K KTX2; mobile uses 1K KTX2. Three.js sampler state is explicitly marked needsUpdate.",
       "visualQa": "Not yet browser-inspected in this commit."
     },
     {
@@ -102,7 +102,7 @@
         "https://tevy.dev/materials/forest-floor/v1/orm-1k.ktx2"
       ],
       "status": "approved-integrated-via-pinned-remote-urls",
-      "integration": "Terrain-conforming forest-edge transition patches on both sides of the settlement. 1K selected for web/mobile.",
+      "integration": "Terrain-conforming forest-edge transition patches. Geometry UVs express world metres (one repeat per 2 m); material repeat remains 1×1. Desktop uses 2K KTX2 and mobile 1K.",
       "visualQa": "Not yet browser-inspected in this commit."
     },
     {
@@ -118,16 +118,81 @@
         1859.61
       ],
       "trianglesByLod": [
-        39999,
-        11999,
-        3000
+        11999
       ],
       "files": [
-        "https://tevy.dev/models/mountain-ridge/v1/lod2.glb"
+        "https://tevy.dev/models/mountain-ridge/v1/lod1.glb"
       ],
       "status": "approved-integrated-via-pinned-remote-url",
-      "integration": "Distant Palancar horizon uses LOD2 to keep geometry and transfer size low.",
+      "integration": "Six overlapping copies of the higher-detail LOD1 are distributed around the distant valley horizon to avoid a single isolated mountain. Each copy is scaled and oriented around Palancar.",
       "visualQa": "Not yet browser-inspected in this commit."
+    },
+    {
+      "id": "tevy-meadow-grass-patch-v1",
+      "name": "Meadow Grass Patch",
+      "creator": "Tevy",
+      "source": "https://tevy.dev/models/meadow-grass-patch",
+      "license": "CC0-1.0",
+      "format": "GLB / glTF 2.0, meshopt + KTX2",
+      "dimensionsMeters": [
+        1.89,
+        0.76,
+        1.95
+      ],
+      "trianglesByLod": [
+        11024,
+        2030,
+        304
+      ],
+      "files": [
+        "https://tevy.dev/models/meadow-grass-patch/v1/lod0.glb",
+        "https://tevy.dev/models/meadow-grass-patch/v1/lod1.glb",
+        "https://tevy.dev/models/meadow-grass-patch/v1/lod2.glb"
+      ],
+      "status": "approved-integrated-instanced-field",
+      "integration": "900 deterministic meadow patches conform to the rolling heightfield. Batched InstancedMesh LODs: desktop LOD0/1/2; mobile LOD1/2. Same spatial density on both platforms.",
+      "visualQa": "Browser visual inspection still pending."
+    },
+    {
+      "id": "tevy-forest-gravel-road-v1",
+      "name": "Forest Gravel Road",
+      "creator": "Tevy",
+      "source": "https://tevy.dev/materials/dirt-road",
+      "license": "CC0-1.0",
+      "format": "KTX2 PBR",
+      "tileSizeMeters": [
+        4,
+        4
+      ],
+      "maps": [
+        "color-2k.ktx2 or color-1k.ktx2",
+        "normal-2k.ktx2 or normal-1k.ktx2",
+        "orm-2k.ktx2 or orm-1k.ktx2"
+      ],
+      "files": [
+        "https://tevy.dev/materials/dirt-road/v1/color-2k.ktx2",
+        "https://tevy.dev/materials/dirt-road/v1/normal-2k.ktx2",
+        "https://tevy.dev/materials/dirt-road/v1/orm-2k.ktx2"
+      ],
+      "status": "approved-integrated-pbr-road",
+      "integration": "Road ribbon UVs repeat in 4 m world-space intervals; two darker wheel tracks and grassy center strip replace the previous single-color procedural brown material.",
+      "visualQa": "Browser visual inspection still pending."
+    },
+    {
+      "id": "tevy-scattered-cumulus-v1",
+      "name": "Scattered Cumulus",
+      "creator": "Tevy",
+      "source": "https://tevy.dev/skies/scattered-cumulus",
+      "license": "CC0-1.0",
+      "format": "Ultra HDR JPEG panorama",
+      "resolution": [
+        2048,
+        1024
+      ],
+      "file": "https://tevy.dev/skies/scattered-cumulus/v1/2k.jpg",
+      "status": "approved-integrated-as-equirectangular-background",
+      "integration": "Loaded with Three.js r160 TextureLoader as the SDR JPEG base layer, mapped EquirectangularReflectionMapping and assigned to scene.background. HDR gain-map interpretation is not claimed; directional and hemispheric lights provide scene illumination.",
+      "visualQa": "Browser visual inspection still pending."
     }
   ],
   "approvedProductionDirection": {
@@ -709,7 +774,11 @@
       "method": "Heightfield procedural multi-frequência com ondulações, lombadas, depressões e elevação progressiva nas bordas do vale.",
       "riverChannel": "Depressão longitudinal suave sob o curso do Anora.",
       "conformance": "Casas, telhados, chaminés, portas, pisos, mobiliário ancorado e pontos de interação recebem a elevação local. Eragon acompanha a altura do terreno em movimento e no salto.",
-      "classification": "Interpretação de produção; não representa topografia métrica canônica."
+      "classification": "Interpretação de produção; não representa topografia métrica canônica.",
+      "textureScaleMeters": 2,
+      "uvFix": "The previous geometry UV span (8×10) was multiplied again by 140×160 texture repeat, shrinking the pattern excessively. UVs now cover actual world dimensions/2 m and the KTX2 sampler repeats 1×1.",
+      "vegetation": "A 900-instance meadow grass field complements the Meadow Ground base texture; additional wild-grass tufts and the tree-line remain separate. Instanced LOD batching reduces draw calls.",
+      "road": "Forest Gravel Road PBR replaces the flat brown road material. Road UV V spans 48 repeats over the approximately 192 m path; U covers the complete 5.1 m road width."
     },
     "loaders": {
       "threeJs": "0.160.0",
@@ -721,11 +790,23 @@
     },
     "performance": {
       "textureResolution": "1K KTX2",
-      "desktop": "Trees and grass use distance-based LOD0/LOD1/LOD2.",
-      "mobile": "Trees and grass use LOD1/LOD2.",
+      "desktop": "PBR ground/road use 2K KTX2; meadow grass uses instanced LOD0/1/2.",
+      "mobile": "PBR ground/road use 1K KTX2; same meadow grass density with instanced LOD1/2.",
       "mountain": "LOD2 only.",
-      "caveat": "Real FPS, GPU memory, download duration and thermal behavior still require browser testing."
+      "caveat": "Browser texture/model load, visual appearance, FPS and memory still require live QA.",
+      "meadowGrassInstances": 900
     },
-    "validation": "Code and manifest committed. Browser loading, final visual inspection, collision traversal and mobile performance have not yet been confirmed."
+    "validation": "The double-tiling cause was corrected and the environment pipeline updated. Browser/WebGL visual QA and mobile performance checks remain open.",
+    "atmosphere": {
+      "sky": "Scattered Cumulus 2K Ultra HDR panorama used as an equirectangular background via Three.js r160 TextureLoader. The loader reads the ordinary JPEG base layer; HDR gain-map decoding is not claimed.",
+      "horizon": "Six LOD1 Forested Mountain Ridge segments form a continuous distant horizon around the valley.",
+      "fog": {
+        "color": "#b4c9d5",
+        "near": 1350,
+        "far": 5600
+      },
+      "cameraFar": 7200,
+      "lighting": "Blue-sky hemisphere, warm midday directional sun at approximately 45° elevation, and distant blue atmospheric fog."
+    }
   }
 }
