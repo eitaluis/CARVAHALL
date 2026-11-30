@@ -86,12 +86,16 @@ export function buildCarvahallBlockout(THREE, root, notify) {
 
     const action = {
       id: id + "-open",
-      kind: "openDoor",
-      label: "E · Abrir porta",
+      action: "door.open",
+      label: "Abrir porta",
+      shortLabel: "ABRIR",
+      prompt: "Abrir porta · E",
       position: new THREE.Vector3(cx, 0, doorZ + 0.8),
-      range: 2.45,
+      maxDistance: 2.45,
       enabled: true,
-      onInteract() {
+      // A porta é deliberadamente unilateral neste protótipo: só abre e permanece aberta.
+      setOpen(open) {
+        if (!open || pivot.userData.opening || pivot.rotation.y >= Math.PI * 0.46) return false;
         action.enabled = false;
         pivot.userData.opening = true;
         pivot.userData.collider = doorCollider;
@@ -155,12 +159,13 @@ export function buildCarvahallBlockout(THREE, root, notify) {
     root.add(anchor);
     interactables.push({
       id: id + "-sit",
-      kind: "pose",
-      pose: "sit",
-      label: "E · Sentar",
+      action: "sit",
+      label: "Sentar",
+      shortLabel: "SENTAR",
+      prompt: "Sentar · E",
       position: anchor.position,
       anchor,
-      range: 1.9
+      maxDistance: 1.9
     });
     return anchor;
   }
@@ -176,12 +181,13 @@ export function buildCarvahallBlockout(THREE, root, notify) {
     root.add(anchor);
     interactables.push({
       id: id + "-lie",
-      kind: "pose",
-      pose: "lieDown",
-      label: "E · Deitar",
+      action: "lie-down",
+      label: "Deitar",
+      shortLabel: "DEITAR",
+      prompt: "Deitar na cama · E",
       position: anchor.position,
       anchor,
-      range: 1.9
+      maxDistance: 1.9
     });
     return anchor;
   }
@@ -244,22 +250,26 @@ export function buildCarvahallBlockout(THREE, root, notify) {
   let bellowsTimer = 0;
   interactables.push({
     id: "horst-forge-pump",
-    kind: "use",
-    label: "E · Bombear fole",
+    action: "use",
+    label: "Bombear fole",
+    shortLabel: "FOLE",
+    prompt: "Bombear fole · E",
     position: new THREE.Vector3(-2.6, 0, -33.2),
-    range: 2.3,
+    maxDistance: 2.3,
     onInteract() {
       bellowsTimer = 2.0;
-      notify("O fole sopra ar no braseiro. Blockout de interação; efeito final pendente.");
+      notify("O fole sopra o ar no braseiro. Interação demonstrativa; efeito final pendente.");
       return true;
     }
   });
   interactables.push({
     id: "horst-anvil-inspect",
-    kind: "inspect",
-    label: "E · Examinar bigorna",
+    action: "inspect",
+    label: "Examinar bigorna",
+    shortLabel: "BIGORNA",
+    prompt: "Examinar bigorna · E",
     position: new THREE.Vector3(2.0, 0, -32.2),
-    range: 1.8,
+    maxDistance: 1.8,
     onInteract() {
       notify("Bigorna, ferramentas e recipiente de salmoura — detalhes descritos em Eragon.");
       return true;
@@ -278,10 +288,12 @@ export function buildCarvahallBlockout(THREE, root, notify) {
   addChair("tavern-chair-3", -4.3, 33.3, -Math.PI / 2);
   interactables.push({
     id: "seven-sheaves-bar",
-    kind: "inspect",
-    label: "E · Examinar balcão",
+    action: "inspect",
+    label: "Examinar balcão",
+    shortLabel: "BALCÃO",
+    prompt: "Examinar balcão · E",
     position: new THREE.Vector3(-9.4, 0, 27.0),
-    range: 2.0,
+    maxDistance: 2.0,
     onInteract() {
       notify("O balcão comprido e baixo e as mesas de carvalho pertencem à descrição da Seven Sheaves.");
       return true;
@@ -295,10 +307,12 @@ export function buildCarvahallBlockout(THREE, root, notify) {
   addBox("butcher-worktable", 22.5, 0.65, 34.0, 1.4, 0.18, 0.85, accentMat, false);
   interactables.push({
     id: "sloan-counter-inspect",
-    kind: "inspect",
-    label: "E · Examinar balcão",
+    action: "inspect",
+    label: "Examinar balcão",
+    shortLabel: "BALCÃO",
+    prompt: "Examinar balcão · E",
     position: new THREE.Vector3(21, 0, 28.3),
-    range: 2.0,
+    maxDistance: 2.0,
     onInteract() {
       notify("Açougue de Sloan: o livro descreve o corte e o embrulho da carne em uma área dos fundos.");
       return true;
@@ -325,10 +339,12 @@ export function buildCarvahallBlockout(THREE, root, notify) {
   let wellAnimating = false;
   interactables.push({
     id: "fisk-well-draw-water",
-    kind: "use",
-    label: "E · Puxar água",
+    action: "use",
+    label: "Puxar água",
+    shortLabel: "ÁGUA",
+    prompt: "Girar manivela · E",
     position: new THREE.Vector3(1.9, 0, wellZ + 0.5),
-    range: 2.15,
+    maxDistance: 2.15,
     onInteract() {
       if (!wellAnimating) {
         wellAnimating = true;
