@@ -28,7 +28,7 @@ A apresentação visual foi refinada para uma ambientação naturalista e cinema
 - **Roda do mouse sobre o mapa**: alternar visão geral / zoom local
 - **Esc**: liberar o cursor
 
-Clique na cena para capturar o mouse.
+Em celulares: direcional virtual à esquerda para mover; arraste o lado direito para orbitar a câmera; botões para correr, pular, alternar câmera, abrir o mapa e navegar pelos pontos. O mapa começa recolhido para liberar espaço. A versão mobile usa a mesma cena e o mesmo personagem da desktop.
 
 ## Estrutura do projeto
 O HTML carrega os arquivos JavaScript em sequência, mantendo a divisão por responsabilidade:
