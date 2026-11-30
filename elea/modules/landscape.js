@@ -20,14 +20,20 @@ export function buildCarvahallLandscape(THREE, root, materials) {
   };
 
   const heightAt = (x, z) => {
-    const edgeX = Math.max(0, Math.abs(x) - 54);
-    const edgeZ = Math.max(0, Math.abs(z) - 74);
-    return 0.06 * Math.sin(x * 0.16) * Math.cos(z * 0.11)
-      + edgeX * edgeX * 0.006
-      + edgeZ * edgeZ * 0.004;
+    const edgeX = Math.max(0, Math.abs(x) - 72);
+    const edgeZ = Math.max(0, Math.abs(z) - 94);
+    const broadRoll = 0.92 * Math.sin(x * 0.034 + Math.sin(z * 0.018))
+      * Math.cos(z * 0.027 - x * 0.012);
+    const crossRoll = 0.48 * Math.sin(x * 0.092 + 0.7) * Math.cos(z * 0.071 - 0.4);
+    const brokenGround = 0.18 * Math.sin(x * 0.21 + z * 0.11) * Math.sin(z * 0.17);
+    const longRidge = 1.25 * Math.exp(-Math.pow((z - (17 + x * 0.16)) / 34, 2));
+    const shallowHollow = -0.58 * Math.exp(-Math.pow((x + 17) / 25, 2) - Math.pow((z - 27) / 24, 2));
+    const riverCut = -1.05 * Math.exp(-Math.pow((x + 52) / 10, 2));
+    const outerRise = edgeX * edgeX * 0.00115 + edgeZ * edgeZ * 0.00105;
+    return broadRoll + crossRoll + brokenGround + longRidge + shallowHollow + riverCut + outerRise;
   };
 
-  const width = 210, depth = 245, nx = 100, nz = 116;
+  const width = 280, depth = 320, nx = 140, nz = 160;
   const positions = [], uvs = [], indices = [];
   for (let iz = 0; iz <= nz; iz++) {
     const z = (iz / nz - 0.5) * depth;
@@ -49,9 +55,10 @@ export function buildCarvahallLandscape(THREE, root, materials) {
   const groundGeo = new THREE.BufferGeometry();
   groundGeo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   groundGeo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  groundGeo.setAttribute("uv2", new THREE.Float32BufferAttribute(uvs, 2));
   groundGeo.setIndex(indices);
   groundGeo.computeVertexNormals();
-  addMesh("Palancar-valley-ground", groundGeo, materials.terrain);
+  const groundMesh = addMesh("Palancar-valley-ground · rolling heightfield", groundGeo, materials.terrain);
 
   function ribbon(name, points, ribbonWidth, material, lift = 0.11) {
     const verts = [], tex = [], faces = [];
@@ -117,6 +124,7 @@ export function buildCarvahallLandscape(THREE, root, materials) {
   pool.rotation.x = -Math.PI / 2;
 
   // Long, softened ridgelines around the valley. Their exact position is an art-direction approximation.
+  const mountainFallbacks = [];
   const mountainSpecs = [
     [-91, 22, -62, 39, 37, 24], [-106, 23, -5, 34, 42, 31],
     [89, 27, -56, 45, 47, 28], [108, 24, 16, 35, 39, 34],
@@ -136,6 +144,7 @@ export function buildCarvahallLandscape(THREE, root, materials) {
     const mountain = addMesh("Palancar-ridge-" + i, geo, material,
       new THREE.Vector3(x, y, z), new THREE.Vector3(sx, sy, sz));
     mountain.rotation.y = rand() * 0.8;
+    mountainFallbacks.push(mountain);
   }
 
   // Small bands of woodland around the settlement edges; leave the houses and central road open.
@@ -214,6 +223,16 @@ export function buildCarvahallLandscape(THREE, root, materials) {
 
   return {
     heightAt,
+    groundMesh,
+    setGroundMaterial(material) {
+      if (material) groundMesh.material = material;
+    },
+    disableFallbackVegetation() {
+      root.remove(trunks, crowns, grass);
+    },
+    disableFallbackMountains() {
+      for (const mountain of mountainFallbacks) root.remove(mountain);
+    },
     update() {},
     dispose() {
       for (const geo of geometries) geo.dispose();
