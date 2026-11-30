@@ -582,3 +582,30 @@ Após a autorização do usuário para continuar, a prévia v0.1 passou por iter
 ### QA
 - Estrutura do roster e sintaxe dos módulos verificadas.
 - Teste visual real em navegador, teste de colisão em movimento, medição de FPS e verificação de toque/landscape no mobile ainda não realizados.
+
+
+## 18. Integração de arquétipos humanos Ara ao runtime ELEA (30/11/2026)
+
+**Estado:** cinco GLBs humanos candidatos foram integrados ao repositório ELEA a pedido explícito do usuário; inspeção visual dentro da cena e QA desktop/mobile seguem pendentes.
+
+### Mapeamento de visualKey
+O roster em `elea/npc-population.js` declara apenas a chave de arquétipo:
+- `workerMale`: Horst, Albriech, Baldor, Sloan, Morn, Gedric, resident-south e resident-north.
+- `adultFemale`: Elain e resident-center.
+- `elderFemale`: Gertrude.
+- `youngFemale`: Katrina.
+
+Essas associações escolhem um modelo humano de produção para aparecer no jogo; não afirmam que o rosto, a roupa, a idade exata ou a aparência individual de cada personagem nomeado estejam canonicamente resolvidos. O arquétipo masculino adulto repetido ainda precisa de mais variação de rosto/vestuário e de modelos masculinos jovens.
+
+### Runtime
+- GLTFLoader carrega uma vez cada variante na camada global ELEA.
+- SkeletonUtils.clone cria uma instância skinned independente por NPC, mantendo geometria e materiais compartilhados.
+- Cada ator usa AnimationMixer próprio e alterna Idle/Walk de acordo com a rota.
+- A cidade continua fornecendo somente roster/visualKey/rotas; o runtime central preserva agenda, movimento, colisores, distância e descarte.
+- Desktop e mobile usam os mesmos modelos e lógica.
+
+### Limites pendentes
+- As animações disponíveis são Idle/Walk/Run; a atividade `work` ainda não executa coreografia de ofício.
+- Não há clipes de sentar/deitar para os habitantes nesta exportação.
+- Os assets são arquétipos para a população, não design individual final.
+- Requer inspeção visual em jogo, clipping em movimento, orientação, escala, FPS, memória e mobile landscape.
