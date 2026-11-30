@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.2.0",
   "locality": "carvahall",
-  "policy": "Direção de arquitetura procedural original aprovada pelo usuário em 2026-11-30. Nenhum modelo externo foi baixado ou integrado nesta etapa.",
+  "policy": "Nenhum asset visual final foi integrado. O outfit masculino Red_Ilya foi baixado e inspecionado em ambiente isolado, conforme autorização exclusiva para teste técnico. A malha estática não contém rig nem skin weights; transferência para Ara e integração permanecem pendentes/não autorizadas.",
   "approvedAssets": [],
   "approvedProductionDirection": {
     "id": "carvahall-low-log-houses",
@@ -67,5 +67,6 @@
     "old ELLESMERA build",
     "old TRONJHEIM build",
     "all previous locality scenes, code, assets, screenshots and visual decisions"
-  ]
+  ],
+  "authorizedTechnicalTests": []
 }
