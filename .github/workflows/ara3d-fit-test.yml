@@ -32,7 +32,7 @@ jobs:
           --params tests/ara3d-fit-test/character.json
           --formats glb
           --detail medium
-          --animations idle,walk,run,sit
+          --animations idle,walk,run,sit_down,sit_idle,stand_up
           --out ara3d-fit-test-output
       - uses: actions/upload-artifact@v4
         with:
