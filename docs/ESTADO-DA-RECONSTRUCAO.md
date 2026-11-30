@@ -24,3 +24,15 @@
 
 ## Asset gate
 Nenhum asset externo final foi baixado, adaptado ou integrado. A lista de candidatos continua em pesquisa/apresentação. A aprovação visual não é presumida.
+
+
+
+## NPCs — próxima etapa
+- [x] Sistema global de população autônoma documentado em ELEA: https://github.com/eitaluis/ELEA/blob/main/docs/SISTEMA-GLOBAL-DE-NPCS.md.
+- [x] Pesquisa inicial da população de Carvahall registrada em `docs/POPULACAO-NPCS.md`.
+- [ ] Fixar recorte temporal ativo e separar variantes de outros livros.
+- [ ] Apresentar e aprovar prévias reais de modelos, vestuário e animações.
+- [ ] Criar roster e rotinas locais usando exclusivamente o runtime global ELEA.
+- [ ] Implementar NPCs ambientais sem interação direta com Eragon/Saphira nesta fase.
+
+Nenhum modelo de NPC está aprovado ou integrado. Nenhum GLB antigo foi mantido no novo blockout. A geração começa novamente após o gate visual da SKILL ALAGAESIA.
