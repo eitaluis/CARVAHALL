@@ -364,3 +364,42 @@ O artefato de CI do corpo Ara foi recuperado diretamente do GitHub Actions para 
 - Outfit Red_Ilya: inspeção estática anterior documentada; bytes do ZIP ausentes no ambiente ativo.
 - Skinning/weight transfer: bloqueado aguardando o ZIP do outfit.
 - Integração/publicação: não autorizada e não realizada.
+
+
+## 16. Teste de adaptação Red_Ilya ao rig Ara — concluído (30/11/2026)
+
+O ZIP original já existente na Biblioteca do usuário foi recuperado sem novo envio. O corpo Ara também foi recuperado do artifact do GitHub Actions. A adaptação foi feita em arquivos de trabalho isolados; nenhum binário foi integrado ao branch de produção.
+
+### Método
+- Corpo-base Ara: GLB adulto masculino, altura medida de aproximadamente 1,756 m; rig game com 65 ossos humanoides + socket separado.
+- Outfit Red_Ilya: quatro meshes (Boots, Shoulders, Pants, Tunic), 14.141 triângulos totais e mapas PNG originais 2K.
+- Orientação mantida: Y para cima; alinhamento de altura ao corpo Ara; escala uniforme calculada em 0,0076611 sobre as unidades originais do FBX; base dos pés e centro lateral/de profundidade alinhados.
+- Skin weights transferidos em cópia isolada por proximidade ponderada dos quatro vértices de superfície Ara mais próximos. Foram mantidos quatro grupos de influência por vértice e renormalizados os pesos. Normais por canto e UVs originais foram preservados na triangulação.
+- Gerado GLB de teste com as quatro peças, materiais/texturas, skin compartilhado e seis animações do Ara. Arquivo local: `Carvahall_RedIlya_Ara_FIT_TEST.glb`, 68.423.612 bytes. Não foi commitado, publicado ou integrado.
+
+### Validação técnica
+- GLB validado por leitura estrutural: quatro nós de roupa com skin 0, atributos POSITION/NORMAL/TEXCOORD_0/JOINTS_0/WEIGHTS_0 e índices, materiais/texturas embutidos.
+- Pesos de pele somam aproximadamente 1,0; índices de junta referenciam o skin Ara.
+- Animações avaliadas em amostras centrais: Idle, Walk, Run, Sit down (chair), Sit idle (chair), Stand up (chair).
+- A transferência mantém a roupa acompanhando o corpo sem explosão numérica aparente. A distância ao corpo é de aproximadamente 6–8 cm na mediana e 12–18 cm no percentil 90 conforme a peça; o percentil 99 chega a cerca de 20 cm em algumas regiões. Distâncias relativas permanecem estáveis durante os clipes testados.
+- As imagens de verificação foram renderizadas a partir dos meshes/texturas reais e das posições deformadas pelo rig, com o corpo em transparência diagnóstica.
+
+### Incompatibilidades visuais encontradas
+1. **Shoulders/hood:** a peça principal cobre grande parte da região da cabeça/face e cria volume excessivo em volta do crânio e ombros. A malha principal é uma única componente conectada; não é possível simplesmente desligar apenas o capuz sem modelagem/corte adicional e possível perda da capa/mangas.
+2. **Calças e botas:** a barra das calças termina em Y≈0,508 m e as botas chegam somente até Y≈0,258 m. Fica um intervalo de aproximadamente **25 cm** de perna sem cobertura. O pacote não contém meia, polaina ou perneira para preencher a região.
+3. O conjunto é largo/volumoso na parte superior para um morador genérico. O ajuste de escala global resolve a altura, mas não corrige proporções locais e o desenho do capuz.
+4. O GLB combinado do teste tem cerca de 68,4 MB com os mapas originais embutidos; não é orçamento de produção mobile. Qualquer eventual asset de produção precisaria de redução/otimização de texturas e revisão de draw calls.
+
+### Decisão do teste
+- **Compatibilidade de rig:** demonstrada em protótipo isolado, com transferência automática de pesos suficientemente estável para os seis clipes avaliados.
+- **Adequação visual como roupa padrão de aldeão:** **reprovada como está** por cobertura da face, volume do capuz e lacuna de perna entre calça e bota.
+- O usuário autorizou somente teste técnico; a conclusão não autoriza publicar o GLB, integrar o modelo, alterar a direção de arte ou usar o asset como NPC final.
+- Manter a peça apenas como teste/referência técnica. Uma eventual recuperação do conjunto exigiria nova proposta de edição visual (especialmente abertura/remoção do capuz e solução para a perna descoberta), com prévia própria e aprovação antes de se tornar arte final.
+
+**Estado atualizado**
+- Download/recuperação do ZIP: concluído (arquivo já estava na Biblioteca).
+- Inspeção FBX/texturas: concluída.
+- Transferência de pesos Ara: concluída em GLB de teste isolado.
+- Teste de animações: seis clipes concluídos.
+- Aprovação visual para Carvahall: **não**.
+- Integração/publicação em main: **não**.
