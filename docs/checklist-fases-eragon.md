@@ -321,3 +321,16 @@
 - [ ] Aprovar a aparência do novo modelo antes de voltar a implementar montagem e voo.
 
 **Estado:** shortlist documentada; nenhum asset novo foi comprado, baixado para CARVAHALL ou ativado. O modelo visualmente rejeitado está desativado.
+
+## Fase 20 — interface e controles mobile (30/11/2026)
+- [x] Adaptar o viewport para safe areas de celulares e telas com recorte.
+- [x] Criar direcional virtual analógico para movimentação em oito direções.
+- [x] Criar área independente de arraste para orbitar a câmera sem Pointer Lock.
+- [x] Criar botões táteis de correr e pular com estados de pressionamento.
+- [x] Criar botões de alternância de câmera, mapa e navegação entre pontos.
+- [x] Reorganizar HUD, minimapa e painel inicial para telas estreitas; esconder o mapa por padrão no início mobile.
+- [x] Manter o mesmo personagem, cenário, colisões e lógica de jogo no desktop e mobile; diferenciar apenas entrada e interface.
+- [ ] Validar em iPhone físico: toque simultâneo no direcional e na câmera, corrida, salto, rotação de tela, safe areas e retorno do Safari após alternar aplicativos.
+- [ ] Revisar a disposição dos controles em retrato e paisagem após inspeção visual no aparelho.
+- [ ] Confirmar que o desempenho da cena no celular permanece aceitável; se necessário, ajustar pixel ratio e orçamento gráfico por dispositivo sem alterar a qualidade desktop.
+- [ ] Só marcar a fase como concluída depois do teste em aparelho real.
