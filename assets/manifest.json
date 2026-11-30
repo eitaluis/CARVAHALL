@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.2.0",
   "locality": "carvahall",
-  "policy": "Nenhum asset visual final foi integrado. O outfit masculino Red_Ilya foi baixado e inspecionado em ambiente isolado, conforme autorização exclusiva para teste técnico. A malha estática não contém rig nem skin weights; transferência para Ara e integração permanecem pendentes/não autorizadas.",
+  "policy": "Nenhum asset visual final foi integrado. Outfit Red_Ilya autorizado para teste técnico isolado; ZIP inspecionado e corpo-base Ara rigado gerado por CI. Transferência de skin weights da roupa permanece pendente.",
   "approvedAssets": [],
   "approvedProductionDirection": {
     "id": "carvahall-low-log-houses",
