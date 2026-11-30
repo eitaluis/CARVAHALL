@@ -109,6 +109,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
         });
       }
     });
+    return group;
   }
 
   function addSign(id, text, x, y, z, width, parent = root) {
@@ -339,8 +340,8 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
         sx, 0.24, 0.82, i % 3 ? materials.stone : materials.stoneDark, chimney);
     }
     box(id + "-chimney-cap", 0, 3.45, 0, 1.05, 0.24, 1.0, materials.stoneDark, chimney);
-    addSmoke(id, x, z, y + 3.75);
-    return chimney;
+    const smoke = addSmoke(id, x, z, y + 3.75);
+    return { chimney, smoke };
   }
 
   function addPorch(id, cx, cz, width, depth) {
@@ -408,7 +409,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
 
     const door = addDoor(id, x, z, depth, doorWidth, root, 0);
     const roof = addRoof(id, x, z, width, depth, wallY, 1.05, roofType, root);
-    addChimney(id, x + width * 0.29, 1.55, z - depth * 0.21);
+    const chimneyParts = addChimney(id, x + width * 0.29, 0.75, z - depth * 0.21);
     addWindowPair(id, x, z, width, depth, false);
 
     // Dark-framed front windows are set beside the entrance.
@@ -425,7 +426,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
     addBoxCollider(id + "-front-left", frontLeftCenter, frontZ, Math.max(0.2, frontSide - 0.08), 0.45);
     addBoxCollider(id + "-front-right", frontRightCenter, frontZ, Math.max(0.2, frontSide - 0.08), 0.45);
 
-    const building = { id, x, z, width, depth, roof, door, kind, frontZ };
+    const building = { id, x, z, width, depth, roof, chimney: chimneyParts.chimney, smoke: chimneyParts.smoke, door, kind, frontZ };
     structures.push(building);
     pointsOfInterest.push({ id, name: label, category: kind, position: [x, 0, z + depth / 2 + 2.6] });
 
@@ -661,6 +662,8 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
             p.z > building.z - building.depth * 0.46 &&
             p.z < building.z + building.depth * 0.46;
           building.roof.visible = !inside;
+          building.chimney.visible = !inside;
+          building.smoke.visible = !inside;
         }
       }
     },
