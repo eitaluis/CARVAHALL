@@ -186,7 +186,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
       collider,
       update(dt) {
         if (!pivot.userData.opening) return;
-        pivot.rotation.y = Math.max(-Math.PI * 0.48, pivot.rotation.y - dt * 2.8);
+        pivot.rotation.y = Math.min(Math.PI * 0.48, pivot.rotation.y + dt * 2.8);
         if (Math.abs(pivot.rotation.y) > 0.28) collider.active = false;
         if (Math.abs(pivot.rotation.y) >= Math.PI * 0.48) {
           pivot.userData.opening = false;
