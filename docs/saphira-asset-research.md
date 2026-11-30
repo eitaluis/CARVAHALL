@@ -2,7 +2,7 @@
 
 **Projeto:** CARVAHALL — Palancar Valley  
 **Data da pesquisa:** 29/11/2026  
-**Estado:** pesquisa técnica feita; asset ainda não inspecionado visualmente dentro do projeto; nenhuma criatura ou interação foi publicada nesta fase.
+**Estado:** seleção reaberta após rejeição visual da primeira amostra. O módulo experimental js/09-saphira.js foi preservado como rascunho, mas foi desconectado de index.html; nenhum dragão está ativo no runtime.
 
 ## 1. Regra de cânone
 
@@ -44,19 +44,15 @@ Não aceitar:
 
 ## 3. Shortlist de assets
 
-### A. Primeira opção técnica — AFK.ai Sample Dragon
-**Página:** https://afk.ai/auto-rig/dragon  
+### A. Primeira opção técnica anterior — AFK.ai Sample Dragon (REJEITADA VISUALMENTE)
+**Página:** https://afk.ai/auto-rig/dragon
 **GLB:** https://afk.ai/auto-rig-models/dragon.glb
 
-- Amostra GLB publicada com 2,3 MB, 100 articulações e 19 animações.
-- O template de esqueleto é explicitamente para quatro patas, duas asas, chifres e cauda longa; cada asa tem braço de cinco ossos e cinco dedos de membrana, e a cauda tem seis segmentos.
-- Inclui Fly Flap, Fly Glide, Idle, Walk, Fly Hover, Fly Glide Left/Right, Roar, Fire Breath, Tail Swipe, Bite, Death, Dive Attack, Hit, Land, Perch, Sleep Curled, Take Off e Wing Shield.
-- A amostra é declarada CC0, inclusive para uso comercial.
+- A página oficial atual informa 100 articulações e 4 animações: Fly Flap, Fly Glide, Idle e Walk. A descrição anterior de 19 animações estava incorreta e foi corrigida.
+- A estrutura de rig é adequada em termos anatômicos (quatro patas, duas asas articuladas e cauda segmentada), e a amostra tem licença CC0.
+- O usuário rejeitou a aparência apresentada; esta amostra não deve ser reutilizada como Saphira.
 
-**Limitação decisiva:** a ficha técnica confirma a anatomia e as animações, mas a aparência da amostra ainda não foi inspecionada no CARVAHALL. Ela é uma base de rig/voo pronta, não uma garantia de que o rosto, a cabeça, as proporções e as cores já correspondam a Saphira. A amostra precisará de revisão visual e possível retheme para azul-safira.
-
-**Estado:** candidata prioritária para o primeiro teste visual por ser grátis, leve, GLB e ter o conjunto de voo mais completo encontrado. Não aprovada como modelo final até inspeção real.
-
+**Estado:** descartada como escolha visual; não carregada pelo runtime.
 ### B. Alternativa azul pronta — 3DDisco Realistic Blue Dragon
 **Página:** https://3ddisco.itch.io/realistic-blue-dragon-animated-low-poly-3d-model
 
@@ -142,7 +138,7 @@ O GLB local de Eragon em CARVAHALL atualmente valida apenas os clipes idle, walk
 - O corpo não pode atravessar o relevo; decolagem e pouso devem verificar a altura do terreno.
 - Dismount é bloqueado no ar.
 - Os controles e HUD deverão ser adaptados também para a tela móvel, preservando a cena desktop.
-- Os 19 clipes do asset devem ser mapeados por nome real verificado; não supor nomes diferentes dos existentes.
+- Os clipes do asset aprovado devem ser mapeados pelos nomes reais verificados; não presumir animações de voo, pouso ou curvas que não estejam no arquivo.
 - Nenhum botão de fogo/ataque é ativado nesta fase: voo e montaria primeiro, combate somente em fase separada.
 
 ## 6. Gate de aprovação e testes
@@ -170,3 +166,61 @@ Testes automáticos devem comprovar: asset carregado, rig/ossos e clipes encontr
 - cerberies3D Fire Dragon: https://cerberies3d.itch.io/fire-dragon
 - Literock Studios Emperor's War-mount: https://literock-studios.itch.io/emperors-war-mount
 - Fantasy Creatures CC0: https://algumacoisaqq.itch.io/fantasy-creatures-wolf-giant-rat-spider-wasp-centipede
+
+## 8. Reavaliação visual e nova shortlist (29/11/2026)
+
+A aparência anterior foi rejeitada. A seleção deve priorizar a anatomia de Saphira no primeiro livro, silhueta alongada, textura de escamas, cabeça triangular, olhos azul-gelo, espinhas finas e asas com dedos ósseos. A cor precisa ler como azul-safira mineral, e não como gelo, metal, fogo ou criatura de mascote. A compatibilidade técnica é um requisito, mas não substitui a aprovação visual.
+
+### A. Melhor opção gratuita com GLB e rig — Ice Dragon, vinish.dev
+**Página:** https://vinish.dev/free-3d-models/dragons
+**GLB direto:** https://vinish-models.pages.dev/dragons/ice-dragon.glb
+
+- Dragão ocidental quadrúpede, paleta azul-clara, 65.600 triângulos e cerca de 2,9 MB.
+- GLB com esqueleto e cinco clipes; o catálogo informa o conjunto Idle, Walk, Fly, Roar e Attack para os dragões alados, incluindo mandíbula e asas com dedos articulados.
+- CC BY 4.0: uso comercial e alterações permitidos, com crédito obrigatório a vinish.dev.
+- O visual disponível tem coroa/cristais de gelo, asas congeladas e uma clava cristalina na cauda. Esses elementos afastam a criatura da Saphira literária e exigiriam remodelagem/remoção, não apenas trocar a cor.
+
+**Avaliação:** melhor caminho gratuito e mais direto para um primeiro teste Three.js, mas ainda não aprovado visualmente. É preciso carregar o GLB real e examinar cabeça, rig, asa, mandíbula, cauda e materiais antes de decidir.
+
+### B. Melhor silhueta azul de quatro patas — The Dragon, HiepVu / Ngchipv
+**CGTrader:** https://www.cgtrader.com/3d-models/animal/other/the-dragon-4-legs-2-wings-dragon-ngchipv
+**ArtStation:** https://www.artstation.com/marketplace/p/zwgoy/the-dragon-4-legs-2-wings-dragon-ngchipv
+
+- O autor informa quatro pernas, duas asas e cinco variantes de cor, incluindo Light Blue.
+- 13 animações: Idle, Idle 2, Walk, Roar, Attack, Breath Atk, Fly, Fly 2, Fly Glide, Fly Atk, Fly Breath Atk, Fly Landing e Die.
+- A versão animada tem cerca de 10.618 vértices e 21.907 triângulos, um material PBR e topologia descrita como subdivisível.
+- A listagem da CGTrader anuncia FBX, Blender, Maya, OBJ e Substance Painter; o FBX listado tem aproximadamente 35,4 MB. Não oferece GLB pronto.
+- Preço consultado: cerca de US$ 37 na CGTrader; licença Royalty Free.
+- A prévia tem corpo/escamas mais naturalistas e a variante azul-clara aproxima-se da paleta. Em contrapartida, o modelo animado é low-poly e a silhueta/ornamentos ainda precisam ser avaliados contra o livro.
+
+**Avaliação:** candidato visual interessante, mas exige comprar, converter FBX para GLB e verificar rig/clipes em Blender antes de integração. Não comprar sem autorização explícita.
+
+### C. Melhor pacote pronto de animações — Realistic Blue Dragon, 3DDisco
+**Página:** https://3ddisco.itch.io/realistic-blue-dragon-animated-low-poly-3d-model
+
+- GLB/GLTF, rig e 16 animações: Idle, Talk, Walk, TakeOff, IdleFlying, Fly, Glide, Land, FireFlying, FireStanding, Attack, Dive, Defend, GetHit, Sleep e Death.
+- Cerca de 38.550 polígonos, 36.013 vértices e mapas PBR 4K de cor, metallic, AO, roughness e normal.
+- Preço consultado: US$ 129,99.
+- A prévia já é azul e mostra quatro membros e duas asas, mas a criatura é mais encorpada, com peito muito claro e cristas ciano; a aparência é mais estilizada do que a descrição de Saphira.
+
+**Avaliação:** a opção mais completa tecnicamente para montaria/voo, mas cara e com risco de reprovação estética. Não comprar sem autorização explícita.
+
+### D. Referências que não entram como modelo final
+- **Ashfen Dragon / Asset Yard:** GLB gratuito para jogo, quadrúpede, duas asas, 39.634 triângulos e 39 juntas; ainda sem animações. Pode ser referência técnica de rig, mas exige criar todos os movimentos e não está aprovado visualmente. https://assetyard.dev/samples/
+- **Dragons and Wyverns / 3DAssets.dev:** pack CC0 com dragões adultos e juvenis em poses, mas sem rig, skinning ou animação. Útil para escala/pose, não para uma montaria animada. https://3dassets.dev/packs/dragons-and-wyverns
+- **Ashwing Drake Lite:** excluído por ser wyvern — duas pernas e asas usadas como membros dianteiros —, incompatível com a anatomia canônica de Saphira. https://literock-studios.itch.io/ashwing-drake-lite
+- Modelos de Saphira destinados à impressão (STL/OBJ) não são automaticamente assets de jogo: sem esqueleto, pesos de pele e animações, exigiriam reconstrução completa; versões baseadas no filme também não substituem a descrição do romance.
+
+### Comparação resumida
+
+| Candidato | Aparência | Rig/animações | Formato | Custo/licença | Principal bloqueio |
+|---|---|---|---|---|---|
+| vinish.dev Ice Dragon | Azul, mas com gelo/cristais | Rig + 5 clipes | GLB | Gratuito, CC BY 4.0 com crédito | Remodelar coroa e cauda |
+| HiepVu / Ngchipv | Azul-claro; corpo alongado | Rig + 13 clipes | FBX/Blend | ~US$ 37, Royalty Free | Low-poly e conversão |
+| 3DDisco Blue Dragon | Azul, encorpado/estilizado | Rig + 16 clipes | GLB | ~US$ 129,99 | Visual e preço |
+| Asset Yard Ashfen | Aparência ainda a inspecionar | Rig, sem clipes | GLB | Free pack; confirmar termos | Criar animações |
+
+**Recomendação de triagem:** testar primeiro o GLB de vinish.dev porque permite uma inspeção real sem compra e entra diretamente no Three.js; em paralelo, usar HiepVu/Ngchipv como comparação visual de anatomia e superfície. Se os dois falharem no padrão naturalista, não forçar nenhum: procurar outro asset ou planejar remodelagem/rig dedicado.
+
+### Decisão e gate
+Nenhum dos candidatos acima está aprovado. A sequência obrigatória é: (1) visualizar o GLB real em frente, perfil e costas; (2) validar quatro patas + duas asas independentes, dedos/membranas, cauda, mandíbula e ossos; (3) reproduzir azul-safira e remover adornos incompatíveis; (4) verificar cada clip pelo nome real; (5) posicionar a sela conforme Brom; (6) conferir desktop e mobile; (7) só então pedir aprovação visual para ativar o modelo no jogo.
