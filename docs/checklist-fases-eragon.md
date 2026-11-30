@@ -266,13 +266,13 @@
 
 ### Assets e compatibilidade
 - [x] Pesquisar modelos GLB com rig e animações de voo.
-- [x] Identificar AFK.ai sample dragon como primeira candidata técnica: CC0, 100 juntas e 19 clipes.
+- [x] Avaliar AFK.ai sample dragon como candidata técnica: 100 juntas e licença CC0; corrigir a contagem publicada para 4 clipes (Fly Flap, Fly Glide, Idle e Walk).
 - [x] Comparar alternativas azuis pagas, alternativa vermelha de baixo custo e pacote CC0 direcionado a câmera top-down.
 - [x] Verificar que Three.js Procedural Animals (MIT, r160+) tem attachment seat para cavalo, mas não possui espécie dragão.
 - [x] Rejeitar XR Publisher como dependência: React, Three.js >=0.170 e GPL-3.0-only não combinam com a base atual.
-- [ ] Obter e inspecionar visualmente o GLB AFK sample; a ficha técnica não confirma a semelhança visual com Saphira.
-- [ ] Confirmar materiais, escala, nomes de ossos e nomes exatos das 19 animações.
-- [ ] Aprovar o modelo visual antes de o integrar ao jogo.
+- [x] Registrar que a aparência da amostra AFK foi rejeitada pelo usuário e retirar seu módulo experimental do carregamento do jogo.
+- [x] Corrigir no README e nesta documentação a contagem de animações AFK: 4, não 19.
+- [ ] Manter AFK fora da shortlist de implementação.
 
 ### Montaria e voo
 - [ ] Criar sela conforme a descrição textual, com correias e loop no espinho frontal.
@@ -285,7 +285,7 @@
 - [ ] Validar colisões com casas, árvores, escarpa e terreno.
 - [ ] Testar todos os ciclos no Chromium e inspecionar capturas antes de aprovar a fase.
 
-**Estado:** pesquisa e plano documentados; nenhum GLB de Saphira ou interação de montaria foi adicionado ao runtime nesta fase.
+**Estado:** a pesquisa inicial foi revisada; o módulo experimental de Saphira foi desconectado do index.html. Nenhum dragão está ativo no runtime.
 
 
 ## Fase 18 — pesquisa de aparência e aprovação visual de Eragon (29/11/2026)
@@ -303,3 +303,21 @@
 - [ ] Regenerar as versões low/medium/high e validar o resultado em desktop e mobile após aprovação.
 
 **Estado:** pesquisa concluída; aguardando validação visual e aprovação do usuário. Nenhum parâmetro ou GLB foi alterado nesta fase.
+
+## Fase 19 — reabertura da seleção de Saphira após rejeição visual (29/11/2026)
+
+### Critérios de comparação
+- [x] Reabrir a seleção após rejeição do primeiro modelo; não insistir na amostra AFK.
+- [x] Reconfirmar no livro a anatomia quadrúpede, duas asas independentes, corpo alongado, espinhas, cabeça triangular e paleta azul-safira.
+- [x] Comparar GLB gratuitos, FBX comerciais e modelos estáticos, separando compatibilidade de aparência.
+- [x] Encontrar a opção vinish.dev Ice Dragon: GLB de 2,9 MB, 65.600 triângulos, 5 clipes, licença CC BY 4.0 com crédito; registrar os adornos de gelo/cauda incompatíveis.
+- [x] Encontrar HiepVu/Ngchipv: quatro patas, duas asas, cinco variantes de cor, 13 animações, 21.907 triângulos e FBX; registrar necessidade de conversão e custo.
+- [x] Encontrar 3DDisco Blue Dragon: GLB, 16 animações, 4K PBR e 38.550 polígonos; registrar custo e risco de estilização.
+- [x] Verificar Asset Yard Ashfen como GLB com rig mas sem animações; verificar 3DAssets.dev como pack CC0 de poses estáticas sem rig.
+- [x] Desconectar o módulo experimental de Saphira do HTML e remover atalhos P/E até a aprovação de um novo modelo.
+- [ ] Abrir os GLBs reais de cada opção candidata, quando possível, e conferir frontal, perfil, costas, materiais, esqueleto, escala e clipes no visualizador/Blender.
+- [ ] Comparar a silhueta do HiepVu/Ngchipv com os critérios do livro, sem confundir a variante low-poly com o high-poly estático.
+- [ ] Definir qual candidata merece um teste técnico; não comprar sem autorização explícita.
+- [ ] Aprovar a aparência do novo modelo antes de voltar a implementar montagem e voo.
+
+**Estado:** shortlist documentada; nenhum asset novo foi comprado, baixado para CARVAHALL ou ativado. O modelo visualmente rejeitado está desativado.
