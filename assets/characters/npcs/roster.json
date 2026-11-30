@@ -42,7 +42,7 @@
             "color": "#514638"
           },
           "apron": {
-            "pattern": "leather",
+            "pattern": "solid",
             "color": "#493629"
           }
         },
@@ -191,7 +191,7 @@
             "color": "#514638"
           },
           "apron": {
-            "pattern": "leather",
+            "pattern": "solid",
             "color": "#4d3d30"
           }
         },
@@ -292,7 +292,7 @@
             "color": "#514638"
           },
           "apron": {
-            "pattern": "leather",
+            "pattern": "solid",
             "color": "#62452d"
           }
         },
@@ -441,7 +441,7 @@
             "color": "#514638"
           },
           "apron": {
-            "pattern": "leather",
+            "pattern": "solid",
             "color": "#51402e"
           }
         },
