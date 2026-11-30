@@ -1,0 +1,110 @@
+name: Generate Carvahall NPCs with Ara 3D
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "assets/characters/npcs/roster.json"
+      - ".github/workflows/generate-carvahall-npcs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: carvahall-npc-models
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      ARA3D_VERSION: "0.20.0"
+      ARA3D_CACHE: ${{ github.workspace }}/.ara3d-cache
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Restore Ara character-data cache
+        uses: actions/cache@v4
+        with:
+          path: .ara3d-cache
+          key: ara3d-data-${{ env.ARA3D_VERSION }}-${{ runner.os }}
+
+      - name: Generate varied low-detail Ara NPC models
+        run: |
+          set -euo pipefail
+          mkdir -p assets/characters/generated/npcs
+          while IFS= read -r character; do
+            id="$(printf '%s' "$character" | jq -r '.id')"
+            role="$(printf '%s' "$character" | jq -r '.role')"
+            params="/tmp/${id}.params.json"
+            out="/tmp/ara-npc-${id}"
+            printf '%s' "$character" | jq -c '.params' > "$params"
+            case "$role" in
+              tavern-sweeper) clips="idle,walk,run,talk_gestures,sweep" ;;
+              *) clips="idle,walk,run,talk_gestures" ;;
+            esac
+            rm -rf "$out"
+            npx --yes "ara3d@${ARA3D_VERSION}" export \
+              --params "$params" --formats glb --animations "$clips" \
+              --detail low --out "$out"
+            source_file="$(find "$out" -maxdepth 1 -type f -iname '*.glb' -print -quit)"
+            test -n "$source_file"
+            target="assets/characters/generated/npcs/${id}.glb"
+            cp "$source_file" "$target"
+            npx --yes @gltf-transform/cli optimize "$target" "/tmp/${id}-optimized.glb" --texture-compress webp
+            mv "/tmp/${id}-optimized.glb" "$target"
+            node --input-type=module - "$target" "$id" "$role" <<'NODE'
+          import fs from 'node:fs';
+          const [path,id,role] = process.argv.slice(2);
+          const file=fs.readFileSync(path);
+          if(file.toString('ascii',0,4)!=='glTF') throw new Error(id+': invalid GLB');
+          const length=file.readUInt32LE(12), type=file.readUInt32LE(16);
+          if(type!==0x4e4f534a) throw new Error(id+': missing JSON chunk');
+          const json=JSON.parse(file.toString('utf8',20,20+length));
+          const names=(json.animations||[]).map(a=>a.name.toLowerCase().replace(/[^a-z0-9]/g,''));
+          for(const clip of ['idle','walk']) if(!names.some(n=>n===clip||n.endsWith(clip))) throw new Error(id+': missing '+clip+'; got '+names.join(','));
+          if(role==='tavern-sweeper'&&!names.some(n=>n==='sweep'||n.endsWith('sweep'))) throw new Error(id+': missing Ara sweep clip');
+          console.log(id, 'meshes=',json.meshes?.length||0, 'clips=',names.join(','));
+          NODE
+          done < <(jq -c '.characters[]' assets/characters/npcs/roster.json)
+
+      - name: Record roster, file sizes and checksums
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          const roster=JSON.parse(fs.readFileSync('assets/characters/npcs/roster.json','utf8'));
+          const files={};
+          for(const c of roster.characters){
+            const path='assets/characters/generated/npcs/'+c.id+'.glb';
+            const data=fs.readFileSync(path);
+            files[c.id]={path,bytes:data.length,sha256:crypto.createHash('sha256').update(data).digest('hex'),role:c.role};
+          }
+          fs.writeFileSync('assets/characters/generated/npcs/manifest.json',JSON.stringify({
+            generator:'Ara 3D Gen',version:process.env.ARA3D_VERSION,
+            generatorLicense:'MIT',characterDataLicense:'CC0 MakeHuman',
+            animationSource:'CMU Motion Capture Database',
+            detail:'low',characters:files
+          },null,2)+'\n');
+          NODE
+          git add assets/characters/generated/npcs
+          if git diff --cached --quiet; then
+            echo "Carvahall NPC models are unchanged."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Generate Ara 3D villagers for Carvahall"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
