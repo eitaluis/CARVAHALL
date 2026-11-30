@@ -639,6 +639,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify) {
 
   const decorUpdate = {
     update(dt, context = {}) {
+      for (const building of structures) building.door?.update(dt);
       for (const smoke of smokeSystems) smoke.update(dt);
       forgeActions.update(dt);
       if (wellRunning) {
