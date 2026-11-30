@@ -174,3 +174,36 @@ A aprovação autoriza avançar na pesquisa e seleção de peças dentro destes 
 - Modelos/peças individuais: **não aprovados**.
 - Ferramentas, acessórios e animações específicas de ofício: **não aprovados**.
 - Nenhum asset final foi baixado, modificado ou integrado.
+
+
+## 12. Triagem complementar de vestuário (30/11/2026)
+
+A direção geral aprovada passa agora para uma triagem de assets. Os resultados abaixo são candidatos/referências, não aprovação de uso no jogo.
+
+### Red_Ilya — Medieval Peasant Outfit Free (masculino)
+
+- Página: https://sketchfab.com/3d-models/medieval-peasant-outfit-free-e7aa183b848646558ceb3a3f449e344b
+- Licença indicada na página: **CC Attribution / CC BY**. A eventual integração precisa preservar autor, título, link da origem e licença; registrar também qualquer modificação.
+- 14.141 triângulos, 7.300 vértices; quatro materiais separados (capuz, túnica, calças e botas); mapas PBR, resolução 2K.
+- A separação por peças/materiais é útil para variações de cor, desgaste e acessórios. A silhueta funciona como referência para morador rural.
+- Não há confirmação de rig/skin weights, escala, eixos, pivô, compatibilidade com os corpos Ara ou comportamento da roupa em poses. Não baixar/adaptar antes da aprovação individual e do teste técnico autorizado.
+
+### Red_Ilya — Medieval Peasant Female Outfit Free (feminino)
+
+- Página: https://sketchfab.com/3d-models/medieval-peasant-female-outfit-free-045592cd151a48da8ab025f980c6b709
+- Prévia real consultada: blusa clara, corpete marrom com amarração frontal, avental verde e saia longa.
+- A indexação da prévia informa cerca de 12.188 polígonos, um material e mapas PBR em 4K. Esses dados ainda precisam ser confirmados na página/arquivo original.
+- **Licença não confirmada** na informação acessível nesta triagem. Também não há confirmação de rig, skin weights, dimensões e compatibilidade com Ara.
+- Manter como referência visual, não como asset redistribuível. Não baixar nem integrar enquanto a licença não for comprovada.
+
+### Alternativas avaliadas e não selecionadas
+
+- **Heledahn — Peasant Linen Dress:** https://sm5.heledahn.com/products/peasant-linen-dress. O fabricante informa 37 mil triângulos, aproximadamente 509 MB de download, 16 texturas, 8K, OBJ/Blender e ausência de rig/animações. A página consultada indica preço de US$ 17 e indisponibilidade no momento da busca. A qualidade pode servir a close-up, mas o peso e a ausência de rig tornam a opção inadequada como primeira escolha para NPCs mobile; licença de redistribuição também não está liberada para o repositório.
+- **A9908244 — Medieval Dress:** https://sketchfab.com/3d-models/medieval-dress-f6b5cf078d044b6cb9764445ecc0cdf0. CC BY, porém 75,8 mil triângulos. Outra variação do mesmo autor informa 267,2 mil triângulos: https://sketchfab.com/3d-models/medieval-dress-7e3f7c7c5f7c4f66bc917cdb7c4d892e. Não selecionadas para a base mobile por custo geométrico e falta de evidência de adaptação simples ao rig.
+- **3dia — Female Medieval Peasant Girl Outfit:** https://sketchfab.com/3d-models/female-medieval-peasant-girl-outfit-2c7e764acaf64e2ebb86c42a01b0219e. A página informa 26,5 mil triângulos e compatibilidade ampla de formatos, mas seus termos não permitem redistribuir os arquivos originais livremente. Excluída do pipeline público do ELEA.
+
+### Próximo teste técnico, condicionado à aprovação individual
+
+O modelo masculino Red_Ilya é, neste momento, o candidato mais promissor para um primeiro teste: licença clara, malha leve e peças separadas. O teste deve verificar importação, escala, proporção no corpo Ara, ajuste de skin weights/deformação em ombros, cotovelos, quadris e joelhos, clipping em caminhada/sentar e custo real em mobile. O teste não autoriza publicar ou integrar o asset final sem validação visual e técnica posterior.
+
+A roupa feminina precisa de licença confirmada ou de outro candidato com permissão explícita de redistribuição. Não se deve preencher a população feminina com clones do modelo masculino ou com a peça feminina de licença incerta.
