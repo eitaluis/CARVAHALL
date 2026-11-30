@@ -572,8 +572,8 @@ Após a autorização do usuário para continuar, a prévia v0.1 passou por iter
 - Visibilidade por distância, atualização reduzida para atores mais afastados, contagem de atores visíveis/em movimento/bloqueados e descarte dos recursos ao descarregar a cena.
 - Mesma população e lógica para desktop e mobile; o motor não cria diálogo, missão, comércio, combate, seguimento nem reação a Eragon/Saphira.
 
-### Aparência e limites
-- Os 12 atores aparecem como **proxies técnicos cinza, sem rosto e sem roupa final**, com identificação de nome/função acima da cabeça. São marcadores humanos articulados para comprovar a presença e o movimento da população, não a arte final dos habitantes.
+### Aparência e limites — estado da primeira entrega (superado em 30/11/2026)
+- Na primeira entrega, os 12 atores apareciam como **proxies técnicos cinza**. Esse estado foi substituído pela integração dos quatro arquétipos humanos GLB documentada na seção 18, mantendo a mesma população, rotas e runtime global.
 - O estado `work` usa apenas movimento corporal sutil. Não representa uma animação fiel de martelar, cortar carne, curtir couro ou preparar pão.
 - O curtume de Gedric ainda não existe como estação construída; por isso sua posição é um ponto de produção provisório na periferia.
 - NPCs não entram nem saem de casas nesta primeira entrega. Nenhuma rota atravessa uma porta fechada; circulação por interiores limita-se às passagens já abertas e rotas verificadas do açougue/taverna/forja.
