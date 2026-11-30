@@ -475,9 +475,7 @@
         "hair": "bob02",
         "hairTint": "#4e3326",
         "facialHair": "none",
-        "beardColor": {
-          "carry": "broom"
-        },
+        "beardColor": "#4e3326",
         "outfit": "none",
         "top": "tunic",
         "bottom": "trousers",
@@ -501,7 +499,7 @@
         "restPose": "A",
         "animations": true,
         "weapon": "none",
-        "carry": "none",
+        "carry": "broom",
         "expression": "neutral"
       }
     },
