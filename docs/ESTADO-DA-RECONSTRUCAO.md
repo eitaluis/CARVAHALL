@@ -113,3 +113,8 @@ As ondulações, alturas e depressões são interpretação de produção para d
 - [x] Água com margens amostradas do terreno, profundidade por vértice, duas normais animadas, Fresnel, espuma e névoa.
 - [x] Ardósia visual por cor, estratos procedurais e canais normal/roughness do Mossy Rock aprovado quando disponíveis.
 - [ ] Validar aparência e desempenho no navegador; reflexos da geometria da cena e PBR completo de todos os biomas não concluídos.
+
+
+## Revisão de acabamento — Igualda e Anora
+- [x] Refinamento da direção já aprovada: recuo dos ombros do penhasco, estratos não periódicos, relevo por normais e cortina externa de spray; água sem listras senoidais regulares.
+- [ ] QA real de shader, aparência e FPS desktop/mobile. Nenhum novo asset externo. Não é arte final aprovada.

@@ -8,7 +8,7 @@ export function buildCarvahallLandscape(T,root,materials){
  const groundMat=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.94});owned.push(groundMat);
  function makeTerrain(zs,name){
  const p=[],uv=[],colors=[],weights=[],idx=[];
- const sand=new T.Color(0xe3cfaa),forest=new T.Color(0x718068),rock=new T.Color(0x707c7b),bank=new T.Color(0xc4b99b),frost=new T.Color(0xdce1d7),col=new T.Color();
+ const sand=new T.Color(0xe3cfaa),forest=new T.Color(0x718068),rock=new T.Color(0x626d71),bank=new T.Color(0xc4b99b),frost=new T.Color(0xdce1d7),col=new T.Color();
  for(const z of zs)for(const nominal of xs){const x=meshX(nominal,z),y=analyticHeight(x,z),w=surfaceWeights(x,z);p.push(x,y,z);uv.push(x/2,z/2);weights.push(...w);col.copy(sand).lerp(forest,w[1]*.84).lerp(bank,w[2]*.65).lerp(rock,w[3]*.84);const icy=smooth(.65,.96,Math.sin(x*.17+z*.11)*Math.cos(z*.13-x*.07))*.20*(1-w[1])*(1-w[2])*(1-w[3]);col.lerp(frost,icy).multiplyScalar(.90+.10*Math.sin(x*.071+z*.047)*Math.cos(z*.093-x*.033));if(fieldMask(x,z))col.multiplyScalar(.80);colors.push(col.r,col.g,col.b);}
  for(let z=0;z<zs.length-1;z++)for(let x=0;x<xs.length-1;x++){const a=z*xs.length+x,b=a+1,c=a+xs.length,d=c+1;idx.push(a,c,b,b,c,d);}
  const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(p,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setAttribute("uv2",new T.Float32BufferAttribute(uv,2));g.setAttribute("color",new T.Float32BufferAttribute(colors,3));g.setAttribute("terrainWeights",new T.Float32BufferAttribute(weights,4));g.setIndex(idx);g.computeVertexNormals();
@@ -23,11 +23,40 @@ export function buildCarvahallLandscape(T,root,materials){
  const channel={soil:"x",forest:"y",bank:"z",cliff:"w"},tile={soil:3,forest:3.2,bank:2,cliff:3};
  const lines=names.map(k=>{s.uniforms["land_"+k]={value:maps[k].map};if(k==="cliff")return "vec3 nLand=pow(abs(normalize(vLandNormal)),vec3(4.0));nLand/=max(.001,nLand.x+nLand.y+nLand.z);vec3 landRock=texture2D(land_cliff,vLandPosition.zy/3.0).rgb*nLand.x+texture2D(land_cliff,vLandPosition.xz/3.0).rgb*nLand.y+texture2D(land_cliff,vLandPosition.xy/3.0).rgb*nLand.z;diffuseColor.rgb=mix(diffuseColor.rgb,landRock,vLandWeights.w);";return "diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(land_"+k+",vLandPosition.xz/"+tile[k].toFixed(1)+").rgb,vLandWeights."+channel[k]+");";});
  // Broad, cool slate variation remains visible even if the remote texture fails.
- const rockVariation="vec3 rn=normalize(vLandNormal);vec3 rw=pow(abs(rn),vec3(4.0));rw/=max(.001,rw.x+rw.y+rw.z);float layers=sin(vLandPosition.y*.065+vLandPosition.x*.022+sin(vLandPosition.z*.051)*1.9);float grain=sin(vLandPosition.y*.93+vLandPosition.x*.36+sin(vLandPosition.z*.55));float rockTone=.80+.13*layers+.07*grain;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*rockTone*vec3(.84,.94,1.05),vLandWeights.w);";
+ const rockVariation=`
+ vec3 rn=normalize(vLandNormal);vec3 rw=pow(abs(rn),vec3(4.0));rw/=max(.001,rw.x+rw.y+rw.z);
+ // Macrostructure uses world-space noise rather than the periodic horizontal bands.
+ vec3 rp=vLandPosition;
+ float broad=landNoise(rp*vec3(.031,.022,.037));
+ float seam=landNoise(rp*vec3(.12,.034,.13)+vec3(7.1,0.,4.2));
+ float fine=landNoise(rp*vec3(.52,.28,.46));
+ float bed=abs(fract((rp.y+rp.x*.16+rp.z*.09+broad*12.)*.14)-.5);
+ float fissure=(1.-smoothstep(.025,.12,abs(seam-.47)))*.7 + (1.-smoothstep(.025,.105,bed))*.3;
+ float relief=broad*.44+seam*.28+fine*.18-fissure*.25;
+ float moss=smoothstep(.58,.85,broad+fine*.16)*smoothstep(.15,.78,rn.y);
+ vec3 slate=mix(vec3(.13,.16,.18),vec3(.39,.44,.45),clamp(relief+.15,0.,1.));
+ slate=mix(slate,vec3(.14,.19,.115),moss*.60);
+ diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb,slate,.68)*(1.-fissure*.18),vLandWeights.w);
+ `;
+ s.fragmentShader=s.fragmentShader.replace("#include <common>",`#include <common>
+ float landHash(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
+ float landNoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(landHash(i),landHash(i+vec3(1,0,0)),f.x),mix(landHash(i+vec3(0,1,0)),landHash(i+vec3(1,1,0)),f.x),f.y),mix(mix(landHash(i+vec3(0,0,1)),landHash(i+vec3(1,0,1)),f.x),mix(landHash(i+vec3(0,1,1)),landHash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+ `);
  s.fragmentShader=s.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\n"+lines.join("\n")+"\n"+rockVariation);
+ // Derivative normal perturbation works on the procedural relief even without Poly Haven maps.
+ const proceduralNormal=`
+ vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);
+ vec3 r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);
+ float dhx=dFdx(relief),dhy=dFdy(relief);
+ vec3 grad=sign(det)*(dhx*r1+dhy*r2);
+ vec3 reliefN=normalize(max(abs(det),.000001)*normal-grad*.90);
+ normal=normalize(mix(normal,reliefN,vLandWeights.w*.72));
+ `;
+ s.fragmentShader=s.fragmentShader.replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\n"+proceduralNormal);
+ 
  if(cliffRough){s.uniforms.cliffRough={value:cliffRough};s.fragmentShader=s.fragmentShader.replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nfloat rockR=texture2D(cliffRough,vLandPosition.zy/3.).r*rw.x+texture2D(cliffRough,vLandPosition.xz/3.).r*rw.y+texture2D(cliffRough,vLandPosition.xy/3.).r*rw.z;roughnessFactor=mix(roughnessFactor,clamp(rockR,.36,.92),vLandWeights.w);");}
  if(cliffNormal){s.uniforms.cliffNormal={value:cliffNormal};s.fragmentShader=s.fragmentShader.replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\nvec3 cx=texture2D(cliffNormal,vLandPosition.zy/3.).xyz*2.-1.;vec3 cy=texture2D(cliffNormal,vLandPosition.xz/3.).xyz*2.-1.;vec3 cz=texture2D(cliffNormal,vLandPosition.xy/3.).xyz*2.-1.;vec3 detail=vec3(0.,cx.y,cx.x)*rw.x+vec3(cy.x,0.,cy.y)*rw.y+vec3(cz.x,cz.y,0.)*rw.z;vec3 rockN=normalize(mat3(viewMatrix)*(rn+detail*.58));normal=normalize(mix(normal,rockN,vLandWeights.w*.82));");}
- };groundMat.customProgramCacheKey=()=>"palancar-cinematic-"+names.join("-")+Boolean(cliffNormal)+Boolean(cliffRough);groundMat.needsUpdate=true;}
+ };groundMat.customProgramCacheKey=()=>"palancar-slate-v4-"+names.join("-")+Boolean(cliffNormal)+Boolean(cliffRough);groundMat.needsUpdate=true;}
  const rows=roadSamples(),rp=[],ru=[],ri=[];for(let i=0;i<rows.length;i++){const z=rows[i],cx=roadX(z),w=2.55+.15*Math.sin(z*.08);for(let k=0;k<=6;k++){const x=cx+(k/6*2-1)*w;rp.push(x,heightAt(x,z)+.10,z);ru.push(k/6,(z+130)/4);}if(i)for(let k=0;k<6;k++){const a=(i-1)*7+k,b=a+1,c=a+7,d=c+1;ri.push(a,c,b,b,c,d);}}
  const branchP=[],branchUV=[],branchI=[];for(let i=0;i<=32;i++){const f=i/32,x=FARM.junction[0]+(FARM.house[0]-FARM.junction[0])*f,z=FARM.junction[1];for(const side of [-1,1]){const zz=z+side*.75;branchP.push(x,heightAt(x,zz)+.09,zz);branchUV.push((side+1)/2,f*7);}if(i){const a=(i-1)*2;branchI.push(a,a+2,a+1,a+1,a+2,a+3);}}
  const bg=new T.BufferGeometry();bg.setAttribute('position',new T.Float32BufferAttribute(branchP,3));bg.setAttribute('uv',new T.Float32BufferAttribute(branchUV,2));bg.setIndex(branchI);bg.computeVertexNormals();const branch=add('TEMPORARY Garrow farm path',bg,materials.dirt);

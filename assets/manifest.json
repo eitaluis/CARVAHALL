@@ -981,5 +981,13 @@
     "geology": "Localized northern escarpment sculpt, cool layered rock fallback, approved Mossy Rock color/normal/roughness via API",
     "period": "Eragon, Palancar Valley; Eldest, Roran; preserve ~805m height",
     "limitations": "Remote binary access and WebGL not verified; other new terrain channels remain albedo blends."
+  },
+  "waterCinematicRevision": {
+    "status": "approved-direction-refinement-code-pending-webgl-qa",
+    "source": "User capture and approved Vettisfossen/realistic water/cinematic shader references",
+    "geology": "localized north shoulder setbacks, irregular buttresses and gullies; procedural world-space slate macrostructure and derivative normals; existing approved texture channels retained",
+    "water": "nonperiodic flow noise, detached transparent spray curtain, no change to river height or route",
+    "newAssets": false,
+    "limitations": "No remote binary verification or visual QA in execution environment."
   }
 }

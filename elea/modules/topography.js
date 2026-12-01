@@ -23,15 +23,19 @@ export function analyticHeight(x,z){
  x=clamp(x,-3600,3600);z=clamp(z,REGION_BOUNDS[1],REGION_BOUNDS[3]);
  const d=Math.abs(x-riverX(z)),w=riverHalfWidth(z),water=riverY(z);
  const near=1-smooth(.8,2.4,Math.max(Math.abs(x)/140,Math.abs(z)/160));
- const flank=smooth(15,380,d),retreat=flank*(100+150*(.5+.5*Math.sin(x*.007+1.2)));
- const escarpment=smooth(FALLS.baseZ-retreat,FALLS.crestZ-retreat-flank*190,z);
- const strata=flank*(18*Math.sin(x*.041+z*.016)+11*Math.cos(x*.082-z*.031));
+ // Keep the water corridor and existing positions. Set back the broad shoulders
+ // and introduce irregular buttresses and gullies rather than a single flat face.
+ const flank=smooth(w+8,260,d),retreat=flank*(220+220*(.5+.5*Math.sin(x*.009+1.2))+55*Math.sin(x*.041));
+ const ridgeDetail=flank*(32*Math.sin(x*.063+z*.027)+16*Math.cos(x*.119-z*.056)+9*Math.sin(x*.233+z*.083));
+ const erosion=flank*(35*Math.pow(Math.abs(Math.sin(x*.028+z*.012)),1.7)-18);
+ const escarpment=smooth(FALLS.baseZ-retreat,FALLS.crestZ-retreat-flank*235,z);
+ const strata=flank*(22*Math.sin(x*.041+z*.016)+14*Math.cos(x*.082-z*.031));
  const ledge=(1-flank)*12*Math.sin(z*.091+x*.045)*smooth(-615,-690,z)*(1-smooth(-810,-860,z));
  let y=(1.7*Math.sin(x*.038+z*.018)+1.3*Math.cos(z*.042-x*.012)+.65*Math.sin(x*.09+z*.045)+.22*Math.sin(x*.22-z*.19))*near
  +noise(x*.8,z*.8)*10*(1-near)
  +smooth(55,360,Math.abs(x))*(15+24*(noise(x,z)+1))
  +smooth(210,1200,Math.abs(x))*(420+260*noise(x*.7,z*.75)+125*Math.sin(z*.0023+x*.004))
- +escarpment*(FALLS.height+45+105*noise(x*1.2,z*.7)+48*Math.sin(x*.035)+strata)+ledge
+ +escarpment*(FALLS.height+45-flank*155+105*noise(x*1.2,z*.7)+48*Math.sin(x*.035)+strata+ridgeDetail+erosion)+ledge
  +smooth(-900,-1800,z)*(155+240*(noise(x*.6,z*.7)+1))
  +smooth(1100,3100,z)*(90+140*(noise(x*.8,z*.65)+1))*smooth(90,700,Math.abs(x));
  // Temporary farm terrain reservation; no final structures or layout implied by these coordinates.
