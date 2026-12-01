@@ -1,4 +1,5 @@
 import { CARVAHALL_AUTUMN } from "./modules/autumn.js";
+import { CARVAHALL_AUDIO_PROFILE } from "./audio-profile.js";
 import { buildCarvahallBlockout } from "./modules/settlement.js";
 import { CARVAHALL_NPC_POPULATION } from "./npc-population.js";
 
@@ -16,6 +17,7 @@ export async function createEleaScene(context) {
     id: "carvahall",
     version: "0.9.4-meadow-ground-refinement",
     environmentProfile: {...CARVAHALL_AUTUMN,hdrFile:local.skyFile},
+    audioProfile: CARVAHALL_AUDIO_PROFILE,
     root,
     colliders: local.colliders,
     interactables: local.interactables,
