@@ -34,7 +34,7 @@ export async function buildCarvahallBlockout(THREE, root, notify = () => {}, ren
   if (naturalAssets.status?.grass || naturalAssets.status?.meadowGrass) landscape.disableFallbackGrass();
   if (naturalAssets.status?.ridge) landscape.disableFallbackMountains();
 
-  const architecture = buildCarvahallArchitecture(THREE, root, materials, notify, landscape.heightAt);
+  const architecture = buildCarvahallArchitecture(THREE, root, materials, notify, landscape.heightAt,renderer);
   const garrow=createGarrowFarm(THREE,root,landscape.heightAt,renderer,notify);
 
   return {
@@ -48,7 +48,7 @@ export async function buildCarvahallBlockout(THREE, root, notify = () => {}, ren
       { id: "palancar-valley-rolling-ground", type: "terrain", bounds: [...REGION_BOUNDS], heightAt: landscape.heightAt }
     ],
     heightAt: landscape.heightAt,
-    assetStatus: {preparedPackage:{sha:PREPARED_SHA,terrain:prepared.status,foam:foamStatus},...naturalAssets.status,polyHaven:poly.status,polyHavenFiles:poly.metrics,topography:landscape.stats,garrow:garrow.status,get ruralVegetation(){return naturalAssets.status.ruralVegetation;}},
+    assetStatus: {preparedPackage:{sha:PREPARED_SHA,terrain:prepared.status,foam:foamStatus},...naturalAssets.status,polyHaven:poly.status,polyHavenFiles:poly.metrics,topography:landscape.stats,garrow:garrow.status,villageFurniture:architecture.furnitureStatus,get ruralVegetation(){return naturalAssets.status.ruralVegetation;}},
     skyFile: poly.skyFile,
     update(dt, context = {}) {
       landscape.update(dt, context);

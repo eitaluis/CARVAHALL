@@ -1,4 +1,5 @@
-export function buildCarvahallArchitecture(THREE, root, materials, notify, heightAt = () => 0) {
+import {createInteriorProps} from "./garrow-props.js";
+export function buildCarvahallArchitecture(THREE, root, materials, notify, heightAt = () => 0, renderer = null) {
   const groundAt = (x, z) => Number(heightAt(x, z)) || 0;
   const groundPoint = (x, z) => new THREE.Vector3(x, groundAt(x, z), z);
   const geometries = [];
@@ -7,6 +8,10 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
   const interactables = [];
   const pointsOfInterest = [];
   const structures = [];
+  // Reuse the exact approved bed/table assets at the existing furniture coordinates.
+  // No new visual design or source asset; originals remain until successful load.
+  const approvedFurniture={table:{points:[],fallback:[]},bed:{points:[],fallback:[],longAxis:"z"}};
+  const recordFurniture=(key,objects,x,z,limits,yaw=0)=>{const p=approvedFurniture[key];p.points.push({x,z,y:groundAt(x,z)+.16,limits,yaw});p.fallback.push(...objects);};
   const smokeSystems = [];
   const logInstances = [];
   const logGeometry = new THREE.CylinderGeometry(1, 1, 1, 10, 1, false);
@@ -148,12 +153,12 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
     box(id + "-door-leaf", doorWidth / 2, 1.025, 0, doorWidth, 2.05, 0.16, materials.darkWood, pivot);
     const planks = Math.max(3, Math.round(doorWidth / 0.25));
     for (let i = 0; i < planks; i++) {
-      box(id + "-door-plank-" + i, ((i + 0.5) / planks) * doorWidth, 0, 0.094,
+      box(id + "-door-plank-" + i, ((i + 0.5) / planks) * doorWidth, 1.025, 0.094,
         doorWidth / planks - 0.025, 1.95, 0.025, materials.plank, pivot);
     }
-    box(id + "-door-crossbar-upper", doorWidth * 0.42, 0.55, 0.13, doorWidth * 0.88, 0.12, 0.08, materials.darkWood, pivot);
-    box(id + "-door-crossbar-lower", doorWidth * 0.42, -0.55, 0.13, doorWidth * 0.88, 0.12, 0.08, materials.darkWood, pivot);
-    cylinder(id + "-door-handle", doorWidth - 0.13, 0.02, 0.19, 0.07, 0.07, 0.09, materials.iron, 8, pivot,
+    box(id + "-door-crossbar-upper", doorWidth * 0.50, 1.575, 0.13, doorWidth * 0.88, 0.12, 0.08, materials.darkWood, pivot);
+    box(id + "-door-crossbar-lower", doorWidth * 0.50, 0.475, 0.13, doorWidth * 0.88, 0.12, 0.08, materials.darkWood, pivot);
+    cylinder(id + "-door-handle", doorWidth - 0.13, 1.02, 0.19, 0.07, 0.07, 0.09, materials.iron, 8, pivot,
       new THREE.Euler(0, 0, Math.PI / 2));
 
     const collider = {
@@ -190,7 +195,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
       update(dt) {
         if (!pivot.userData.opening) return;
         pivot.rotation.y = Math.min(Math.PI * 0.48, pivot.rotation.y + dt * 2.8);
-        if (Math.abs(pivot.rotation.y) > 0.28) collider.active = false;
+        if (Math.abs(pivot.rotation.y) > 1.42) collider.active = false;
         if (Math.abs(pivot.rotation.y) >= Math.PI * 0.48) {
           pivot.userData.opening = false;
           pivot.userData.opened = true;
@@ -210,6 +215,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
     for (const dx of [-0.28, 0.28]) for (const dz of [-0.25, 0.25]) {
       box(id + "-leg", dx, 0.24, dz, 0.11, 0.48, 0.11, materials.darkWood, group);
     }
+    if(id.startsWith("carvahall-home-"))addBoxCollider(id+"-furniture",x,z,.76,.72);
     const anchor = new THREE.Object3D();
     anchor.position.set(x + Math.sin(yaw) * 0.76,
       groundAt(x + Math.sin(yaw) * 0.76, z + Math.cos(yaw) * 0.76),
@@ -224,8 +230,9 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
       prompt: "Sentar · E",
       position: groundPoint(x + Math.sin(yaw) * 0.76, z + Math.cos(yaw) * 0.76),
       anchor,
+      posePosition:[x,groundAt(x,z)+.55,z],
       yaw,
-      maxDistance: 2.0
+      maxDistance: 1.45
     });
     return group;
   }
@@ -240,6 +247,8 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
     box(id + "-mattress", 0, 0.49, 0, 1.46, 0.22, 2.15, materials.strawFloor, group);
     box(id + "-blanket", 0, 0.63, 0.28, 1.36, 0.08, 1.18, materials.plank, group);
     box(id + "-pillow", 0, 0.65, -0.81, 0.78, 0.16, 0.42, materials.strawFloor, group);
+    recordFurniture("bed",[group],x,z,[1.55,.94,2.25],yaw);
+    addBoxCollider(id+"-furniture",x,z,1.55,2.25);
     const anchor = new THREE.Object3D();
     anchor.position.set(x, groundAt(x, z), z);
     anchor.rotation.y = yaw;
@@ -250,18 +259,22 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
       label: "Deitar",
       shortLabel: "DEITAR",
       prompt: "Deitar na cama · E",
-      position: groundPoint(x, z),
-      anchor,
-      maxDistance: 2.1
+      position: groundPoint(x-1.20,z),
+      posePosition:[x,groundAt(x,z)+.65,z],
+      yaw,
+      maxDistance: 1.45
     });
     return group;
   }
 
   function addTable(id, x, z, sx = 1.45, sz = 0.95) {
-    box(id + "-table-top", x, 0.78, z, sx, 0.15, sz, materials.plank);
+    const fallback=[box(id + "-table-top", x, 0.78, z, sx, 0.15, sz, materials.plank)];
     for (const dx of [-sx * 0.39, sx * 0.39]) for (const dz of [-sz * 0.35, sz * 0.35]) {
-      box(id + "-table-leg", x + dx, 0.39, z + dz, 0.12, 0.78, 0.12, materials.darkWood);
+      fallback.push(box(id + "-table-leg", x + dx, 0.39, z + dz, 0.12, 0.78, 0.12, materials.darkWood));
     }
+    recordFurniture("table",fallback,x,z,[sx,.82,sz]);
+    // Residential collision; tavern work routes need a dedicated circulation redesign.
+    if(id.startsWith("carvahall-home-"))addBoxCollider(id+"-furniture",x,z,sx,sz);
   }
 
   function addBench(id, x, z, yaw = 0) {
@@ -446,9 +459,11 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
       box(id + "-hearth-opening", x - width * 0.29, 0.44, z - depth * 0.29 + 0.42, 0.56, 0.58, 0.08, materials.stoneDark);
       box(id + "-shelf", x - width * 0.30, 1.56, z + depth * 0.20, 1.22, 0.12, 0.32, materials.darkWood);
       box(id + "-chest", x - width * 0.30, 0.38, z + depth * 0.19, 1.05, 0.72, 0.68, materials.wood);
+      addBoxCollider(id+"-chest-furniture",x-width*.30,z+depth*.19,1.05,.68);
+      addBoxCollider(id+"-hearth-furniture",x-width*.29,z-depth*.29,1.05,.82);
       interactables.push({
         id: id + "-hearth-inspect", action: "inspect", label: "Examinar lareira", shortLabel: "LAREIRA",
-        prompt: "Examinar a lareira · E", position: groundPoint(x - width * 0.29, z - depth * 0.29),
+        prompt: "Examinar a lareira · E", position: groundPoint(x - width * 0.29, z - depth * 0.29 + .90),
         maxDistance: 1.8, onInteract() { notify("Lareira doméstica e espaço de cozinha — composição interpretativa para uma casa rural de Carvahall."); return true; }
       });
     }
@@ -645,8 +660,11 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
   logs.castShadow = true; logs.receiveShadow = true;
   root.add(logs);
 
+  const interiorProps=renderer?createInteriorProps(THREE,root,approvedFurniture,renderer):null;
   const decorUpdate = {
     update(dt, context = {}) {
+      const p=context.player?.root?.position;
+      if(p)interiorProps?.update(Math.hypot(p.x,p.z)<145);
       for (const building of structures) building.door?.update(dt);
       for (const smoke of smokeSystems) smoke.update(dt);
       forgeActions.update(dt);
@@ -667,6 +685,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
       // No cutaway roof mode during normal gameplay. ELEA constrains the indoor camera.
     },
     dispose() {
+      interiorProps?.dispose();
       for (const geo of geometries) geo.dispose();
       for (const mat of materialsOwned) mat.dispose();
       root.remove(logs);
@@ -678,6 +697,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
     interactables,
     pointsOfInterest,
     structures,
+    furnitureStatus:interiorProps?.status||{},
     interiorZones: structures.map(b => ({id:b.id,kind:b.kind,bounds:[b.x-b.width/2,b.z-b.depth/2,b.x+b.width/2,b.z+b.depth/2],floorY:groundAt(b.x,b.z),ceilingY:groundAt(b.x,b.z)+2.65,wallInset:.28,cameraBlockers:colliders.filter(c=>(c.id.startsWith(b.id+'-')||b.id==='sloan-butchery'&&c.id.startsWith('sloan-backroom-'))&&c.id.includes('partition')),profile:b.kind==='home'?b.id:b.kind,detailStatus:'existing-props-not-final'})),
     update: decorUpdate.update,
     dispose: decorUpdate.dispose

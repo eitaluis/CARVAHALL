@@ -1330,5 +1330,15 @@
     "fall": "wind-curved detached single sheet with approved foam",
     "upper": "provisional glen and natural clearing, reused approved models; no refugee camp",
     "flight": "technical route only"
+  },
+  "villageInteriorReuse": {
+    "status": "existing-approved-asset-reuse-runtime-not-visual-validated",
+    "sources": [
+      "wooden_table_02",
+      "wooden-bed"
+    ],
+    "scope": "7 existing tables (5 houses, 2 tavern), 5 existing beds; original layouts retained, proxy shown until model load",
+    "license": "CC0",
+    "newAssets": 0
   }
 }
