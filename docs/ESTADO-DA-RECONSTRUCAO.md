@@ -138,3 +138,5 @@ As ondulações, alturas e depressões são interpretação de produção para d
 - [x] GitHub Actions 46573733598: preparação completa de 26 arquivos (25.223.598 bytes), branch preparada em e8ce041dca89748067d77d335e0c68c3292b2926. Terrain001 recuperado do STL CC0 do mesmo asset, cobertura 100%, 1024² uint16; Mountainside 57.999 triângulos; Foam001 512²; Tevy 22 binários.
 - [x] Loaders dos candidatos aprovados agora usam pacote imutável; Mountainside posicionado em dois pontos externos ao canal, Foam001 aplicado ao shader; Terrain001 misturado à topografia exterior norte com proteção do povoado, rio e corredor sul. Mesmo heightAt para malha/colisão.
 - [ ] Verificar carregamento no navegador, materiais/shaders, enquadramento, peso real do frame, fauna e continuidade visual. Registro do terreno é interpretação; a catarata em queda livre ainda requer inspeção e refinamento.
+
+- CI de integração criado para validar os hashes dos 26 arquivos e o heightmap real nas áreas protegidas; resultado depende da execução. A inspeção WebGL permanece pendente.

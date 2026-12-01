@@ -1,0 +1,30 @@
+name: Validate prepared Palancar integration
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/validate-palancar-integration.yml"
+      - "tests/prepared-palancar.mjs"
+      - "elea/modules/prepared-palancar.js"
+      - "elea/modules/topography.js"
+      - "elea/modules/approved-landscape-assets.js"
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: e8ce041dca89748067d77d335e0c68c3292b2926
+          path: prepared-source
+      - name: Validate JavaScript modules and exact prepared binaries
+        run: |
+          for file in elea/modules/{prepared-palancar,topography,water,landscape,settlement,approved-landscape-assets,natural-assets}.js elea/scene.js; do
+            node --input-type=module --check < "$file"
+          done
+          node --experimental-default-type=module tests/prepared-palancar.mjs prepared-source/assets/prepared/palancar-v1
+          node --experimental-default-type=module tests/asset-environment.mjs
