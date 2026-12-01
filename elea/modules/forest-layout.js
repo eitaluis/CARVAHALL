@@ -1,4 +1,4 @@
-import {heightAt,slopeAt,riverX,riverHalfWidth,roadX,PADS} from "./topography.js";
+import {heightAt,slopeAt,riverX,riverHalfWidth,roadX,PADS,UPPER_SITES,upperClearingMask} from "./topography.js";
 import {fieldMask,inFarmReserve} from "./rural-layout.js";
 // Production interpretation: continuous forest belts, open cultivated valley.
 // Same deterministic positions on desktop and mobile; only mesh detail changes.
@@ -18,6 +18,15 @@ export function forestSpots(){
   if(rnd()>chance)continue;
   const young=rnd()<.16;
   spots.push({x,z,y,scale:.66+rnd()*.64,yaw:rnd()*Math.PI*2,young});
+ }
+ // Upper glen: approved spruce models, preserve the rocky crest and natural clearing.
+ for(let gz=-1570;gz<=-870;gz+=13)for(let gx=-255;gx<=280;gx+=13){
+  const x=gx+(rnd()-.5)*6,z=gz+(rnd()-.5)*6;
+  if(Math.abs(x-riverX(z))<riverHalfWidth(z)+7||upperClearingMask(x,z)>.02||Math.abs(x-roadX(z))<12)continue;
+  if(Object.values(UPPER_SITES).some(p=>Math.hypot(x-p.x,z-p.z)<13))continue;
+  const y=heightAt(x,z),s=slopeAt(x,z);
+  if(y>1150||y<790||s>.65||rnd()>.78)continue;
+  spots.push({x,z,y,scale:.56+rnd()*.64,yaw:rnd()*Math.PI*2,young:rnd()<.19});
  }
  return spots;
 }

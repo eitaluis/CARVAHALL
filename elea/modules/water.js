@@ -6,12 +6,20 @@ export function waterSection(z){
  const edge=sign=>{let a=0,b=w+9;for(let i=0;i<18;i++){const d=(a+b)*.5;if(heightAt(center+sign*d,z)<level)a=d;else b=d;}return center+sign*(b+.06);};
  return {left:edge(-1),right:edge(1),level};
 }
+// Detached water, with wind displacement tapering to zero at the river seams.
+export function fallSection(z){
+ const a=FALLS.crestZ,b=FALLS.baseZ,f=clamp((z-a)/(b-a),0,1),base=waterSection(z);
+ const taper=Math.sin(f*Math.PI),shift=taper*(21+6*Math.sin(f*7.1));
+ const zz=z+shift,center=riverX(zz)+taper*2.2*Math.sin(f*12.8),baseCenter=(base.left+base.right)*.5;
+ const half=(base.right-base.left)*.5*(1-.27*taper+.08*taper*Math.sin(f*16.7)),cx=baseCenter*(1-taper)+center*taper;
+ return {z:zz,left:cx-half,right:cx+half,level:base.level};
+}
 export function buildWater(T,root,foamTexture=null){
  const geos=[],mats=[],meshes=[],time={value:0},size=128,data=new Uint8Array(size*size*4);
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){const u=x/size*Math.PI*2,v=y/size*Math.PI*2,i=(y*size+x)*4;const dx=.11*Math.sin(u*4+v*3+2.2*Math.sin(v*3-u*2))+.07*Math.sin(u*9-v*7+1.8*Math.cos(u*2+v*5))+.035*Math.cos(u*17+v*13),dy=.11*Math.cos(u*4+v*3+2.2*Math.sin(v*3-u*2))-.08*Math.cos(u*9-v*7+1.8*Math.cos(u*2+v*5))+.04*Math.sin(u*17+v*13);data[i]=128+dx*127;data[i+1]=128+dy*127;data[i+2]=248;data[i+3]=255;}
  const norm=new T.DataTexture(data,size,size,T.RGBAFormat);norm.wrapS=norm.wrapT=T.RepeatWrapping;norm.magFilter=T.LinearFilter;norm.minFilter=T.LinearMipmapLinearFilter;norm.generateMipmaps=true;norm.needsUpdate=true;
  function material(fall){
-  const m=new T.MeshStandardMaterial({color:fall?0xd9e5df:0x38544e,roughness:fall?.52:.25,metalness:0,normalMap:norm,normalScale:new T.Vector2(.85,.85),transparent:!fall,depthWrite:fall,side:T.DoubleSide,envMapIntensity:fall?.55:.72});
+  const m=new T.MeshStandardMaterial({color:fall?0xd9e5df:0x38544e,roughness:fall?.62:.25,metalness:0,normalMap:norm,normalScale:new T.Vector2(.85,.85),transparent:!fall,depthWrite:fall,side:T.DoubleSide,envMapIntensity:fall?.24:.72});
   m.onBeforeCompile=s=>{
    s.uniforms.uFlowTime=time;
    if(foamTexture)s.uniforms.uFoamMask={value:foamTexture};
@@ -29,9 +37,9 @@ export function buildWater(T,root,foamTexture=null){
     float waves=waterNoise(flow+vec2(waterNoise(flow*.47)*1.8,0.));
     float fine=waterNoise(flow*2.7+vec2(17.3,-uFlowTime*.21));
     float edge=1.0-smoothstep(.06,.42,d);
-    float foam=${fall?"smoothstep(.43,.83,streak)*(.36+.64*waves)*.72":"edge*smoothstep(.32,.73,waves*fine)*.63 + smoothstep(.65,.89,waves*fine)*.045"};
+    float foam=${fall?"smoothstep(.37,.79,streak)*(.38+.62*waves)*.54":"edge*smoothstep(.32,.73,waves*fine)*.63 + smoothstep(.65,.89,waves*fine)*.045"};
     ${foamTexture?`float mask=texture2D(uFoamMask,${fall?"vec2(across*2.,vWaterUV.y*.18-uFlowTime*.8)":"vWaterPos.xz*.20-vec2(0.,uFlowTime*.20)"}).r;foam=clamp(foam*(.40+.60*mask)+${fall?".18":".14*edge"}*mask,0.,1.);`:""}
-    vec3 waterColor=${fall?"mix(vec3(.12,.20,.23),vec3(.60,.72,.76),streak)":"mix(vec3(.095,.15,.105),vec3(.017,.052,.052),smoothstep(.03,2.3,d))"};
+    vec3 waterColor=${fall?"mix(vec3(.11,.18,.21),vec3(.43,.59,.64),streak)":"mix(vec3(.095,.15,.105),vec3(.017,.052,.052),smoothstep(.03,2.3,d))"};
     diffuseColor.rgb=mix(waterColor,vec3(.79,.87,.84),foam);
     diffuseColor.a=${fall?"1.0":"mix(.28,.91,smoothstep(.02,1.6,d))"};
    `);
@@ -45,16 +53,16 @@ export function buildWater(T,root,foamTexture=null){
     ${fall?"":"float fresnel=pow(1.0-clamp(dot(normal,normalize(vViewPosition)),0.0,1.0),4.0);diffuseColor.a=mix(diffuseColor.a,.98,fresnel*.75);"}
    `);
   };
-  m.customProgramCacheKey=()=> (fall?"igualda-turbulence-v5":"anora-natural-flow-v5")+Boolean(foamTexture);mats.push(m);return m;
+  m.customProgramCacheKey=()=> (fall?"igualda-freefall-v6":"anora-natural-flow-v5")+Boolean(foamTexture);mats.push(m);return m;
  }
  const rows=riverSamples(),river=material(false),falls=material(true);
  function strip(name,zs,mat,fall){
   if(zs.length<2)return;
   const p=[],uv=[],depth=[],idx=[],cols=16;
-  for(let i=0;i<zs.length;i++){const z=zs[i],sec=waterSection(z);
+  for(let i=0;i<zs.length;i++){const z=zs[i],sec=fall?fallSection(z):waterSection(z);
    for(let k=0;k<=cols;k++){const u=k/cols,x=sec.left+(sec.right-sec.left)*u;
     const bump=fall?Math.sin(u*Math.PI)*(.48*Math.sin(u*19+z*.039)+.19*Math.cos(u*37-z*.081)):.012*Math.sin(u*Math.PI)*Math.sin(z*.91+u*15);
-    const y=sec.level+bump;p.push(x,y,z);uv.push(u,fall?-y*.10:z*.32);depth.push(Math.max(0,y-heightAt(x,z)));}
+    const y=sec.level+bump,zz=fall?sec.z:z;p.push(x,y,zz);uv.push(u,fall?-y*.025:z*.32);depth.push(Math.max(0,y-heightAt(x,zz)));}
    if(i)for(let k=0;k<cols;k++){const a=(i-1)*(cols+1)+k,b=a+1,c=a+cols+1,d=c+1;idx.push(a,c,b,b,c,d);}
   }
   const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(p,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setAttribute("waterDepth",new T.Float32BufferAttribute(depth,1));g.setIndex(idx);g.computeVertexNormals();const m=new T.Mesh(g,mat);m.name=name;m.receiveShadow=true;root.add(m);geos.push(g);meshes.push(m);
@@ -63,19 +71,7 @@ export function buildWater(T,root,foamTexture=null){
  strip("Anora upper river",[...rows.filter(z=>z<a),a],river,false);
  const fallRows=[a,...rows.filter(z=>z>a&&z<b),b];
  strip("Igualda sculpted cascade",fallRows,falls,true);
- // A translucent outer curtain projects off the main face, with taper at crest and pool.
- // It shares the same coordinates and material flow; no changes to collision or water level.
- const curtain=material(true);curtain.transparent=true;curtain.depthWrite=false;curtain.opacity=.28;
- const compileCurtain=curtain.onBeforeCompile;
- curtain.onBeforeCompile=shader=>{compileCurtain(shader);shader.fragmentShader=shader.fragmentShader.replace("diffuseColor.a=1.0;","diffuseColor.a=opacity*smoothstep(.27,.73,streak)*sin(across*3.14159);");};
- curtain.customProgramCacheKey=()=>"igualda-spray-curtain-v5-"+Boolean(foamTexture);
- const cp=[],cu=[],cd=[],ci=[],cols=12;
- for(let i=0;i<fallRows.length;i++){const z=fallRows[i],section=waterSection(z),f=(z-a)/(b-a),taper=Math.sin(f*Math.PI);
-  for(let k=0;k<=cols;k++){const u=k/cols,x=section.left+(section.right-section.left)*u;
-   cp.push(x,section.level+.12,z+taper*(2.8+1.5*Math.sin(u*13+f*9)));cu.push(u,-section.level*.10);cd.push(1.0);}
-  if(i)for(let k=0;k<cols;k++){const v=(i-1)*(cols+1)+k;ci.push(v,v+cols+1,v+1,v+1,v+cols+1,v+cols+2);}
- }
- const cg=new T.BufferGeometry();cg.setAttribute("position",new T.Float32BufferAttribute(cp,3));cg.setAttribute("uv",new T.Float32BufferAttribute(cu,2));cg.setAttribute("waterDepth",new T.Float32BufferAttribute(cd,1));cg.setIndex(ci);cg.computeVertexNormals();const cm=new T.Mesh(cg,curtain);cm.name="Igualda detached spray curtain";root.add(cm);meshes.push(cm);geos.push(cg);
+ // One sheet avoids overlap with the old secondary curtain.
  const lower=[b,...rows.filter(z=>z>b)];for(let i=0;i<lower.length-1;i+=160)strip("Anora downstream reach "+i,lower.slice(i,i+161),river,false);
  // World-space, soft turbulent spray. No solid billboards or white wall.
  let seed=7813;const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296),mg=new T.BufferGeometry(),p=[],sizes=[],phases=[];

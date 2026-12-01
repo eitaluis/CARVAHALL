@@ -2,6 +2,8 @@ import {samplePreparedTerrain} from "./prepared-palancar.js";
 // Original production interpretation. North is -Z, units are metres.
 export const FALLS={crestZ:-790,baseZ:-655,height:805};
 export const LOCAL_BOUNDS=[-140,-160,140,160];
+export const UPPER_SITES=Object.freeze({crest:{x:28,z:-850,y:835},glen:{x:74,z:-1100,y:844},clearing:{x:118,z:-1320,y:858}});
+export function upperClearingMask(x,z){const p=UPPER_SITES.clearing;return 1-smooth(28,42,Math.hypot(x-p.x,z-p.z));}
 // Technical regional blockout: south corridor to Garrow, not canonical valley dimensions.
 export const REGION_BOUNDS=Object.freeze([-3600,-3600,3600,18000]);
 export const GARROW_DISTANCE_METERS=16093.44;
@@ -50,6 +52,11 @@ export function analyticHeight(x,z){
   const protection=smooth(w+45,w+180,d)*smooth(25,100,Math.abs(x-roadX(z)));
   const weight=Math.max(north,flankWeight)*bounds*protection*.76;
   if(weight>.00001){const realRelief=samplePreparedTerrain(preparedTerrain,x,z);y=mix(y,y*.26+(45+realRelief*1150)*.74,weight);}
+ }
+ // Technical registration of the natural upper glen, not a canonical map.
+ for(const [key,p] of Object.entries(UPPER_SITES)){
+  const radius=key==="clearing"?34:key==="glen"?22:16;
+  y=mix(y,p.y,(1-smooth(radius,radius+25,Math.hypot(x-p.x,z-p.z)))*smooth(w+12,w+29,d));
  }
  // Temporary farm terrain reservation; no final structures or layout implied by these coordinates.
  const farmZ=16091.476440075712, farmX=-27;

@@ -140,3 +140,6 @@ As ondulações, alturas e depressões são interpretação de produção para d
 - [ ] Verificar carregamento no navegador, materiais/shaders, enquadramento, peso real do frame, fauna e continuidade visual. Registro do terreno é interpretação; a catarata em queda livre ainda requer inspeção e refinamento.
 
 - CI de integração criado para validar os hashes dos 26 arquivos e o heightmap real nas áreas protegidas; resultado depende da execução. A inspeção WebGL permanece pendente.
+
+### Igualda — correção de ancoragem e área superior
+- Ancoragem dos GLBs pelo terreno sob base rotacionada; rejeição de rochas que invadem corredor. Queda principal deslocada pelo vento e sem segunda superfície coplanar. Crista e clareira superior em teste, vegetação aprovada reutilizada, sem acampamento de Eldest. Rota técnica entregue ao runtime. QA visual pendente.

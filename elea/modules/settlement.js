@@ -1,3 +1,4 @@
+import {upperDestinations,upperFlightRoute} from "./upper-spine.js";
 import {loadPolyHavenEnvironment} from "./polyhaven.js";
 import {REGION_BOUNDS,setPreparedTerrain} from "./topography.js";
 import {fetchPreparedTerrain,PREPARED_BASE,PREPARED_SHA} from "./prepared-palancar.js";
@@ -39,7 +40,8 @@ export async function buildCarvahallBlockout(THREE, root, notify = () => {}, ren
   return {
     colliders: [...architecture.colliders,...garrow.colliders],
     interactables: [...architecture.interactables,...garrow.interactables],
-    testDestinations:farmTestDestinations(landscape.heightAt),
+    testDestinations:[...farmTestDestinations(landscape.heightAt),...upperDestinations()],
+    flightTestRoute:upperFlightRoute(),
     interiorZones:[...architecture.interiorZones,...garrow.interiorZones],
     pointsOfInterest: [...architecture.pointsOfInterest,...landscape.pointsOfInterest],
     walkableSurfaces: [

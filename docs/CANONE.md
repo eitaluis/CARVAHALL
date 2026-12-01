@@ -63,3 +63,8 @@ Todas as medidas e posições do protótipo atual são parâmetros de circulaç�
 
 ### ENV V2 — interpretação de produção
 Igualda tem aproximadamente meia milha de altura em *Eldest*, Roran. V2 usa ~805m de desnível e compressão horizontal; largura, posição e inclinação não são medidas canônicas. Anora segue a oeste do povoado e para o sul. Mantido o outono anterior à primeira nevasca de *Eragon*, Palancar Valley / Dragon Tales.
+
+### Igualda superior e Narnmor — 01/12/2026
+- *Eragon*, Palancar Valley: Anora em ravina alimentada por riachos, ardósia úmida e queda no ar. *Flight of Destiny*: Saphira sobe acima das árvores e alcança a Espinha; não descreve explicitamente cruzar Igualda.
+- *Eldest*, Wounds of the Present: trilha íngreme pelo flanco de Narnmor até a crista, queda curvada pelo vento; além da ardósia há glen com thimbleberries, clareira protegida por pedras e pinheiros. O acampamento dos refugiados é posterior ao recorte; não inserir tendas/paliçada. A passagem para Teirm (*Eragon*, A Song for the Road) é outra região.
+- Coordenadas, pouso e corredor de voo técnico são interpretação reversível. Trilha física contínua, arbustos específicos e voo montado definitivo pendentes.

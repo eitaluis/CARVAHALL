@@ -1322,5 +1322,13 @@
       }
     ],
     "notes": "Twelve approved assets; runtime uses SHA-256 checked isolated prepared branch when available, otherwise official 1K/pinned Tevy except heavy stone/shell. Furniture fallbacks remain until success. No unapproved root model, no new animation."
+  },
+  "igualdaUpper": {
+    "status": "technical-refinement-pending-visual-qa",
+    "source": "Eragon Palancar Valley / Flight of Destiny; Eldest Wounds of the Present",
+    "grounding": "rotated footprint; channel exclusion",
+    "fall": "wind-curved detached single sheet with approved foam",
+    "upper": "provisional glen and natural clearing, reused approved models; no refugee camp",
+    "flight": "technical route only"
   }
 }
