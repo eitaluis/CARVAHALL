@@ -678,7 +678,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
     interactables,
     pointsOfInterest,
     structures,
-    interiorZones: structures.map(b => ({id:b.id,kind:b.kind,bounds:[b.x-b.width/2,b.z-b.depth/2,b.x+b.width/2,b.z+b.depth/2],floorY:groundAt(b.x,b.z),ceilingY:groundAt(b.x,b.z)+2.65,wallInset:.28,cameraBlockers:colliders.filter(c=>c.id.startsWith(b.id+'-')&&c.id.includes('partition')),profile:b.kind==='home'?b.id:b.kind,detailStatus:'existing-props-not-final'})),
+    interiorZones: structures.map(b => ({id:b.id,kind:b.kind,bounds:[b.x-b.width/2,b.z-b.depth/2,b.x+b.width/2,b.z+b.depth/2],floorY:groundAt(b.x,b.z),ceilingY:groundAt(b.x,b.z)+2.65,wallInset:.28,cameraBlockers:colliders.filter(c=>(c.id.startsWith(b.id+'-')||b.id==='sloan-butchery'&&c.id.startsWith('sloan-backroom-'))&&c.id.includes('partition')),profile:b.kind==='home'?b.id:b.kind,detailStatus:'existing-props-not-final'})),
     update: decorUpdate.update,
     dispose: decorUpdate.dispose
   };

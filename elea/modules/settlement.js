@@ -21,7 +21,7 @@ export async function buildCarvahallBlockout(THREE, root, notify = () => {}, ren
   if (naturalAssets.status?.ridge) landscape.disableFallbackMountains();
 
   const architecture = buildCarvahallArchitecture(THREE, root, materials, notify, landscape.heightAt);
-  const garrow=createGarrowFarm(THREE,root,landscape.heightAt,renderer);
+  const garrow=createGarrowFarm(THREE,root,landscape.heightAt,renderer,notify);
 
   return {
     colliders: [...architecture.colliders,...garrow.colliders],
