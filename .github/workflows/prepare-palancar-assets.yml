@@ -1,0 +1,46 @@
+name: Prepare approved Palancar assets
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/prepare-palancar-assets.yml"
+      - "tools/prepare_palancar_assets.py"
+      - "tools/decimate_palancar.py"
+permissions:
+  contents: write
+concurrency:
+  group: palancar-asset-preparation-v1
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install conversion tools
+        run: |
+          python -m pip install "numpy<3" "Pillow<13" "OpenEXR<4"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends blender
+      - name: Prepare and validate approved binaries
+        run: |
+          python -m py_compile tools/prepare_palancar_assets.py tools/decimate_palancar.py
+          python tools/prepare_palancar_assets.py
+      - name: Upload prepared files and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: palancar-prepared-v1
+          path: assets/prepared/palancar-v1/
+          if-no-files-found: warn
+      - name: Publish immutable candidate branch only after successful preparation
+        run: |
+          git config user.name "ELEA Asset Preparation"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/prepared/palancar-v1
+          git commit -m "Prepare validated CC0 Palancar assets v1"
+          git push origin HEAD:refs/heads/prepared/palancar-v1

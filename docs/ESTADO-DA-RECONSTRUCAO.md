@@ -128,3 +128,7 @@ As ondulações, alturas e depressões são interpretação de produção para d
 - [ ] Terrain001 (EXR), Mountainside (decimação), Foam001 (extrair máscara): preparação de arquivos e integração efetiva bloqueadas por falta de acesso ao binário. Não declarar reconstrução completa.
 
 - [x] Floresta dividida em células de 160m para frustum culling; atualizações de matrizes limitadas por movimento. Granite Rock complementa Mossy Rock nas faces afastadas da queda; Frosted Meadow é máscara de cor localizada. FPS e custo real ainda pendentes.
+
+
+## Correção de acesso a assets
+- Pipeline de preparação externa reproduzível em `tools/prepare_palancar_assets.py`, workflow GitHub Actions e documentação `docs/PREPARACAO-ASSETS-PALANCAR.md`. Execução e resultados ainda não confirmados; não declarar binários preparados.
