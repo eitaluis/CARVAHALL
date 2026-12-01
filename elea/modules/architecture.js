@@ -315,16 +315,16 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
       [cx - halfW, eave, backZ], [cx + halfW, eave, backZ]
     ], mat, 3.1, 2.0, group);
 
-    // Gable ends are visible inside and outside, while the roof stays removable for interior inspection.
-    for (const z of [cz + depth / 2 - 0.02, cz - depth / 2 + 0.02]) {
+    // Seal the actual ends of the ridge (X axis). Roofs remain present in play.
+    for (const x of [cx - width / 2, cx + width / 2]) {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute("position", new THREE.Float32BufferAttribute([
-        cx - width / 2, wallY, z,
-        cx + width / 2, wallY, z,
-        cx, ridge, z
+        x, wallY, cz - depth / 2,
+        x, wallY, cz + depth / 2,
+        x, ridge, cz
       ], 3));
       geo.setIndex([0,1,2]); geo.computeVertexNormals();
-      const gable = addMesh(id + "-gable-" + z, geo, materials.wood, new THREE.Vector3(), null, group);
+      const gable = addMesh(id + "-gable-" + x, geo, materials.wood, new THREE.Vector3(), null, group);
       gable.material.side = THREE.DoubleSide;
     }
 
@@ -664,17 +664,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
           rope.scale.y = 1;
         }
       }
-      const p = context.player?.root?.position;
-      if (p) {
-        for (const building of structures) {
-          const inside = Math.abs(p.x - building.x) < building.width * 0.46 &&
-            p.z > building.z - building.depth * 0.46 &&
-            p.z < building.z + building.depth * 0.46;
-          building.roof.visible = !inside;
-          building.chimney.visible = !inside;
-          building.smoke.visible = !inside;
-        }
-      }
+      // No cutaway roof mode during normal gameplay. ELEA constrains the indoor camera.
     },
     dispose() {
       for (const geo of geometries) geo.dispose();
@@ -688,6 +678,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
     interactables,
     pointsOfInterest,
     structures,
+    interiorZones: structures.map(b => ({id:b.id,kind:b.kind,bounds:[b.x-b.width/2,b.z-b.depth/2,b.x+b.width/2,b.z+b.depth/2],floorY:groundAt(b.x,b.z),ceilingY:groundAt(b.x,b.z)+2.65,wallInset:.28,cameraBlockers:colliders.filter(c=>c.id.startsWith(b.id+'-')&&c.id.includes('partition')),profile:b.kind==='home'?b.id:b.kind,detailStatus:'existing-props-not-final'})),
     update: decorUpdate.update,
     dispose: decorUpdate.dispose
   };

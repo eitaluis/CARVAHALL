@@ -27,6 +27,7 @@ export async function buildCarvahallBlockout(THREE, root, notify = () => {}, ren
     colliders: [...architecture.colliders,...garrow.colliders],
     interactables: [...architecture.interactables,...garrow.interactables],
     testDestinations:farmTestDestinations(landscape.heightAt),
+    interiorZones:[...architecture.interiorZones,...garrow.interiorZones],
     pointsOfInterest: [...architecture.pointsOfInterest,...landscape.pointsOfInterest],
     walkableSurfaces: [
       { id: "palancar-valley-rolling-ground", type: "terrain", bounds: [...REGION_BOUNDS], heightAt: landscape.heightAt }
