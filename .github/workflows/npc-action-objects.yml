@@ -1,0 +1,17 @@
+name: NPC action object registration
+on:
+  push:
+    branches: [feature/npc-action-objects-v1]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: |
+          node tests/npc-action-object-index.mjs
+          for f in elea/modules/garrow-props.js elea/modules/architecture.js elea/modules/garrow-farm.js elea/modules/settlement.js elea/scene.js; do node --input-type=module --check < "$f"; done
