@@ -160,3 +160,6 @@ As ondulações, alturas e depressões são interpretação de produção para d
 
 ### Espinha — relevo real
 - Preparação e integração dos dois terrenos aprovados: Kartverket (DTM do recorte Romsdalen, CC BY 4.0) e Terrain002 (CC0), hash fixo, 4 MiB. Relevo principal real nas duas encostas e montanhas norte; material rochoso aprovado e colunas norte mais finas; remoção do revestimento modular dominante e meshes de horizonte redundantes enquanto DTM ativo. Preservação do canal, trilha de testes, vila e sul verificada por CI com dados reais. QA visual pendente.
+
+### Igualda — continuidade da água e QA real
+- Capturas Browser QA 46595440175 abertas: DTM carregado, mas enquadramento anterior cortava o topo e o véu tinha faixas muito longas. Ajuste do sistema de água aprovado: vértices de junção compartilhados, tesselação local, advecção em função do tempo de queda e espuma Foam001 em múltiplas escalas. Não altera relevo, leito, alturas ou destinos. Sem assets novos. Inspeção do novo render pendente.

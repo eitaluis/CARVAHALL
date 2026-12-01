@@ -8,6 +8,7 @@ on:
       - "tests/prepared-palancar.mjs"
       - "elea/modules/prepared-palancar.js"
       - "elea/modules/topography.js"
+      - "elea/modules/water.js"
       - "elea/modules/spine-relief.js"
       - "tests/real-spine-relief.mjs"
       - "elea/modules/igualda-cliff-composition.js"

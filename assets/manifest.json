@@ -1519,5 +1519,12 @@
       "Eragon: Therinsford"
     ],
     "qa": "numeric geometry, mock construction and routes only; WebGL pending"
+  },
+  "igualdaWaterRefinement": {
+    "status": "integrated-pending-webgl-and-visual-QA",
+    "source": "Eragon, Palancar Valley; Eldest, Wounds of the Present",
+    "assets": "Approved Foam001 mask and existing water pipeline; no new source assets",
+    "changes": "Shared river/fall seam vertices, denser fall rows, accelerated time-of-fall UV advection, multiscale foam breakup. Terrain, fall planform, water heights and population unchanged.",
+    "limitations": "Free-fall flow shader is a visual approximation, not a fluid simulation. Actual appearance and GPU cost pending."
   }
 }
