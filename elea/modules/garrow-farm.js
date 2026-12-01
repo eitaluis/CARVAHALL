@@ -47,20 +47,29 @@ export function createGarrowFarm(T,root,heightAt,renderer,notify=()=>{}){
  const bedroomPivot=new T.Group();bedroomPivot.name="Garrow second interior door";bedroomPivot.position.set(doorX-doorW/2,hb,partitionZ);group.add(bedroomPivot);box(doorW/2,1.05,0,doorW,2.1,.10,M.wood,bedroomPivot);
  const bedroomCollider=block("bedroom-door",doorX,partitionZ,doorW,.18),bedroomTarget={id:"garrow-bedroom-door-open",action:"door.open",label:"Abrir porta do quarto",shortLabel:"ABRIR",prompt:"Abrir porta · E",position:[doorX,hb,partitionZ-.65],maxDistance:1.65,priority:2,enabled:true,setOpen(open){if(!open||!this.enabled)return false;this.enabled=false;return true;}};
  interactables.push(bedroomTarget);doors.push({pivot:bedroomPivot,c:bedroomCollider,target:bedroomTarget});partitionBlocks.push(bedroomCollider);
- const bedroom=new T.Group();bedroom.name="TEMPORARY Eragon bedroom layout — assets pending";group.add(bedroom);
+ const bedroom=new T.Group();bedroom.name="Eragon bedroom — approved props with temporary fallbacks";group.add(bedroom);
+ const bedFallback=[],nightFallback=[],dresserFallback=[],shelfFallback=[];
  const bedX=H.x-2.8,bedZ=H.z+2.53;
- box(bedX,hb+.23,bedZ,2.05,.40,1.05,M.dark,bedroom);box(bedX,hb+.48,bedZ,1.96,.19,.98,M.floor,bedroom);block("bedroom-bed",bedX,bedZ,2.05,1.05);
- box(H.x-1.25,hb+.42,bedZ,.55,.84,.50,M.wood,bedroom);block("bedroom-nightstand",H.x-1.25,bedZ,.55,.50);
- box(H.x+.2,hb+.53,H.z+3.02,1.10,1.06,.52,M.wood,bedroom);block("bedroom-dresser",H.x+.2,H.z+3.02,1.10,.52);
- for(const y of [1.10,1.63,2.12])box(H.x-3.1,hb+y,H.z+3.25,1.7,.10,.32,M.wood,bedroom);
+ bedFallback.push(box(bedX,hb+.23,bedZ,2.05,.40,1.05,M.dark,bedroom),box(bedX,hb+.48,bedZ,1.96,.19,.98,M.floor,bedroom));block("bedroom-bed",bedX,bedZ,2.05,1.05);
+ nightFallback.push(box(H.x-1.25,hb+.20,bedZ,.55,.40,.50,M.wood,bedroom));block("bedroom-nightstand",H.x-1.25,bedZ,.55,.50);
+ dresserFallback.push(box(H.x+.2,hb+.45,H.z+3.02,1.10,.90,.52,M.wood,bedroom));block("bedroom-dresser",H.x+.2,H.z+3.02,1.10,.52);
+ const shelfX=H.x+1.50,shelfZ=H.z+3.14;let shelfTop=hb+1.55;for(const y of [.52,1.02,1.50])shelfFallback.push(box(shelfX,hb+y,shelfZ,1.15,.10,.32,M.wood,bedroom));block("bedroom-shelf",shelfX,shelfZ,1.15,.32);
  let tableTop=hb+.82;
  const lanternLight=new T.PointLight(0xffbc71,9,5.5,2);lanternLight.position.set(tx-.40,tableTop+.32,tz);lanternLight.castShadow=false;lanternLight.visible=false;group.add(lanternLight);let lampOn=true;
  const props=createGarrowProps(T,group,{
  table:{limits:[1.45,.82,.78],points:[{x:tx,y:hb,z:tz}],fallback:tableFallback,onLoaded(h){tableTop=hb+h;lanternLight.position.y=tableTop+.32;}},
  stool:{limits:[.48,.52,.48],points:stools.map(v=>({...v,y:hb})),fallback:stoolFallback},
  lantern:{limits:[.28,.43,.28],points:[{x:tx-.4,y:()=>tableTop,z:tz}]},
- bowl:{limits:[.22,.12,.22],points:[{x:tx+.38,y:()=>tableTop,z:tz+.02}]}
- });
+ bowl:{limits:[.22,.12,.22],points:[{x:tx+.38,y:()=>tableTop,z:tz+.02}]},
+ bed:{limits:[2.05,.94,1.05],modelYaw:Math.PI/2,points:[{x:bedX,y:hb,z:bedZ}],fallback:bedFallback},
+ nightstand:{limits:[.55,.43,.50],points:[{x:H.x-1.25,y:hb,z:bedZ}],fallback:nightFallback},
+ dresser:{limits:[1.10,.90,.52],points:[{x:H.x+.2,y:hb,z:H.z+3.02,yaw:Math.PI}],fallback:dresserFallback},
+ shelf:{limits:[1.15,1.55,.32],points:[{x:shelfX,y:hb,z:shelfZ,yaw:Math.PI}],fallback:shelfFallback,onLoaded(h){shelfTop=hb+h;}},
+ stone:{limits:[.085,.075,.085],points:[{x:shelfX-.12,y:()=>shelfTop,z:shelfZ}]},
+ shell:{limits:[.072,.055,.075],points:[{x:shelfX+.12,y:()=>shelfTop,z:shelfZ,yaw:1.1}]},
+ pan:{limits:[.44,.15,.34],points:[{x:H.x-3.25,y:hb+1.24,z:H.z-1.83,yaw:.4}]},
+ pot:{limits:[.30,.30,.30],points:[{x:H.x-2.72,y:hb+1.24,z:H.z-1.58}]}
+ },renderer);
   box(H.x-3,hb+.58,H.z-1.7,1.3,1.15,1.1,M.brick);box(H.x-3,hb+1.19,H.z-1.7,1.4,.10,1.2,M.iron);block("stove",H.x-3,H.z-1.7,1.3,1.1);
  for(let i=0;i<12;i++)cyl(P.x,pb+.16+Math.floor(i/4)*.21,P.z+2.35+(i%4)*.22,.11,.7,M.wood).rotation.z=Math.PI/2;block("firewood",P.x,P.z+2.7,.75,1.15);
  for(let i=0;i<3;i++){cyl(P.x,pb+.76,P.z-2.35-i*.23,.025,1.4,M.wood).rotation.x=.12;box(P.x,pb+.15,P.z-2.35-i*.23,.13,.25,.18,M.iron);}
@@ -74,13 +83,15 @@ export function createGarrowFarm(T,root,heightAt,renderer,notify=()=>{}){
  function inspect(id,label,x,y,z,message){interactables.push({id:"garrow-"+id,action:"inspect",label,shortLabel:"EXAMINAR",prompt:label+" · E",position:[x,y,z],maxDistance:1.65,onInteract(context){notify(message);return true;}});}
  inspect("stove-inspect","Examinar fogão a lenha",H.x-2.1,hb,H.z-1.7,"Fogão a lenha da cozinha de Garrow.");
  inspect("table-inspect","Examinar mesa antiga",tx,hb,tz-.85,"Mesa de madeira antiga da família.");
- inspect("shelf-inspect","Examinar prateleiras",H.x-2.7,hb,H.z+1.5,"Eragon guarda raízes, pedras, conchas e outros achados aqui. Os modelos desses objetos ainda estão em preparação.");
+ inspect("shelf-inspect","Examinar coleção",shelfX,hb,shelfZ-.72,"Eragon guarda pedras, fragmentos de conchas, madeira retorcida e outros achados aqui.");
+ inspect("dresser-inspect","Examinar cômoda",H.x+.2,hb,H.z+2.23,"A pequena cômoda do quarto de Eragon.");
+ inspect("cookware-inspect","Examinar utensílios",H.x-2.1,hb,H.z-1.2,"Utensílios de cozinha junto ao fogão a lenha.");
  inspect("tools-inspect","Examinar ferramentas",P.x,pb,P.z-1.55,"Ferramentas da fazenda guardadas na varanda.");
  inspect("wagon-inspect","Examinar carroça",wx-1.1,bb,wz,"Carroça guardada entre as baias do celeiro.");
  const W=plan.well,wb=heightAt(W.x,W.z);for(let i=0;i<16;i++){const a=i*Math.PI/8;box(W.x+Math.cos(a)*.77,wb+.45,W.z+Math.sin(a)*.77,.32,.9,.36,M.stone).rotation.y=-a;}block("well",W.x,W.z,1.85,1.85);
  async function loadPbr(key,id){status.textures[key]="loading";const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),10000);try{const res=await fetch("https://api.polyhaven.com/files/"+id,{signal:ctl.signal,cache:"force-cache"});if(!res.ok)throw Error("metadata "+res.status);const data=await res.json(),quality=(typeof navigator!=="undefined"&&navigator.maxTouchPoints>0)?"1k":"2k";const channels=[["diff","map"],["nor_gl","normalMap"],["rough","roughnessMap"]];const result=await Promise.allSettled(channels.map(async ([channel,slot])=>{const name=Object.keys(data).find(k=>k.toLowerCase()===channel||channel==="diff"&&k.toLowerCase()==="diffuse"),files=data[name]?.[quality]||data[name]?.["1k"],f=files?.jpg||files?.png;if(!f?.url)throw Error("map unavailable "+channel);const url=new URL(f.url);if(url.protocol!=="https:"||!/(^|\.)polyhaven\.(org|com)$/.test(url.hostname))throw Error("unexpected host");const texture=await new T.TextureLoader().loadAsync(f.url);if(disposed){texture.dispose();return;}tex.add(texture);texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.colorSpace=slot==="map"?T.SRGBColorSpace:T.NoColorSpace;texture.anisotropy=Math.min(4,renderer?.capabilities?.getMaxAnisotropy?.()||1);M[key][slot]=texture;if(slot==="map")M[key].color.setHex(0xffffff);M[key].needsUpdate=true;return {size:f.size,md5:f.md5,url:f.url};}));status.textures[key]={state:result.every(x=>x.status==="fulfilled")?"loaded-pbr":"partial-or-fallback",files:result.map(x=>x.status==="fulfilled"?x.value:String(x.reason))};}catch(e){status.textures[key]="fallback: "+e.message;}finally{clearTimeout(timer);}}
  async function loadElm(){status.elm="loading";try{const {GLTFLoader}=await import("https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js");const gltf=await new GLTFLoader().loadAsync(ELM),model=gltf.scene;model.traverse(o=>{if(!o.isMesh)return;geo.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material]){mats.add(m);for(const v of Object.values(m))if(v?.isTexture)tex.add(v);if(/leav|foliage/i.test(o.name+" "+m.name)&&m.color){m.color.setHex(0xb3a06c);m.needsUpdate=true;}}});if(disposed){for(const g of geo)g.dispose();for(const m of mats)m.dispose();for(const t of tex)t.dispose();return;}for(const [dx,dz,scale] of [[-9,5,.75],[-15,-6,.8],[-8,-7,.69],[-18,7,.72]]){const x=FARM.junction[0]+dx,z=FARM.junction[1]+dz,o=model.clone(true);o.position.set(x,heightAt(x,z),z);o.scale.setScalar(scale);o.rotation.y=dx*.4;group.add(o);}status.elm="loaded-recoloured";}catch(e){status.elm="fallback-no-tree: "+e.message;}}
- const interiorZones=[[H,'garrow-house','farmhouse',hb,2.65],[P,'garrow-porch','enclosed-porch',pb,2.3],[B,'garrow-barn','barn',bb,3]].map(([b,id,kind,base,h])=>({id,kind,bounds:[b.x-b.w/2,b.z-b.d/2,b.x+b.w/2,b.z+b.d/2],floorY:base,ceilingY:base+h,wallInset:.16,cameraBlockers:id==='garrow-house'?partitionBlocks:[],profile:id,detailStatus:id==='garrow-house'?'approved-kitchen-loaders-bedroom-temporary':'existing-props-not-final'}));
+ const interiorZones=[[H,'garrow-house','farmhouse',hb,2.65],[P,'garrow-porch','enclosed-porch',pb,2.3],[B,'garrow-barn','barn',bb,3]].map(([b,id,kind,base,h])=>({id,kind,bounds:[b.x-b.w/2,b.z-b.d/2,b.x+b.w/2,b.z+b.d/2],floorY:base,ceilingY:base+h,wallInset:.16,cameraBlockers:id==='garrow-house'?partitionBlocks:[],profile:id,detailStatus:id==='garrow-house'?'approved-interior-loaders-visual-QA-pending':'existing-props-not-final'}));
  status.furniture=props.status;
- return {status,colliders,interactables,interiorZones,update(dt,context={}){const p=context.player?.root?.position;if(!p)return;const near=Math.hypot(p.x-H.x,p.z-H.z)<650;group.visible=near;status.visible=near;const furnitureNear=Math.hypot(p.x-H.x,p.z-H.z)<90;if(renderer)props.update(furnitureNear);if(!furnitureNear)tableTop=hb+.82;lanternLight.visible=near&&lampOn&&props.status.lantern?.state==='loaded'&&Math.abs(p.x-H.x)<H.w/2&&Math.abs(p.z-H.z)<H.d/2;if(near&&!requested&&renderer){requested=true;for(const [k,id] of Object.entries(SOURCES))void loadPbr(k,id);void loadElm();}if(!near)return;for(const d of doors)if(!d.target.enabled){d.pivot.rotation.y=Math.min(Math.PI*.5,d.pivot.rotation.y+dt*3);if(d.pivot.rotation.y>1.42)d.c.active=false;}/* roofs remain visible; shared indoor camera owns framing */},dispose(){disposed=true;props.dispose();root.remove(group);for(const g of geo)g.dispose();for(const m of mats)m.dispose();for(const t of tex)t.dispose();}};
+ return {status,colliders,interactables,interiorZones,update(dt,context={}){const p=context.player?.root?.position;if(!p)return;const near=Math.hypot(p.x-H.x,p.z-H.z)<650;group.visible=near;status.visible=near;const furnitureNear=Math.hypot(p.x-H.x,p.z-H.z)<90;if(renderer)props.update(furnitureNear);if(!furnitureNear){tableTop=hb+.82;shelfTop=hb+1.55;}lanternLight.visible=near&&lampOn&&props.status.lantern?.state==='loaded'&&Math.abs(p.x-H.x)<H.w/2&&Math.abs(p.z-H.z)<H.d/2;if(near&&!requested&&renderer){requested=true;for(const [k,id] of Object.entries(SOURCES))void loadPbr(k,id);void loadElm();}if(!near)return;for(const d of doors)if(!d.target.enabled){d.pivot.rotation.y=Math.min(Math.PI*.5,d.pivot.rotation.y+dt*3);if(d.pivot.rotation.y>1.42)d.c.active=false;}/* roofs remain visible; shared indoor camera owns framing */},dispose(){disposed=true;props.dispose();root.remove(group);for(const g of geo)g.dispose();for(const m of mats)m.dispose();for(const t of tex)t.dispose();}};
 }

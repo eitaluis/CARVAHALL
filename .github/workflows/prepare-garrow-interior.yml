@@ -1,0 +1,42 @@
+name: Prepare approved Garrow interior
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/garrow-approved.json"
+      - "tools/prepare_garrow_assets.py"
+      - "tools/convert_garrow_prop.py"
+      - ".github/workflows/prepare-garrow-interior.yml"
+permissions:
+  contents: write
+concurrency:
+  group: garrow-preparation-v1
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends blender
+      - name: Prepare approved assets
+        run: |
+          python3 -m py_compile tools/prepare_garrow_assets.py tools/convert_garrow_prop.py
+          python3 tools/prepare_garrow_assets.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: garrow-prepared-v1
+          path: assets/prepared/garrow-v1/
+          if-no-files-found: warn
+      - name: Publish verified package on isolated branch
+        run: |
+          git config user.name "ELEA Asset Preparation"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/prepared/garrow-v1
+          git commit -m "Prepare validated CC0 Garrow assets v1"
+          git push origin HEAD:refs/heads/prepared/garrow-v1

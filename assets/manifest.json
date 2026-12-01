@@ -1173,7 +1173,7 @@
     }
   },
   "garrowInterior": {
-    "status": "approved-loaders-integrated-binaries-unverified",
+    "status": "approved-models-runtime-integrated-preparation-pending",
     "approval": "user 2026-12-01",
     "assets": [
       {
@@ -1182,10 +1182,11 @@
         "author": "Serhii Khromov",
         "license": "CC0",
         "source": "https://polyhaven.com/a/wooden_table_02",
-        "format": "glTF 1K",
+        "format": "glTF 1K -> prepared GLB",
         "triLimit": 1000,
         "sourceByteBudget": 8388608,
-        "actualMeasurements": "runtime diagnostics; not verified in execution environment"
+        "preparedOnly": false,
+        "actualMeasurements": "pending successful preparation report/browser QA"
       },
       {
         "key": "stool",
@@ -1193,10 +1194,11 @@
         "author": "Kuutti Siitonen",
         "license": "CC0",
         "source": "https://polyhaven.com/a/wooden_stool_02",
-        "format": "glTF 1K",
+        "format": "glTF 1K -> prepared GLB",
         "triLimit": 15000,
         "sourceByteBudget": 8388608,
-        "actualMeasurements": "runtime diagnostics; not verified in execution environment"
+        "preparedOnly": false,
+        "actualMeasurements": "pending successful preparation report/browser QA"
       },
       {
         "key": "lantern",
@@ -1204,10 +1206,11 @@
         "author": "James Ray Cock",
         "license": "CC0",
         "source": "https://polyhaven.com/a/wooden_lantern_01",
-        "format": "glTF 1K",
+        "format": "glTF 1K -> prepared GLB",
         "triLimit": 12000,
         "sourceByteBudget": 8388608,
-        "actualMeasurements": "runtime diagnostics; not verified in execution environment"
+        "preparedOnly": false,
+        "actualMeasurements": "pending successful preparation report/browser QA"
       },
       {
         "key": "bowl",
@@ -1215,12 +1218,109 @@
         "author": "Kuutti Siitonen",
         "license": "CC0",
         "source": "https://polyhaven.com/a/wooden_bowl_02",
-        "format": "glTF 1K",
+        "format": "glTF 1K -> prepared GLB",
         "triLimit": 8000,
         "sourceByteBudget": 8388608,
-        "actualMeasurements": "runtime diagnostics; not verified in execution environment"
+        "preparedOnly": false,
+        "actualMeasurements": "pending successful preparation report/browser QA"
+      },
+      {
+        "key": "bed",
+        "id": "wooden-bed",
+        "author": "Tevy",
+        "license": "CC0",
+        "source": "https://tevy.dev/models/wooden-bed",
+        "format": "GLB v1 LOD1",
+        "triLimit": 4200,
+        "sourceByteBudget": 8388608,
+        "preparedOnly": false,
+        "actualMeasurements": "pending successful preparation report/browser QA"
+      },
+      {
+        "key": "dresser",
+        "id": "chest-of-drawers",
+        "author": "Tevy",
+        "license": "CC0",
+        "source": "https://tevy.dev/models/chest-of-drawers",
+        "format": "GLB v1 LOD2",
+        "triLimit": 3000,
+        "sourceByteBudget": 8388608,
+        "preparedOnly": false,
+        "actualMeasurements": "pending successful preparation report/browser QA"
+      },
+      {
+        "key": "nightstand",
+        "id": "WoodenTable_02",
+        "author": "Fran Calvente",
+        "license": "CC0",
+        "source": "https://polyhaven.com/a/WoodenTable_02",
+        "format": "glTF 1K -> prepared GLB",
+        "triLimit": 3500,
+        "sourceByteBudget": 8388608,
+        "preparedOnly": false,
+        "actualMeasurements": "pending successful preparation report/browser QA"
+      },
+      {
+        "key": "shelf",
+        "id": "Shelf_01",
+        "author": "Gabriel Radić",
+        "license": "CC0",
+        "source": "https://polyhaven.com/a/Shelf_01",
+        "format": "glTF 1K -> prepared GLB",
+        "triLimit": 1000,
+        "sourceByteBudget": 8388608,
+        "preparedOnly": false,
+        "actualMeasurements": "pending successful preparation report/browser QA"
+      },
+      {
+        "key": "stone",
+        "id": "stone_01",
+        "author": "Dario Barresi / Rico Cilliers",
+        "license": "CC0",
+        "source": "https://polyhaven.com/a/stone_01",
+        "format": "glTF 1K -> prepared GLB",
+        "triLimit": 1800,
+        "sourceByteBudget": 8388608,
+        "preparedOnly": true,
+        "actualMeasurements": "pending successful preparation report/browser QA"
+      },
+      {
+        "key": "shell",
+        "id": "lambis_shell",
+        "author": "Kuutti Siitonen",
+        "license": "CC0",
+        "source": "https://polyhaven.com/a/lambis_shell",
+        "format": "glTF 1K -> prepared GLB",
+        "triLimit": 2500,
+        "sourceByteBudget": 8388608,
+        "preparedOnly": true,
+        "actualMeasurements": "pending successful preparation report/browser QA"
+      },
+      {
+        "key": "pan",
+        "id": "brass_pan_01",
+        "author": "Rico Cilliers",
+        "license": "CC0",
+        "source": "https://polyhaven.com/a/brass_pan_01",
+        "format": "glTF 1K -> prepared GLB",
+        "triLimit": 5500,
+        "sourceByteBudget": 8388608,
+        "preparedOnly": false,
+        "actualMeasurements": "pending successful preparation report/browser QA"
+      },
+      {
+        "key": "pot",
+        "id": "brass_pot_01",
+        "author": "Rico Cilliers",
+        "license": "CC0",
+        "source": "https://polyhaven.com/a/brass_pot_01",
+        "format": "glTF 1K -> prepared GLB",
+        "triLimit": 5500,
+        "sourceByteBudget": 8388608,
+        "preparedOnly": false,
+        "actualMeasurements": "pending successful preparation report/browser QA"
       }
     ],
-    "notes": "Four approved props only; loaded within 90m, disposed when leaving; table/stool fallback remains if rejected. Bedroom is temporary engineering layout. No offline decimation or binary validation."
+    "notes": "Twelve approved assets; runtime uses SHA-256 checked isolated prepared branch when available, otherwise official 1K/pinned Tevy except heavy stone/shell. Furniture fallbacks remain until success. No unapproved root model, no new animation."
   }
 }
