@@ -1122,6 +1122,6 @@
         "status": "blocked: ZIP extraction and mask preparation pending"
       }
     ],
-    "notes": "Existing terrain and height sampler retained; distant mesh composition is scenery pending physical integration. No new unapproved assets. No offline binary inspection because DNS blocked. Catalog sizes approximate, not measured."
+    "notes": "Existing terrain and height sampler retained; distant mesh composition is scenery pending physical integration. No new unapproved assets. No offline binary inspection because DNS blocked. Catalog sizes approximate, not measured. Forest batches split into 160m spatial cells with same placements; camera-motion gated matrix updates, actual FPS pending. Granite albedo on outer rock faces if Mossy Rock is loaded; frost color mask only, not full PBR blend."
   }
 }

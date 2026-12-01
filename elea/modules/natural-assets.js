@@ -206,14 +206,18 @@ function makeInstancedLodField(THREE, root, gltfLevels, spots, distances = [24, 
   }
 
   const dummy = new THREE.Object3D();
+  const instanceMatrix=new THREE.Matrix4();
   const cameraPosition = new THREE.Vector3();
   let elapsed = 1;
+  const previousPosition=new THREE.Vector3(Infinity,Infinity,Infinity);
   const update = (camera, dt = 0) => {
     elapsed += Math.max(0, Number(dt) || 0);
     if (!camera || elapsed < 0.22) return;
     elapsed = 0;
     camera.getWorldPosition(cameraPosition);
     root.worldToLocal(cameraPosition);
+    if(previousPosition.distanceToSquared(cameraPosition)<.25)return;
+    previousPosition.copy(cameraPosition);
 
     const groups = gltfLevels.map(() => []);
     for (const spot of spots) {
@@ -239,7 +243,7 @@ function makeInstancedLodField(THREE, root, gltfLevels, spots, distances = [24, 
           dummy.rotation.set(0, spot.yaw, 0);
           dummy.scale.setScalar(spot.scale);
           dummy.updateMatrix();
-          const instanceMatrix = dummy.matrix.clone().multiply(part.sourceMatrix);
+          instanceMatrix.copy(dummy.matrix).multiply(part.sourceMatrix);
           mesh.setMatrixAt(i, instanceMatrix);
         }
         mesh.instanceMatrix.needsUpdate = true;
@@ -248,6 +252,15 @@ function makeInstancedLodField(THREE, root, gltfLevels, spots, distances = [24, 
     });
   };
   return { update, meshes: allMeshes };
+}
+
+// Spatial batches let Three frustum-cull whole forest cells rather than a single
+// 6k-tree bounding sphere. Keep exactly the same placements and distances.
+function makeForestCells(T,root,levels,spots,distances,maxDistance=620){
+ const buckets=new Map(),cellSize=160;
+ for(const p of spots){const k=Math.floor(p.x/cellSize)+":"+Math.floor(p.z/cellSize);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(p);}
+ const cells=[...buckets.values()].map(list=>makeInstancedLodField(T,root,levels,list,distances,maxDistance,true));
+ return {meshes:cells.flatMap(c=>c.meshes),update(camera,dt){for(const c of cells)c.update(camera,dt);},cellCount:cells.length};
 }
 
 export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt, onProgress = () => {}, worldScene = root.parent) {
@@ -325,10 +338,10 @@ export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt,
       let youngLevels=null;
       try{youngLevels=await loadModelLevels(loader,treeLevelIndices.map(l=>ASSETS.young[l]));modelRoots.push(...youngLevels.map(v=>v.scene));status.youngSpruce="loaded";}catch(e){status.youngSpruce="fallback-adult-size-variation: "+String(e.message||e);}
       const adults=spots.filter(p=>!p.young||!youngLevels).map(p=>({...p,scale:p.young?p.scale*.38:p.scale}));
-      forestField=makeInstancedLodField(THREE,root,treeLevels,adults,isMobile?[0,68]:[36,88],620,true);
+      forestField=makeForestCells(THREE,root,treeLevels,adults,isMobile?[0,68]:[36,88]);
       fieldInstances.push(...forestField.meshes);
-      if(youngLevels){youngField=makeInstancedLodField(THREE,root,youngLevels,spots.filter(p=>p.young),isMobile?[0,68]:[36,88],620,true);fieldInstances.push(...youngField.meshes);}
-      status.forestInstances=spots.length;status.forestLayout="deterministic forest belts and western riparian strip";
+      if(youngLevels){youngField=makeForestCells(THREE,root,youngLevels,spots.filter(p=>p.young),isMobile?[0,68]:[36,88]);fieldInstances.push(...youngField.meshes);}
+      status.forestInstances=spots.length;status.forestCells=forestField.cellCount+(youngField?.cellCount??0);status.forestLayout="deterministic forest belts and western riparian strip";
       ruralTrees=createRuralField(THREE,root,treeLevels,'tree',makeInstancedLodField);
       status.spruce = true;
     } catch (error) {

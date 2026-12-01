@@ -126,3 +126,5 @@ As ondulações, alturas e depressões são interpretação de produção para d
 - [x] Composição de modelos Tevy aprovados com validação de dimensões e triângulos no carregamento; materiais granite/frost, sem substituir Mossy Rock carregado.
 - [ ] Validar arquivos binários, CORS e render real. DNS impediu acesso aos fornecedores. A topografia física ainda é a anterior; montanhas e penhascos adicionais são composição visual, não nova superfície de colisão.
 - [ ] Terrain001 (EXR), Mountainside (decimação), Foam001 (extrair máscara): preparação de arquivos e integração efetiva bloqueadas por falta de acesso ao binário. Não declarar reconstrução completa.
+
+- [x] Floresta dividida em células de 160m para frustum culling; atualizações de matrizes limitadas por movimento. Granite Rock complementa Mossy Rock nas faces afastadas da queda; Frosted Meadow é máscara de cor localizada. FPS e custo real ainda pendentes.
