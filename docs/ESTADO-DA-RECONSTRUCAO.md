@@ -153,3 +153,7 @@ As ondulações, alturas e depressões são interpretação de produção para d
 
 ### Material da Espinha — correção de composição
 - Logs do Browser QA anterior confirmaram Mossy Rock PBR 2K/1K e Granite Rock carregados. A mistura procedural cobria até 68% do albedo rochoso, desenhava linhas e perturbava normais independentemente dos mapas reais. Removida a sobreposição; albedo fotográfico triplanar com duas escalas, normal/roughness reais, mistura de granito mais seco longe de Igualda e faixa úmida localizada. Sem alterar geometria, altura, colisão, água ou árvores. Teste de injeção em 256 combinações de mapas; compilação WebGL e aprovação visual pendentes.
+
+### Igualda — composição real de rochas aprovadas
+- Auditoria do GLB Granite Cliff Face confirmou POSITION int16 normalizado e escala de nó 18.1157. Conversão explícita para Float32 antes de transformar, também nos demais modelos aprovados desse carregador.
+- Composição localizada de geometria real Granite Cliff Face e Mountainside: mapear frente do relevo por altura, sobrepor peças irregulares com verso embutido, UV e materiais originais, excluir crista/piscina e manter margem do véu. Taludes/afloramentos existentes mantidos. Substrato físico preservado; revestimento não é superfície caminhável. Fallback explícito se composição não atingir mínimos de geometria. QA visual pendente.

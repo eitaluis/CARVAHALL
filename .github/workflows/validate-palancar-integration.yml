@@ -8,6 +8,8 @@ on:
       - "tests/prepared-palancar.mjs"
       - "elea/modules/prepared-palancar.js"
       - "elea/modules/topography.js"
+      - "elea/modules/igualda-cliff-composition.js"
+      - "tests/igualda-cliff-composition.mjs"
       - "elea/modules/terrain-materials.js"
       - "elea/modules/landscape.js"
       - "tests/terrain-materials.mjs"
@@ -31,4 +33,5 @@ jobs:
           done
           node --experimental-default-type=module tests/prepared-palancar.mjs prepared-source/assets/prepared/palancar-v1
           node --experimental-default-type=module tests/asset-environment.mjs
+          node --experimental-default-type=module tests/igualda-cliff-composition.mjs
           node --experimental-default-type=module tests/terrain-materials.mjs

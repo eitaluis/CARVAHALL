@@ -1,3 +1,4 @@
+import {createCliffSurface,buildCliffShell,floatGeometry} from "./igualda-cliff-composition.js";
 import {PREPARED_BASE} from "./prepared-palancar.js";
 import {heightAt,riverX,riverHalfWidth,riverY,FALLS,slopeAt,roadX,UPPER_SITES} from "./topography.js";
 // Exact vendor-pinned catalogue URLs; no legacy scene dependencies.
@@ -66,6 +67,7 @@ export function groundedPlacement(p,size,scale,key,terrain=heightAt){
 }
 export async function loadApprovedLandscape(T,root,loader,mobile){
  const status={},models=[],instances=[],geometries=[],placements=assetPlacements();
+ let faceSurface=null;
  // Low LOD for large silhouettes on both profiles, higher only on small local assets.
  await Promise.all(Object.entries(APPROVED_MODELS).map(async ([key,entry])=>{
   let source=null,owned=[],batches=[];
@@ -74,10 +76,19 @@ export async function loadApprovedLandscape(T,root,loader,mobile){
    const gltf=await timedModel(loader,url);source=gltf.scene;source.updateMatrixWorld(true);
    const box=new T.Box3().setFromObject(source),size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3());
    if(!validateDimensions([size.x,size.y,size.z],entry.dimensions))throw Error("Unexpected GLB bounds "+size.toArray().join(","));
+   if(key==="cliff"||key==="mountainside"){
+    try{
+     faceSurface??=createCliffSurface();
+     const shell=buildCliffShell(T,source,box,key,faceSurface);
+     root.add(...shell.meshes);instances.push(...shell.meshes);geometries.push(...shell.geometries);models.push(source);
+     status[key]={state:"loaded-runtime-validated-bounds",url,instances:shell.stats.tiles,trianglesPerModel:shell.stats.sourceTriangles,dimensions:size.toArray(),composition:shell.stats,grounding:"front surface registration, embedded backs"};
+     return;
+    }catch(e){console.warn("Igualda face composition fallback",key,e);status[key]={compositionFallback:String(e.message||e)};}
+   }
    const spots=placements[key].map(p=>groundedPlacement(p,size,key==="mountainside"?p.scale*Math.min(2.8,38/Math.max(size.x,size.z)):p.scale,key)).filter(Boolean),dummy=new T.Object3D();let triangles=0,parts=0;
    if(!spots.length)throw Error("No safely grounded placements");
    source.traverse(node=>{if(!node.isMesh||!node.geometry||node.isSkinnedMesh)return;parts++;
-    const g=node.geometry.clone().applyMatrix4(node.matrixWorld);g.translate(-center.x,-box.min.y,-center.z);owned.push(g);
+    const g=floatGeometry(T,node);g.translate(-center.x,-box.min.y,-center.z);owned.push(g);
     const mesh=new T.InstancedMesh(g,node.material,spots.length);mesh.name=(key==="mountainside"?"Poly Haven ":"Tevy ")+entry.slug+" · "+key;
     triangles+=Math.floor((g.index?.count??g.attributes.position.count)/3);
     mesh.receiveShadow=true;mesh.castShadow=key==="boulder"||key==="log"||key==="outcrop";
@@ -86,7 +97,7 @@ export async function loadApprovedLandscape(T,root,loader,mobile){
    });
    if(!parts||!triangles||triangles>(key==="mountainside"?65000:60000))throw Error("Invalid or unexpectedly heavy GLB");
    root.add(...batches);instances.push(...batches);geometries.push(...owned);models.push(source);
-   status[key]={state:"loaded-runtime-validated-bounds",url,instances:spots.length,rejectedUnsupported:placements[key].length-spots.length,grounding:"actual GLB footprint and terrain sampler",trianglesPerModel:triangles,dimensions:size.toArray()};
+   status[key]={...status[key],state:"loaded-runtime-validated-bounds",url,instances:spots.length,rejectedUnsupported:placements[key].length-spots.length,grounding:"actual GLB footprint and terrain sampler",trianglesPerModel:triangles,dimensions:size.toArray()};
   }catch(e){root.remove(...batches);batches.forEach(m=>m.dispose?.());owned.forEach(g=>g.dispose());if(source)releaseModel(source);status[key]={state:"not-loaded",url,reason:String(e.message||e)};console.warn("Approved landscape",key,e);}
  }));
  return {status,dispose(){root.remove(...instances);instances.forEach(m=>m.dispose?.());geometries.forEach(g=>g.dispose());models.forEach(releaseModel);}};

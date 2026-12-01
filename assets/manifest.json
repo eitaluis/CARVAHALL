@@ -1413,5 +1413,11 @@
     "changes": "Removed synthetic contour/fissure overlay and procedural derivative normal, real triplanar albedo at two scales, vertex palette no longer double-tints cliff, real normal and roughness channels, visual wetness at Igualda",
     "scope": "Material only; terrain heights, collisions, forest population and waterfall unchanged",
     "limitations": "Granite is a visual approximation to slate. Existing geometry remains coarse; no new rock models. Shader compilation and appearance pending browser QA."
+  },
+  "igualdaCliffComposition": {
+    "status": "integrated-awaiting-webgl-and-visual-QA",
+    "assets": "Prepared Granite Cliff Face LOD2 (1998 triangles) and Mountainside (57999), approved CC0, existing scree/outcrop/boulders and ridge unchanged",
+    "method": "dequantize normalized integer GLB attributes before world transform; map actual rock geometry and UVs to northern escarpment front, embed backs, preserve waterfall corridor, bounded batches; fallback uses corrected grounded meshes",
+    "limitations": "Visual cladding on steep inaccessible face, not a new collision surface. Exact visual coverage and physical GPU cost not yet validated. Dimensions and arrangement are production interpretation."
   }
 }
