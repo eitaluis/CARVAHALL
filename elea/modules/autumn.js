@@ -39,7 +39,7 @@ export function applyDryGrassLevels(levels) {
     level.scene.traverse(node => {
       if (!node.isMesh) return;
       for (const material of (Array.isArray(node.material) ? node.material : [node.material])) {
-        applyDryMeadowPalette(material, 0.90);
+        applyDryMeadowPalette(material, 0.76);
       }
     });
   }

@@ -143,3 +143,6 @@ As ondulações, alturas e depressões são interpretação de produção para d
 
 ### Igualda — correção de ancoragem e área superior
 - Ancoragem dos GLBs pelo terreno sob base rotacionada; rejeição de rochas que invadem corredor. Queda principal deslocada pelo vento e sem segunda superfície coplanar. Crista e clareira superior em teste, vegetação aprovada reutilizada, sem acampamento de Eldest. Rota técnica entregue ao runtime. QA visual pendente.
+
+### Revisão do solo e capim — 01/12/2026
+- Reutilização de Meadow Ground / Meadow Grass Patch aprovados: macrovariação tonal, segunda amostra rotacionada e máscara irregular de solo; normal de terreno reforçada. Distribuição de capim por manchas, alturas variadas, células de 32m, LOD0 curto e sombras recebidas. Sem alterar altura, colisão, construções, estrada ou população. Teste WebGL/FPS e aprovação visual pendentes.

@@ -1340,5 +1340,13 @@
     "scope": "7 existing tables (5 houses, 2 tavern), 5 existing beds; original layouts retained, proxy shown until model load",
     "license": "CC0",
     "newAssets": 0
+  },
+  "meadowRefinement": {
+    "status": "approved-asset-refinement-pending-visual-QA",
+    "source": "Eragon, Palancar Valley; user screenshot 01/12/2026",
+    "models": "existing Tevy Meadow Grass Patch and Wild Grass Clump; no new assets",
+    "terrain": "macro variation with rotated diffuse sample and irregular soil blending; existing PBR normal stronger",
+    "layout": "deterministic 2.6m jittered grid, variable clump height and density, spatial batches 32m, same placement both devices",
+    "limitations": "Real WebGL and GPU cost pending; no geometry height changes."
   }
 }

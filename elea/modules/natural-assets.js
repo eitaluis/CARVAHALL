@@ -1,3 +1,4 @@
+import {meadowSpots} from "./ground-cover.js";
 import {PREPARED_BASE} from "./prepared-palancar.js";
 import {forestSpots} from "./forest-layout.js";
 import {loadApprovedLandscape} from "./approved-landscape-assets.js";
@@ -159,32 +160,7 @@ function makeGroundSpots(heightAt, count = 92, seed = 46821) {
   return spots;
 }
 
-function makeMeadowSpots(heightAt, count = 900) {
-  const random = seededRandom(20261130);
-  const spots = [];
-  const occupied = [
-    [-25, -8, 10], [21, -18, 9], [23, 16, 9], [-36, 43, 10], [34, -49, 10],
-    [-13, -40, 12], [-13, 39, 13], [22, 41, 10], [8, 7.5, 5]
-  ];
-  let attempts = 0;
-  while (spots.length < count && attempts < count * 24) {
-    attempts += 1;
-    const x = (random() - 0.5) * 244;
-    const z = (random() - 0.5) * 296;
-    if (Math.abs(x - roadX(z)) < 4.1 || Math.abs(x-riverX(z)) < riverHalfWidth(z)+2) continue;
-    if (occupied.some(([ox, oz, radius]) => Math.hypot(x - ox, z - oz) < radius)) continue;
-    // Leave small paths and clear working space around buildings; grass density stays continuous outside the village.
-    if (Math.abs(x) < 37 && Math.abs(z) < 58 && random() > 0.28) continue;
-    spots.push({
-      x, z, y: heightAt(x, z) + 0.01,
-      scale: 0.82 + random() * 0.34,
-      yaw: random() * Math.PI * 2
-    });
-  }
-  return spots;
-}
-
-function makeInstancedLodField(THREE, root, gltfLevels, spots, distances = [24, 64], maxDistance = Infinity, treeShadows = false) {
+function makeInstancedLodField(THREE, root, gltfLevels, spots, distances = [24, 64], maxDistance = Infinity, treeShadows = false, receiveShadows = treeShadows) {
   const batches = [];
   const allMeshes = [];
   for (const gltf of gltfLevels) {
@@ -197,7 +173,7 @@ function makeInstancedLodField(THREE, root, gltfLevels, spots, distances = [24, 
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.count = 0;
       mesh.castShadow = treeShadows && batches.length===0;
-      mesh.receiveShadow = treeShadows;
+      mesh.receiveShadow = receiveShadows;
       mesh.frustumCulled = true;
       root.add(mesh);
       allMeshes.push(mesh);
@@ -242,7 +218,7 @@ function makeInstancedLodField(THREE, root, gltfLevels, spots, distances = [24, 
           const spot = list[i];
           dummy.position.set(spot.x, spot.y, spot.z);
           dummy.rotation.set(0, spot.yaw, 0);
-          dummy.scale.setScalar(spot.scale);
+          dummy.scale.set(spot.scale,spot.scale*(spot.scaleY??1),spot.scale);
           dummy.updateMatrix();
           instanceMatrix.copy(dummy.matrix).multiply(part.sourceMatrix);
           mesh.setMatrixAt(i, instanceMatrix);
@@ -257,10 +233,10 @@ function makeInstancedLodField(THREE, root, gltfLevels, spots, distances = [24, 
 
 // Spatial batches let Three frustum-cull whole forest cells rather than a single
 // 6k-tree bounding sphere. Keep exactly the same placements and distances.
-function makeForestCells(T,root,levels,spots,distances,maxDistance=620){
- const buckets=new Map(),cellSize=160;
+function makeForestCells(T,root,levels,spots,distances,maxDistance=620,cellSize=160,shadows=true){
+ const buckets=new Map();
  for(const p of spots){const k=Math.floor(p.x/cellSize)+":"+Math.floor(p.z/cellSize);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(p);}
- const cells=[...buckets.values()].map(list=>makeInstancedLodField(T,root,levels,list,distances,maxDistance,true));
+ const cells=[...buckets.values()].map(list=>makeInstancedLodField(T,root,levels,list,distances,maxDistance,shadows,true));
  return {meshes:cells.flatMap(c=>c.meshes),update(camera,dt){for(const c of cells)c.update(camera,dt);},cellCount:cells.length};
 }
 
@@ -355,10 +331,11 @@ export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt,
       const grassLevels = await loadModelLevels(loader, grassLevelIndices.map((level) => ASSETS.meadowGrass[level]));
       applyDryGrassLevels(grassLevels);
       modelRoots.push(...grassLevels.map((entry) => entry.scene));
-      meadowField = makeInstancedLodField(
-        THREE, root, grassLevels, makeMeadowSpots(heightAt, 900),
-        isMobile ? [0, 44] : [23, 62]
-      );
+      const meadow=meadowSpots(heightAt);
+      // Same population on both devices; expensive LOD0 limited to close range.
+      meadowField=makeForestCells(THREE,root,grassLevels,meadow,isMobile?[0,24]:[9,28],90,32,false);
+      status.meadowInstances=meadow.length;status.meadowCells=meadowField.cellCount;
+      status.meadowLayout="patchy late autumn cover, same placements on both device profiles";
       fieldInstances.push(...meadowField.meshes);
       ruralGrass=createRuralField(THREE,root,grassLevels,'grass',makeInstancedLodField);
       status.meadowGrass = true;
