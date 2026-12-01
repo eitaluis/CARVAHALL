@@ -1123,5 +1123,56 @@
       }
     ],
     "notes": "Existing terrain and height sampler retained; distant mesh composition is scenery pending physical integration. No new unapproved assets. No offline binary inspection because DNS blocked. Catalog sizes approximate, not measured. Forest batches split into 160m spatial cells with same placements; camera-motion gated matrix updates, actual FPS pending. Granite albedo on outer rock faces if Mossy Rock is loaded; frost color mask only, not full PBR blend."
+  },
+  "garrowInterior": {
+    "status": "approved-loaders-integrated-binaries-unverified",
+    "approval": "user 2026-12-01",
+    "assets": [
+      {
+        "key": "table",
+        "id": "wooden_table_02",
+        "author": "Serhii Khromov",
+        "license": "CC0",
+        "source": "https://polyhaven.com/a/wooden_table_02",
+        "format": "glTF 1K",
+        "triLimit": 1000,
+        "sourceByteBudget": 8388608,
+        "actualMeasurements": "runtime diagnostics; not verified in execution environment"
+      },
+      {
+        "key": "stool",
+        "id": "wooden_stool_02",
+        "author": "Kuutti Siitonen",
+        "license": "CC0",
+        "source": "https://polyhaven.com/a/wooden_stool_02",
+        "format": "glTF 1K",
+        "triLimit": 15000,
+        "sourceByteBudget": 8388608,
+        "actualMeasurements": "runtime diagnostics; not verified in execution environment"
+      },
+      {
+        "key": "lantern",
+        "id": "wooden_lantern_01",
+        "author": "James Ray Cock",
+        "license": "CC0",
+        "source": "https://polyhaven.com/a/wooden_lantern_01",
+        "format": "glTF 1K",
+        "triLimit": 12000,
+        "sourceByteBudget": 8388608,
+        "actualMeasurements": "runtime diagnostics; not verified in execution environment"
+      },
+      {
+        "key": "bowl",
+        "id": "wooden_bowl_02",
+        "author": "Kuutti Siitonen",
+        "license": "CC0",
+        "source": "https://polyhaven.com/a/wooden_bowl_02",
+        "format": "glTF 1K",
+        "triLimit": 8000,
+        "sourceByteBudget": 8388608,
+        "actualMeasurements": "runtime diagnostics; not verified in execution environment"
+      }
+    ],
+    "notes": "Four approved props only; loaded within 90m, disposed when leaving; table/stool fallback remains if rejected. Bedroom is temporary engineering layout. No offline decimation or binary validation."
   }
 }

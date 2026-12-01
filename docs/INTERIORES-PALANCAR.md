@@ -12,3 +12,7 @@ Correção desta etapa: removida ocultação automática de telhados/chaminés/f
 - Garrow: cozinha, cômodos domésticos, varanda, celeiro, armazenamento e poço; casa intacta no início de Eragon.
 
 Critério de pronto por imóvel: teto/paredes/piso presentes, câmera navegável em espaços estreitos, iluminação interior adequada, colisões, objetos proporcionais, interações acessíveis por E/toque, sem interação através de parede; origem/licença e custo dos assets registrados, inspeção desktop/mobile. Não marcar qualidade final antes de QA visual. Não avançar para Therinsford/Utgard até esta revisão de interiores.
+
+
+## Garrow — cozinha e quarto (01/12/2026)
+Quatro modelos CC0 aprovados; `garrow-props.js` usa API oficial e glTF 1K, valida dependências/hosts, limita 8 MiB por modelo e triângulos, normaliza pivot/escala, descarrega ao sair de 90 m e registra métricas. Mesa, dois bancos, lanterna e tigela; fallback para mesa/bancos se origem falhar; sem otimização offline. Luz da lanterna acionável por E/toque quando modelo carregado. Quarto separado por segunda porta com colisor e abertura única; cama, cômoda, criado e prateleiras são volumes temporários com materiais existentes, não arte final. Planta interpretativa. Eragon, Palancar Valley: lanterna, mesa, fogão, utensílios, segunda porta; Dragon Tales: piso de pinho, cama, cômoda, criado, coleção natural. Coleção, utensílios reais, demais cômodos, poses/anim, luz de janela e QA visual pendentes. 7 verificações sintéticas e parsing JS. Binários/CORS/WebGL não verificados. NPCs regionais preservados.

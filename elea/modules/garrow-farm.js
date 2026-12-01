@@ -1,4 +1,5 @@
 import {FARM} from "./rural-layout.js";
+import {createGarrowProps} from "./garrow-props.js";
 import {roadX,riverX,riverHalfWidth} from "./topography.js";
 const SOURCES={plaster:"white_plaster_rough_01",wood:"wood_planks_grey",brick:"red_brick",floor:"wood_floor_worn"};
 const ELM="https://vinish-models.pages.dev/broadleaf-trees/elm-tree.glb";
@@ -34,25 +35,52 @@ export function createGarrowFarm(T,root,heightAt,renderer,notify=()=>{}){
  const porchRoof=new T.Group();group.add(porchRoof);box(P.x,pb+2.42,P.z,P.w+.65,.12,P.d+.65,M.wood,porchRoof).rotation.z=-.11;roofs.push({group:porchRoof,b:P});
  box(H.x-2.9,hb+3.65,H.z-1.7,.64,2.75,.62,M.brick);box(H.x-2.9,hb+5.06,H.z-1.7,.78,.18,.76,M.brick);
  for(const zz of [H.z-2.1,H.z+2.1]){box(H.x-H.w/2-.14,hb+1.5,zz,.08,.90,.95,M.dark);for(const dz of [-.35,.35])box(H.x-H.w/2-.20,hb+1.5,zz+dz,.08,.95,.12,M.wood);}
- const tx=H.x+.8,tz=H.z+1.3;box(tx,hb+.84,tz,2,.12,1.1,M.wood);for(const dx of [-.8,.8])for(const dz of [-.4,.4])box(tx+dx,hb+.41,tz+dz,.13,.82,.13,M.dark);block("table",tx,tz,2,1.1);
- box(tx,hb+.48,tz+1.05,1.8,.12,.34,M.wood);for(const dx of [-.65,.65])box(tx+dx,hb+.24,tz+1.05,.15,.48,.3,M.dark);block("bench",tx,tz+1.05,1.8,.34);
- box(H.x-3,hb+.58,H.z-1.7,1.3,1.15,1.1,M.brick);box(H.x-3,hb+1.19,H.z-1.7,1.4,.10,1.2,M.iron);block("stove",H.x-3,H.z-1.7,1.3,1.1);
+ // Kitchen furniture: approved assets replace temporary geometry only after successful load.
+ const tx=H.x+.5,tz=H.z-1.65,tableFallback=[],stoolFallback=[];
+ tableFallback.push(box(tx,hb+.76,tz,1.45,.12,.78,M.wood));for(const dx of [-.57,.57])for(const dz of [-.30,.30])tableFallback.push(box(tx+dx,hb+.36,tz+dz,.11,.72,.11,M.dark));block("table",tx,tz,1.45,.78);
+ const stools=[{x:tx-1.25,z:tz},{x:tx,z:tz+1.03}];
+ for(const [i,v] of stools.entries()){stoolFallback.push(box(v.x,hb+.46,v.z,.44,.09,.44,M.wood));for(const dx of [-.16,.16])for(const dz of [-.16,.16])stoolFallback.push(box(v.x+dx,hb+.22,v.z+dz,.065,.44,.065,M.dark));block("stool"+i,v.x,v.z,.50,.50);}
+ // Technical layout of the private room. Final bedroom props still await their own approval.
+ const partitionZ=H.z+.80,doorX=H.x+2.55,doorW=1.25,partitionBlocks=[];
+ for(const [lo,hi] of [[H.x-H.w/2,doorX-doorW/2],[doorX+doorW/2,H.x+H.w/2]]){wall("bedroom-partition-"+lo,(lo+hi)/2,partitionZ,hi-lo,.18,hb,2.65,M.wood);partitionBlocks.push(colliders.at(-1));}
+ box(doorX,hb+2.38,partitionZ,doorW,.54,.18,M.wood);
+ const bedroomPivot=new T.Group();bedroomPivot.name="Garrow second interior door";bedroomPivot.position.set(doorX-doorW/2,hb,partitionZ);group.add(bedroomPivot);box(doorW/2,1.05,0,doorW,2.1,.10,M.wood,bedroomPivot);
+ const bedroomCollider=block("bedroom-door",doorX,partitionZ,doorW,.18),bedroomTarget={id:"garrow-bedroom-door-open",action:"door.open",label:"Abrir porta do quarto",shortLabel:"ABRIR",prompt:"Abrir porta · E",position:[doorX,hb,partitionZ-.65],maxDistance:1.65,priority:2,enabled:true,setOpen(open){if(!open||!this.enabled)return false;this.enabled=false;return true;}};
+ interactables.push(bedroomTarget);doors.push({pivot:bedroomPivot,c:bedroomCollider,target:bedroomTarget});partitionBlocks.push(bedroomCollider);
+ const bedroom=new T.Group();bedroom.name="TEMPORARY Eragon bedroom layout — assets pending";group.add(bedroom);
+ const bedX=H.x-2.8,bedZ=H.z+2.53;
+ box(bedX,hb+.23,bedZ,2.05,.40,1.05,M.dark,bedroom);box(bedX,hb+.48,bedZ,1.96,.19,.98,M.floor,bedroom);block("bedroom-bed",bedX,bedZ,2.05,1.05);
+ box(H.x-1.25,hb+.42,bedZ,.55,.84,.50,M.wood,bedroom);block("bedroom-nightstand",H.x-1.25,bedZ,.55,.50);
+ box(H.x+.2,hb+.53,H.z+3.02,1.10,1.06,.52,M.wood,bedroom);block("bedroom-dresser",H.x+.2,H.z+3.02,1.10,.52);
+ for(const y of [1.10,1.63,2.12])box(H.x-3.1,hb+y,H.z+3.25,1.7,.10,.32,M.wood,bedroom);
+ let tableTop=hb+.82;
+ const lanternLight=new T.PointLight(0xffbc71,9,5.5,2);lanternLight.position.set(tx-.40,tableTop+.32,tz);lanternLight.castShadow=false;lanternLight.visible=false;group.add(lanternLight);let lampOn=true;
+ const props=createGarrowProps(T,group,{
+ table:{limits:[1.45,.82,.78],points:[{x:tx,y:hb,z:tz}],fallback:tableFallback,onLoaded(h){tableTop=hb+h;lanternLight.position.y=tableTop+.32;}},
+ stool:{limits:[.48,.52,.48],points:stools.map(v=>({...v,y:hb})),fallback:stoolFallback},
+ lantern:{limits:[.28,.43,.28],points:[{x:tx-.4,y:()=>tableTop,z:tz}]},
+ bowl:{limits:[.22,.12,.22],points:[{x:tx+.38,y:()=>tableTop,z:tz+.02}]}
+ });
+  box(H.x-3,hb+.58,H.z-1.7,1.3,1.15,1.1,M.brick);box(H.x-3,hb+1.19,H.z-1.7,1.4,.10,1.2,M.iron);block("stove",H.x-3,H.z-1.7,1.3,1.1);
  for(let i=0;i<12;i++)cyl(P.x,pb+.16+Math.floor(i/4)*.21,P.z+2.35+(i%4)*.22,.11,.7,M.wood).rotation.z=Math.PI/2;block("firewood",P.x,P.z+2.7,.75,1.15);
  for(let i=0;i<3;i++){cyl(P.x,pb+.76,P.z-2.35-i*.23,.025,1.4,M.wood).rotation.x=.12;box(P.x,pb+.15,P.z-2.35-i*.23,.13,.25,.18,M.iron);}
  const bb=shell(B,3,2.2,M.wood,"barn",2.5);
  for(let i=0;i<2;i++){const z=B.z-2.5+i*2.4;for(const dx of [-3.5,-1.2])box(B.x+dx,bb+.65,z,.12,1.3,2,M.dark);box(B.x-2.35,bb+.7,z-1,2.3,.15,.15,M.wood);block("stall"+i,B.x-2.35,z,2.6,1.9);}
  const wx=B.x+2.5,wz=B.z+1.7;box(wx,bb+.65,wz,1.45,.16,2.25,M.wood);for(const side of [-1,1])for(const dz of [-.8,.8]){mesh(new T.TorusGeometry(.43,.055,6,18),M.dark,wx+side*.78,bb+.43,wz+dz).rotation.y=Math.PI/2;for(let i=0;i<6;i++)box(wx+side*.78,bb+.43,wz+dz,.06,.76,.045,M.wood).rotation.x=i*Math.PI/6;}block("wagon",wx,wz,1.9,2.3);
  // Existing built props use the same global context actions as village furniture.
- const benchAnchor=[tx,hb,tz+.60];
- interactables.push({id:"garrow-bench-sit",action:"sit",label:"Sentar",shortLabel:"SENTAR",prompt:"Sentar no banco · E",position:benchAnchor,yaw:Math.PI,maxDistance:1.5});
+ for(const [i,v] of stools.entries())interactables.push({id:"garrow-stool-"+i+"-sit",action:"sit",label:"Sentar no banco",shortLabel:"SENTAR",prompt:"Sentar no banco · E",position:[v.x,hb,v.z+.57],yaw:0,maxDistance:1.35});
+ interactables.push({id:"garrow-lantern-toggle",action:"use",label:"Lanterna",shortLabel:"LUZ",prompt:"Acender/apagar lanterna · E",position:[tx-.4,hb,tz+.55],maxDistance:1.6,priority:1,isAvailable:()=>props.status.lantern?.state==="loaded",onInteract(){lampOn=!lampOn;notify(lampOn?"Lanterna acesa.":"Lanterna apagada.");return true;}});
+ interactables.push({id:"garrow-bedroom-rest",action:"lie-down",label:"Descansar",shortLabel:"DESCANSAR",prompt:"Descansar · E",position:[bedX,hb,bedZ-.88],yaw:Math.PI/2,maxDistance:1.45});
  function inspect(id,label,x,y,z,message){interactables.push({id:"garrow-"+id,action:"inspect",label,shortLabel:"EXAMINAR",prompt:label+" · E",position:[x,y,z],maxDistance:1.65,onInteract(context){notify(message);return true;}});}
  inspect("stove-inspect","Examinar fogão a lenha",H.x-2.1,hb,H.z-1.7,"Fogão a lenha da cozinha de Garrow.");
  inspect("table-inspect","Examinar mesa antiga",tx,hb,tz-.85,"Mesa de madeira antiga da família.");
+ inspect("shelf-inspect","Examinar prateleiras",H.x-2.7,hb,H.z+1.5,"Eragon guarda raízes, pedras, conchas e outros achados aqui. Os modelos desses objetos ainda estão em preparação.");
  inspect("tools-inspect","Examinar ferramentas",P.x,pb,P.z-1.55,"Ferramentas da fazenda guardadas na varanda.");
  inspect("wagon-inspect","Examinar carroça",wx-1.1,bb,wz,"Carroça guardada entre as baias do celeiro.");
  const W=plan.well,wb=heightAt(W.x,W.z);for(let i=0;i<16;i++){const a=i*Math.PI/8;box(W.x+Math.cos(a)*.77,wb+.45,W.z+Math.sin(a)*.77,.32,.9,.36,M.stone).rotation.y=-a;}block("well",W.x,W.z,1.85,1.85);
  async function loadPbr(key,id){status.textures[key]="loading";const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),10000);try{const res=await fetch("https://api.polyhaven.com/files/"+id,{signal:ctl.signal,cache:"force-cache"});if(!res.ok)throw Error("metadata "+res.status);const data=await res.json(),quality=(typeof navigator!=="undefined"&&navigator.maxTouchPoints>0)?"1k":"2k";const channels=[["diff","map"],["nor_gl","normalMap"],["rough","roughnessMap"]];const result=await Promise.allSettled(channels.map(async ([channel,slot])=>{const name=Object.keys(data).find(k=>k.toLowerCase()===channel||channel==="diff"&&k.toLowerCase()==="diffuse"),files=data[name]?.[quality]||data[name]?.["1k"],f=files?.jpg||files?.png;if(!f?.url)throw Error("map unavailable "+channel);const url=new URL(f.url);if(url.protocol!=="https:"||!/(^|\.)polyhaven\.(org|com)$/.test(url.hostname))throw Error("unexpected host");const texture=await new T.TextureLoader().loadAsync(f.url);if(disposed){texture.dispose();return;}tex.add(texture);texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.colorSpace=slot==="map"?T.SRGBColorSpace:T.NoColorSpace;texture.anisotropy=Math.min(4,renderer?.capabilities?.getMaxAnisotropy?.()||1);M[key][slot]=texture;if(slot==="map")M[key].color.setHex(0xffffff);M[key].needsUpdate=true;return {size:f.size,md5:f.md5,url:f.url};}));status.textures[key]={state:result.every(x=>x.status==="fulfilled")?"loaded-pbr":"partial-or-fallback",files:result.map(x=>x.status==="fulfilled"?x.value:String(x.reason))};}catch(e){status.textures[key]="fallback: "+e.message;}finally{clearTimeout(timer);}}
  async function loadElm(){status.elm="loading";try{const {GLTFLoader}=await import("https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js");const gltf=await new GLTFLoader().loadAsync(ELM),model=gltf.scene;model.traverse(o=>{if(!o.isMesh)return;geo.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material]){mats.add(m);for(const v of Object.values(m))if(v?.isTexture)tex.add(v);if(/leav|foliage/i.test(o.name+" "+m.name)&&m.color){m.color.setHex(0xb3a06c);m.needsUpdate=true;}}});if(disposed){for(const g of geo)g.dispose();for(const m of mats)m.dispose();for(const t of tex)t.dispose();return;}for(const [dx,dz,scale] of [[-9,5,.75],[-15,-6,.8],[-8,-7,.69],[-18,7,.72]]){const x=FARM.junction[0]+dx,z=FARM.junction[1]+dz,o=model.clone(true);o.position.set(x,heightAt(x,z),z);o.scale.setScalar(scale);o.rotation.y=dx*.4;group.add(o);}status.elm="loaded-recoloured";}catch(e){status.elm="fallback-no-tree: "+e.message;}}
- const interiorZones=[[H,'garrow-house','farmhouse',hb,2.65],[P,'garrow-porch','enclosed-porch',pb,2.3],[B,'garrow-barn','barn',bb,3]].map(([b,id,kind,base,h])=>({id,kind,bounds:[b.x-b.w/2,b.z-b.d/2,b.x+b.w/2,b.z+b.d/2],floorY:base,ceilingY:base+h,wallInset:.16,cameraBlockers:[],profile:id,detailStatus:'existing-props-not-final'}));
- return {status,colliders,interactables,interiorZones,update(dt,context={}){const p=context.player?.root?.position;if(!p)return;const near=Math.hypot(p.x-H.x,p.z-H.z)<650;group.visible=near;status.visible=near;if(near&&!requested&&renderer){requested=true;for(const [k,id] of Object.entries(SOURCES))void loadPbr(k,id);void loadElm();}if(!near)return;for(const d of doors)if(!d.target.enabled){d.pivot.rotation.y=Math.min(Math.PI*.5,d.pivot.rotation.y+dt*3);if(d.pivot.rotation.y>.40)d.c.active=false;}/* roofs remain visible; shared indoor camera owns framing */},dispose(){disposed=true;root.remove(group);for(const g of geo)g.dispose();for(const m of mats)m.dispose();for(const t of tex)t.dispose();}};
+ const interiorZones=[[H,'garrow-house','farmhouse',hb,2.65],[P,'garrow-porch','enclosed-porch',pb,2.3],[B,'garrow-barn','barn',bb,3]].map(([b,id,kind,base,h])=>({id,kind,bounds:[b.x-b.w/2,b.z-b.d/2,b.x+b.w/2,b.z+b.d/2],floorY:base,ceilingY:base+h,wallInset:.16,cameraBlockers:id==='garrow-house'?partitionBlocks:[],profile:id,detailStatus:id==='garrow-house'?'approved-kitchen-loaders-bedroom-temporary':'existing-props-not-final'}));
+ status.furniture=props.status;
+ return {status,colliders,interactables,interiorZones,update(dt,context={}){const p=context.player?.root?.position;if(!p)return;const near=Math.hypot(p.x-H.x,p.z-H.z)<650;group.visible=near;status.visible=near;const furnitureNear=Math.hypot(p.x-H.x,p.z-H.z)<90;if(renderer)props.update(furnitureNear);if(!furnitureNear)tableTop=hb+.82;lanternLight.visible=near&&lampOn&&props.status.lantern?.state==='loaded'&&Math.abs(p.x-H.x)<H.w/2&&Math.abs(p.z-H.z)<H.d/2;if(near&&!requested&&renderer){requested=true;for(const [k,id] of Object.entries(SOURCES))void loadPbr(k,id);void loadElm();}if(!near)return;for(const d of doors)if(!d.target.enabled){d.pivot.rotation.y=Math.min(Math.PI*.5,d.pivot.rotation.y+dt*3);if(d.pivot.rotation.y>.40)d.c.active=false;}/* roofs remain visible; shared indoor camera owns framing */},dispose(){disposed=true;props.dispose();root.remove(group);for(const g of geo)g.dispose();for(const m of mats)m.dispose();for(const t of tex)t.dispose();}};
 }
