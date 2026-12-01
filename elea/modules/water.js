@@ -6,7 +6,7 @@ export function waterSection(z){
  const edge=sign=>{let a=0,b=w+9;for(let i=0;i<18;i++){const d=(a+b)*.5;if(heightAt(center+sign*d,z)<level)a=d;else b=d;}return center+sign*(b+.06);};
  return {left:edge(-1),right:edge(1),level};
 }
-export function buildWater(T,root){
+export function buildWater(T,root,foamTexture=null){
  const geos=[],mats=[],meshes=[],time={value:0},size=128,data=new Uint8Array(size*size*4);
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){const u=x/size*Math.PI*2,v=y/size*Math.PI*2,i=(y*size+x)*4;const dx=.11*Math.sin(u*4+v*3+2.2*Math.sin(v*3-u*2))+.07*Math.sin(u*9-v*7+1.8*Math.cos(u*2+v*5))+.035*Math.cos(u*17+v*13),dy=.11*Math.cos(u*4+v*3+2.2*Math.sin(v*3-u*2))-.08*Math.cos(u*9-v*7+1.8*Math.cos(u*2+v*5))+.04*Math.sin(u*17+v*13);data[i]=128+dx*127;data[i+1]=128+dy*127;data[i+2]=248;data[i+3]=255;}
  const norm=new T.DataTexture(data,size,size,T.RGBAFormat);norm.wrapS=norm.wrapT=T.RepeatWrapping;norm.magFilter=T.LinearFilter;norm.minFilter=T.LinearMipmapLinearFilter;norm.generateMipmaps=true;norm.needsUpdate=true;
@@ -14,9 +14,10 @@ export function buildWater(T,root){
   const m=new T.MeshStandardMaterial({color:fall?0xd9e5df:0x38544e,roughness:fall?.52:.25,metalness:0,normalMap:norm,normalScale:new T.Vector2(.85,.85),transparent:!fall,depthWrite:fall,side:T.DoubleSide,envMapIntensity:fall?.55:.72});
   m.onBeforeCompile=s=>{
    s.uniforms.uFlowTime=time;
+   if(foamTexture)s.uniforms.uFoamMask={value:foamTexture};
    s.vertexShader="attribute float waterDepth; varying vec3 vWaterPos; varying vec2 vWaterUV; varying float vWaterDepth;\n"+s.vertexShader;
    s.vertexShader=s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvWaterPos=position;vWaterUV=uv;vWaterDepth=waterDepth;");
-   s.fragmentShader="uniform float uFlowTime; varying vec3 vWaterPos; varying vec2 vWaterUV; varying float vWaterDepth;\n"+s.fragmentShader;
+   s.fragmentShader=(foamTexture?"uniform sampler2D uFoamMask;\n":"")+"uniform float uFlowTime; varying vec3 vWaterPos; varying vec2 vWaterUV; varying float vWaterDepth;\n"+s.fragmentShader;
    s.fragmentShader=s.fragmentShader.replace("#include <common>",`#include <common>
  float waterHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float waterNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(waterHash(i),waterHash(i+vec2(1,0)),f.x),mix(waterHash(i+vec2(0,1)),waterHash(i+vec2(1,1)),f.x),f.y);}
@@ -29,6 +30,7 @@ export function buildWater(T,root){
     float fine=waterNoise(flow*2.7+vec2(17.3,-uFlowTime*.21));
     float edge=1.0-smoothstep(.06,.42,d);
     float foam=${fall?"smoothstep(.43,.83,streak)*(.36+.64*waves)*.72":"edge*smoothstep(.32,.73,waves*fine)*.63 + smoothstep(.65,.89,waves*fine)*.045"};
+    ${foamTexture?`float mask=texture2D(uFoamMask,${fall?"vec2(across*2.,vWaterUV.y*.18-uFlowTime*.8)":"vWaterPos.xz*.20-vec2(0.,uFlowTime*.20)"}).r;foam=clamp(foam*(.40+.60*mask)+${fall?".18":".14*edge"}*mask,0.,1.);`:""}
     vec3 waterColor=${fall?"mix(vec3(.12,.20,.23),vec3(.60,.72,.76),streak)":"mix(vec3(.095,.15,.105),vec3(.017,.052,.052),smoothstep(.03,2.3,d))"};
     diffuseColor.rgb=mix(waterColor,vec3(.79,.87,.84),foam);
     diffuseColor.a=${fall?"1.0":"mix(.28,.91,smoothstep(.02,1.6,d))"};
@@ -43,7 +45,7 @@ export function buildWater(T,root){
     ${fall?"":"float fresnel=pow(1.0-clamp(dot(normal,normalize(vViewPosition)),0.0,1.0),4.0);diffuseColor.a=mix(diffuseColor.a,.98,fresnel*.75);"}
    `);
   };
-  m.customProgramCacheKey=()=>fall?"igualda-turbulence-v4":"anora-natural-flow-v4";mats.push(m);return m;
+  m.customProgramCacheKey=()=> (fall?"igualda-turbulence-v5":"anora-natural-flow-v5")+Boolean(foamTexture);mats.push(m);return m;
  }
  const rows=riverSamples(),river=material(false),falls=material(true);
  function strip(name,zs,mat,fall){
@@ -66,7 +68,7 @@ export function buildWater(T,root){
  const curtain=material(true);curtain.transparent=true;curtain.depthWrite=false;curtain.opacity=.28;
  const compileCurtain=curtain.onBeforeCompile;
  curtain.onBeforeCompile=shader=>{compileCurtain(shader);shader.fragmentShader=shader.fragmentShader.replace("diffuseColor.a=1.0;","diffuseColor.a=opacity*smoothstep(.27,.73,streak)*sin(across*3.14159);");};
- curtain.customProgramCacheKey=()=>"igualda-spray-curtain-v4";
+ curtain.customProgramCacheKey=()=>"igualda-spray-curtain-v5-"+Boolean(foamTexture);
  const cp=[],cu=[],cd=[],ci=[],cols=12;
  for(let i=0;i<fallRows.length;i++){const z=fallRows[i],section=waterSection(z),f=(z-a)/(b-a),taper=Math.sin(f*Math.PI);
   for(let k=0;k<=cols;k++){const u=k/cols,x=section.left+(section.right-section.left)*u;
@@ -90,5 +92,5 @@ export function buildWater(T,root){
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`});const mist=new T.Points(mg,mm);mist.name="Igualda turbulent plunge spray";root.add(mist);meshes.push(mist);geos.push(mg);mats.push(mm);
- return {update(dt){time.value=(time.value+Math.max(0,Math.min(.1,dt||0)))%10000;},dispose(){root.remove(...meshes);geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());norm.dispose();}};
+ return {update(dt){time.value=(time.value+Math.max(0,Math.min(.1,dt||0)))%10000;},dispose(){root.remove(...meshes);geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());norm.dispose();foamTexture?.dispose();}};
 }

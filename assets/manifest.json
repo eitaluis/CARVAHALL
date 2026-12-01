@@ -1033,96 +1033,144 @@
   },
   "assetOrientedEnvironment": {
     "approval": "2026-12-01 user approved 13 candidates and dense forest",
-    "status": "partial-runtime-integration-pending-binary-and-visual-QA",
+    "status": "prepared-binaries-integrated-pending-runtime-and-visual-QA",
     "assets": [
       {
         "name": "Alpine Mountain Peak",
         "source": "https://tevy.dev/models/mountain-peak",
         "license": "CC0 1.0",
         "catalogBytes": 204000,
-        "status": "runtime loading; local binary not accessible"
+        "status": "prepared binary referenced by immutable package; runtime QA pending"
       },
       {
         "name": "Forested Mountain Ridge",
         "source": "https://tevy.dev/models/mountain-ridge",
         "license": "CC0 1.0",
         "catalogBytes": 136000,
-        "status": "runtime loading; local binary not accessible"
+        "status": "prepared binary referenced by immutable package; runtime QA pending"
       },
       {
         "name": "Granite Cliff Face",
         "source": "https://tevy.dev/models/cliff-face",
         "license": "CC0 1.0",
         "catalogBytes": 235000,
-        "status": "runtime loading; local binary not accessible"
+        "status": "prepared binary referenced by immutable package; runtime QA pending"
       },
       {
         "name": "Mossy Granite Outcrop",
         "source": "https://tevy.dev/models/rock-outcrop",
         "license": "CC0 1.0",
         "catalogBytes": 825000,
-        "status": "runtime loading; local binary not accessible"
+        "status": "prepared binary referenced by immutable package; runtime QA pending"
       },
       {
         "name": "Scree Slope",
         "source": "https://tevy.dev/models/scree-slope",
         "license": "CC0 1.0",
         "catalogBytes": 268000,
-        "status": "runtime loading; local binary not accessible"
+        "status": "prepared binary referenced by immutable package; runtime QA pending"
       },
       {
         "name": "Granite River Boulder",
         "source": "https://tevy.dev/models/granite-river-boulder",
         "license": "CC0 1.0",
         "catalogBytes": 366000,
-        "status": "runtime loading; local binary not accessible"
+        "status": "prepared binary referenced by immutable package; runtime QA pending"
       },
       {
         "name": "Young Norway Spruce",
         "source": "https://tevy.dev/models/young-spruce",
         "license": "CC0 1.0",
         "catalogBytes": 1000000,
-        "status": "runtime loading; local binary not accessible"
+        "status": "prepared binary referenced by immutable package; runtime QA pending"
       },
       {
         "name": "Fallen Spruce Log",
         "source": "https://tevy.dev/models/fallen-log",
         "license": "CC0 1.0",
         "catalogBytes": 443000,
-        "status": "runtime loading; local binary not accessible"
+        "status": "prepared binary referenced by immutable package; runtime QA pending"
       },
       {
         "name": "granite-rock",
         "source": "https://tevy.dev/materials/granite-rock",
         "license": "CC0 1.0",
-        "status": "runtime KTX2 loader; local binary not accessible"
+        "status": "prepared binary referenced by immutable package; runtime QA pending"
       },
       {
         "name": "frost-grass",
         "source": "https://tevy.dev/materials/frost-grass",
         "license": "CC0 1.0",
-        "status": "runtime KTX2 loader; local binary not accessible"
+        "status": "prepared binary referenced by immutable package; runtime QA pending"
       },
       {
         "name": "Terrain001",
         "source": "https://ambientcg.com/view?id=Terrain001",
         "license": "CC0 1.0",
-        "status": "blocked: EXR conversion and physical terrain integration pending"
+        "status": "prepared binary referenced by immutable package; runtime QA pending"
       },
       {
         "name": "Mountainside",
         "source": "https://polyhaven.com/a/mountainside",
         "license": "CC0 1.0",
-        "status": "blocked: 288k triangle original needs validation/decimation"
+        "status": "prepared binary referenced by immutable package; runtime QA pending"
       },
       {
         "name": "Foam001",
         "source": "https://ambientcg.com/view?id=Foam001",
         "license": "CC0 1.0",
-        "status": "blocked: ZIP extraction and mask preparation pending"
+        "status": "prepared binary referenced by immutable package; runtime QA pending"
       }
     ],
-    "notes": "Existing terrain and height sampler retained; distant mesh composition is scenery pending physical integration. No new unapproved assets. No offline binary inspection because DNS blocked. Catalog sizes approximate, not measured. Forest batches split into 160m spatial cells with same placements; camera-motion gated matrix updates, actual FPS pending. Granite albedo on outer rock faces if Mossy Rock is loaded; frost color mask only, not full PBR blend."
+    "notes": "Existing terrain and height sampler retained; distant mesh composition is scenery pending physical integration. No new unapproved assets. No offline binary inspection because DNS blocked. Catalog sizes approximate, not measured. Forest batches split into 160m spatial cells with same placements; camera-motion gated matrix updates, actual FPS pending. Granite albedo on outer rock faces if Mossy Rock is loaded; frost color mask only, not full PBR blend.",
+    "preparedPackage": {
+      "sourceCommit": "e8ce041dca89748067d77d335e0c68c3292b2926",
+      "report": "assets/prepared/palancar-v1/preparation-report.json",
+      "workflowRun": 46573733598,
+      "license": "CC0 1.0",
+      "bytes": 25223598,
+      "outputFiles": 26,
+      "sourceTerrain": {
+        "width": 1024,
+        "height": 1024,
+        "format": "uint16 little-endian row-major",
+        "originalRange": [
+          0.4310007095336914,
+          899.4133911132812
+        ],
+        "originalShape": [
+          1024,
+          1024
+        ],
+        "channel": "mesh height",
+        "orientation": "source axes; world registration pending",
+        "sourceFormat": "stl",
+        "sourceAxes": {
+          "column": 0,
+          "row": 1,
+          "up": 2
+        },
+        "sourceMin": [
+          -2497.558837890625,
+          -2497.55908203125,
+          0.4310007095336914
+        ],
+        "sourceMax": [
+          2497.558837890625,
+          2497.55908203125,
+          899.4133911132812
+        ],
+        "sourceVertexSamples": 6279174,
+        "rasterCoverage": 1,
+        "nominalSourceExtentMeters": [
+          5000,
+          5000,
+          2000
+        ]
+      },
+      "mountainsideTriangles": 57999,
+      "limitations": "Runtime CDN reachability and WebGL not inspected from chat. Terrain001 is blended into outer northern terrain only; source axes registration is production interpretation. Existing waterfall geometry remains pending visual review."
+    }
   },
   "garrowInterior": {
     "status": "approved-loaders-integrated-binaries-unverified",

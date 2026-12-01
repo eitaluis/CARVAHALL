@@ -1,3 +1,4 @@
+import {PREPARED_BASE} from "./prepared-palancar.js";
 import {heightAt,riverX,riverHalfWidth,riverY,FALLS,slopeAt,roadX} from "./topography.js";
 // Exact vendor-pinned catalogue URLs; no legacy scene dependencies.
 export const APPROVED_MODELS=Object.freeze({
@@ -7,18 +8,21 @@ export const APPROVED_MODELS=Object.freeze({
  outcrop:{slug:"rock-outcrop",lod:1,dimensions:[9.57,2.9,6.24]},
  scree:{slug:"scree-slope",lod:2,dimensions:[23.6,7.26,17.8]},
  boulder:{slug:"granite-river-boulder",lod:1,dimensions:[1.17,.56,1.12]},
- log:{slug:"fallen-log",lod:1,dimensions:[6.32,.45,.48]}
+ log:{slug:"fallen-log",lod:1,dimensions:[6.32,.45,.48]},
+ mountainside:{slug:"mountainside",lod:1,dimensions:null}
 });
-export const modelUrl=(entry,lod=entry.lod)=>"https://tevy.dev/models/"+entry.slug+"/v1/lod"+lod+".glb";
+export const modelUrl=(entry,lod=entry.lod)=>entry.slug==="mountainside"?PREPARED_BASE+"Mountainside-lod.glb":PREPARED_BASE+"tevy/models/"+entry.slug+"/v1/lod"+lod+".glb";
 function releaseModel(root){const g=new Set(),m=new Set(),t=new Set();root.traverse(n=>{if(n.isMesh){g.add(n.geometry);for(const a of Array.isArray(n.material)?n.material:[n.material]){m.add(a);for(const v of Object.values(a||{}))if(v?.isTexture)t.add(v);}}});g.forEach(v=>v?.dispose());m.forEach(v=>v?.dispose());t.forEach(v=>v?.dispose());}
 function timedModel(loader,url,ms=16000){
  let late=false,timer;
  const p=loader.loadAsync(url).then(g=>{if(late){releaseModel(g.scene);throw Error("late result discarded");}return g;});
  return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>{late=true;reject(Error("model timeout"));},ms);})]).finally(()=>clearTimeout(timer));
 }
-export function validateDimensions(actual,expected){return actual.every((v,i)=>Number.isFinite(v)&&v>0&&v/expected[i]>.45&&v/expected[i]<1.7);}
+export function validateDimensions(actual,expected){return actual.every((v,i)=>Number.isFinite(v)&&v>0&&(expected?v/expected[i]>.45&&v/expected[i]<1.7:v>.05&&v<100));}
 export function assetPlacements(){
- const placements={peak:[],ridge:[],cliff:[],outcrop:[],scree:[],boulder:[],log:[]};
+ const placements={peak:[],ridge:[],cliff:[],outcrop:[],scree:[],boulder:[],log:[],mountainside:[]};
+ // Two bounded detailed formations on the northern shoulders; never across the water opening.
+ for(const side of [-1,1]){const z=FALLS.baseZ-38,x=riverX(z)+side*(riverHalfWidth(z)+55);placements.mountainside.push({x,z,y:heightAt(x,z)-8,yaw:side*.20,scale:1.0});}
  // Large eroded forms complement the continuous distant base, not radial horizon tiles.
  for(const [x,z,yaw,scale] of [[-2350,-2050,.12,.90],[1950,-2300,-.24,.83],[-400,-3180,.35,.92]])placements.peak.push({x,z,y:heightAt(x,z)-140,yaw,scale});
  for(const [x,z,yaw,scale] of [[-2200,-500,Math.PI*.47,.94],[2240,-550,-Math.PI*.46,.94],[-1500,-2450,.12,.80],[1550,-2450,-.18,.83]])placements.ridge.push({x,z,y:heightAt(x,z)-115,yaw,scale});
@@ -57,13 +61,13 @@ export async function loadApprovedLandscape(T,root,loader,mobile){
    const spots=placements[key],dummy=new T.Object3D();let triangles=0,parts=0;
    source.traverse(node=>{if(!node.isMesh||!node.geometry||node.isSkinnedMesh)return;parts++;
     const g=node.geometry.clone().applyMatrix4(node.matrixWorld);g.translate(-center.x,-box.min.y,-center.z);owned.push(g);
-    const mesh=new T.InstancedMesh(g,node.material,spots.length);mesh.name="Tevy "+entry.slug+" · "+key;
+    const mesh=new T.InstancedMesh(g,node.material,spots.length);mesh.name=(key==="mountainside"?"Poly Haven ":"Tevy ")+entry.slug+" · "+key;
     triangles+=Math.floor((g.index?.count??g.attributes.position.count)/3);
     mesh.receiveShadow=true;mesh.castShadow=key==="boulder"||key==="log"||key==="outcrop";
-    for(let i=0;i<spots.length;i++){const p=spots[i];dummy.position.set(p.x,p.y,p.z);dummy.rotation.set(0,p.yaw,0);dummy.scale.setScalar(p.scale);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);}
+    for(let i=0;i<spots.length;i++){const p=spots[i];dummy.position.set(p.x,p.y,p.z);dummy.rotation.set(0,p.yaw,0);dummy.scale.setScalar(key==="mountainside"?p.scale*Math.min(2.8,38/Math.max(size.x,size.z)):p.scale);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);}
     mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();batches.push(mesh);
    });
-   if(!parts||!triangles||triangles>60000)throw Error("Invalid or unexpectedly heavy GLB");
+   if(!parts||!triangles||triangles>(key==="mountainside"?65000:60000))throw Error("Invalid or unexpectedly heavy GLB");
    root.add(...batches);instances.push(...batches);geometries.push(...owned);models.push(source);
    status[key]={state:"loaded-runtime-validated-bounds",url,instances:spots.length,trianglesPerModel:triangles,dimensions:size.toArray()};
   }catch(e){root.remove(...batches);batches.forEach(m=>m.dispose?.());owned.forEach(g=>g.dispose());if(source)releaseModel(source);status[key]={state:"not-loaded",url,reason:String(e.message||e)};console.warn("Approved landscape",key,e);}

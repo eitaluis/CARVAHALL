@@ -1,7 +1,7 @@
 import {FALLS,PADS,REGION_BOUNDS,CORE_END_Z,GARROW_DISTANCE_METERS,garrowRoadAnchor,roadSamples,heightAt,analyticHeight,roadX,riverX,riverHalfWidth,surfaceWeights,GRID_X,GRID_Z,meshX,smooth} from "./topography.js";
 import {buildWater} from "./water.js";
 import {FARM,fieldMask} from "./rural-layout.js";
-export function buildCarvahallLandscape(T,root,materials){
+export function buildCarvahallLandscape(T,root,materials,foamTexture=null){
  const geos=[],owned=[],meshes=[];
  function add(name,g,m){const mesh=new T.Mesh(g,m);mesh.name=name;mesh.receiveShadow=true;root.add(mesh);geos.push(g);meshes.push(mesh);return mesh;}
  const xs=GRID_X;
@@ -60,7 +60,7 @@ export function buildCarvahallLandscape(T,root,materials){
  const rows=roadSamples(),rp=[],ru=[],ri=[];for(let i=0;i<rows.length;i++){const z=rows[i],cx=roadX(z),w=2.55+.15*Math.sin(z*.08);for(let k=0;k<=6;k++){const x=cx+(k/6*2-1)*w;rp.push(x,heightAt(x,z)+.10,z);ru.push(k/6,(z+130)/4);}if(i)for(let k=0;k<6;k++){const a=(i-1)*7+k,b=a+1,c=a+7,d=c+1;ri.push(a,c,b,b,c,d);}}
  const branchP=[],branchUV=[],branchI=[];for(let i=0;i<=32;i++){const f=i/32,x=FARM.junction[0]+(FARM.house[0]-FARM.junction[0])*f,z=FARM.junction[1];for(const side of [-1,1]){const zz=z+side*.75;branchP.push(x,heightAt(x,zz)+.09,zz);branchUV.push((side+1)/2,f*7);}if(i){const a=(i-1)*2;branchI.push(a,a+2,a+1,a+1,a+2,a+3);}}
  const bg=new T.BufferGeometry();bg.setAttribute('position',new T.Float32BufferAttribute(branchP,3));bg.setAttribute('uv',new T.Float32BufferAttribute(branchUV,2));bg.setIndex(branchI);bg.computeVertexNormals();const branch=add('Garrow farm path',bg,materials.dirt);
- const rg=new T.BufferGeometry();rg.setAttribute("position",new T.Float32BufferAttribute(rp,3));rg.setAttribute("uv",new T.Float32BufferAttribute(ru,2));rg.setIndex(ri);rg.computeVertexNormals();const road=add("Graded rural road",rg,materials.dirt),water=buildWater(T,root);
+ const rg=new T.BufferGeometry();rg.setAttribute("position",new T.Float32BufferAttribute(rp,3));rg.setAttribute("uv",new T.Float32BufferAttribute(ru,2));rg.setIndex(ri);rg.computeVertexNormals();const road=add("Graded rural road",rg,materials.dirt),water=buildWater(T,root,foamTexture);
  let seed=1337;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296),dummy=new T.Object3D();
  function inst(name,geo,mat,count,place){geos.push(geo);const m=new T.InstancedMesh(geo,mat,count);m.name=name;for(let i=0;i<count;i++){place(i);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);}m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();root.add(m);meshes.push(m);return m;}
  const rocks=inst("TEMPORARY bank rock fallback",new T.DodecahedronGeometry(1,0),materials.stone,64,i=>{const z=-140+rand()*280,x=riverX(z)+(i%2?-1:1)*(riverHalfWidth(z)+2+rand()*2.1);dummy.position.set(x,heightAt(x,z)+.10,z);dummy.scale.set(.28+rand()*.4,.17+rand()*.24,.24+rand()*.45);dummy.rotation.set(rand(),rand()*6.28,rand());});

@@ -1,3 +1,4 @@
+import {PREPARED_BASE} from "./prepared-palancar.js";
 import {forestSpots} from "./forest-layout.js";
 import {loadApprovedLandscape} from "./approved-landscape-assets.js";
 import {riverX,riverHalfWidth,roadX,heightAt as regionalHeight,slopeAt} from "./topography.js";
@@ -22,9 +23,9 @@ const ASSETS = {
     MODEL_BASE + "/meadow-grass-patch/v1/lod1.glb",
     MODEL_BASE + "/meadow-grass-patch/v1/lod2.glb"
   ],
-  young: [0,1,2].map(l=>MODEL_BASE+"/young-spruce/v1/lod"+l+".glb"),
-  granite: MATERIAL_BASE + "/granite-rock/v1/",
-  frost: MATERIAL_BASE + "/frost-grass/v1/",
+  young: [0,1,2].map(l=>PREPARED_BASE+"tevy/models/young-spruce/v1/lod"+l+".glb"),
+  granite: PREPARED_BASE + "tevy/materials/granite-rock/v1/",
+  frost: PREPARED_BASE + "tevy/materials/frost-grass/v1/",
   meadow: MATERIAL_BASE + "/meadow-ground/v1/",
   forest: MATERIAL_BASE + "/forest-floor/v1/",
   road: MATERIAL_BASE + "/dirt-road/v1/",

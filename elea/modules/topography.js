@@ -1,3 +1,4 @@
+import {samplePreparedTerrain} from "./prepared-palancar.js";
 // Original production interpretation. North is -Z, units are metres.
 export const FALLS={crestZ:-790,baseZ:-655,height:805};
 export const LOCAL_BOUNDS=[-140,-160,140,160];
@@ -19,6 +20,8 @@ export const riverHalfWidth=z=>mix(localRiverHalfWidth(z),6.5+.6*Math.sin(z*.001
  + 5.5*smooth(FALLS.crestZ-24,FALLS.crestZ+22,z)*(1-smooth(FALLS.baseZ+16,FALLS.baseZ+76,z))*(.87+.13*Math.sin(z*.11));
 function southRiverGradeIntegral(z){const u=clamp((z-600)/800);return 800*(u*u*u-.5*u*u*u*u)+Math.max(0,z-1400);}
 export const riverY=z=>-2.3-z*.004+FALLS.height*smooth(FALLS.baseZ,FALLS.crestZ,z)+.00365*southRiverGradeIntegral(z);
+let preparedTerrain=null;
+export function setPreparedTerrain(values){if(values!==null&&(!(values instanceof Uint16Array)||values.length!==1024*1024))throw Error("Invalid Terrain001 samples");preparedTerrain=values;}
 export function analyticHeight(x,z){
  x=clamp(x,-3600,3600);z=clamp(z,REGION_BOUNDS[1],REGION_BOUNDS[3]);
  const d=Math.abs(x-riverX(z)),w=riverHalfWidth(z),water=riverY(z);
@@ -38,6 +41,16 @@ export function analyticHeight(x,z){
  +escarpment*(FALLS.height+45-flank*155+105*noise(x*1.2,z*.7)+48*Math.sin(x*.035)+strata+ridgeDetail+erosion)+ledge
  +smooth(-900,-1800,z)*(155+240*(noise(x*.6,z*.7)+1))
  +smooth(1100,3100,z)*(90+140*(noise(x*.8,z*.65)+1))*smooth(90,700,Math.abs(x));
+ // Blend the real eroded mesh in the outer northern mountains only.
+ // Preserve the populated valley, channel, fall profile, road and all southern terrain.
+ if(preparedTerrain){
+  const bounds=(1-smooth(2250,2500,Math.abs(x)))*smooth(-3600,-3350,z);
+  const north=smooth(-640,-1050,z);
+  const flankWeight=smooth(630,1000,Math.abs(x))*(1-smooth(100,260,z));
+  const protection=smooth(w+45,w+180,d)*smooth(25,100,Math.abs(x-roadX(z)));
+  const weight=Math.max(north,flankWeight)*bounds*protection*.76;
+  if(weight>.00001){const realRelief=samplePreparedTerrain(preparedTerrain,x,z);y=mix(y,y*.26+(45+realRelief*1150)*.74,weight);}
+ }
  // Temporary farm terrain reservation; no final structures or layout implied by these coordinates.
  const farmZ=16091.476440075712, farmX=-27;
  y+=5.5*Math.exp(-Math.pow((x-farmX)/23,2)-Math.pow((z-farmZ)/40,2));

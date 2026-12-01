@@ -1,5 +1,6 @@
 import {loadPolyHavenEnvironment} from "./polyhaven.js";
-import {REGION_BOUNDS} from "./topography.js";
+import {REGION_BOUNDS,setPreparedTerrain} from "./topography.js";
+import {fetchPreparedTerrain,PREPARED_BASE,PREPARED_SHA} from "./prepared-palancar.js";
 import {createGarrowFarm,farmTestDestinations} from "./garrow-farm.js";
 import { createCarvahallMaterials } from "./materials.js";
 import { buildCarvahallLandscape } from "./landscape.js";
@@ -8,7 +9,18 @@ import { addCarvahallNaturalAssets } from "./natural-assets.js";
 
 export async function buildCarvahallBlockout(THREE, root, notify = () => {}, renderer = null, onProgress = () => {}, worldScene = root.parent) {
   const materials = createCarvahallMaterials(THREE);
-  const landscape = buildCarvahallLandscape(THREE, root, materials);
+  const prepared=renderer?await fetchPreparedTerrain():{values:null,status:"not-requested-no-renderer"};
+  setPreparedTerrain(prepared.values);
+  // Foam texture is an optional color mask; it never affects collision.
+  let foamTexture=null,foamStatus="not-requested";
+  if(renderer){
+   let late=false,timer;
+   try{const pending=new THREE.TextureLoader().loadAsync(PREPARED_BASE+"Foam001-mask.png").then(texture=>{if(late){texture.dispose();throw Error("late foam");}return texture;});
+    foamTexture=await Promise.race([pending,new Promise((_,reject)=>{timer=setTimeout(()=>{late=true;reject(Error("foam timeout"));},10000);})]);
+    foamTexture.colorSpace=THREE.NoColorSpace;foamTexture.wrapS=foamTexture.wrapT=THREE.RepeatWrapping;foamTexture.needsUpdate=true;foamStatus="prepared-mask-loaded";
+   }catch(e){foamStatus="procedural-fallback: "+String(e.message||e);}finally{clearTimeout(timer);}
+  }
+  const landscape = buildCarvahallLandscape(THREE, root, materials,foamTexture);
   const mobile=typeof navigator!=="undefined"&&(navigator.maxTouchPoints>0||(typeof window!=="undefined"&&window.matchMedia("(max-width: 760px)").matches));
   const [naturalAssets,poly]=renderer?await Promise.all([addCarvahallNaturalAssets(THREE,root,renderer,landscape.heightAt,onProgress,worldScene),loadPolyHavenEnvironment(THREE,root,renderer,mobile?"mobile":"desktop",onProgress)]):[{status:{},update(){},dispose(){}},{status:{},surfaceMaterials:{},metrics:{},skyFile:null,dispose(){}}];
   const granite=naturalAssets.graniteMaterial,frost=naturalAssets.frostMaterial;
@@ -34,7 +46,7 @@ export async function buildCarvahallBlockout(THREE, root, notify = () => {}, ren
       { id: "palancar-valley-rolling-ground", type: "terrain", bounds: [...REGION_BOUNDS], heightAt: landscape.heightAt }
     ],
     heightAt: landscape.heightAt,
-    assetStatus: {...naturalAssets.status,polyHaven:poly.status,polyHavenFiles:poly.metrics,topography:landscape.stats,garrow:garrow.status,get ruralVegetation(){return naturalAssets.status.ruralVegetation;}},
+    assetStatus: {preparedPackage:{sha:PREPARED_SHA,terrain:prepared.status,foam:foamStatus},...naturalAssets.status,polyHaven:poly.status,polyHavenFiles:poly.metrics,topography:landscape.stats,garrow:garrow.status,get ruralVegetation(){return naturalAssets.status.ruralVegetation;}},
     skyFile: poly.skyFile,
     update(dt, context = {}) {
       landscape.update(dt, context);
