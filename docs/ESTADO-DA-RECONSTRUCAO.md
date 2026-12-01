@@ -146,3 +146,7 @@ As ondulações, alturas e depressões são interpretação de produção para d
 
 ### Revisão do solo e capim — 01/12/2026
 - Reutilização de Meadow Ground / Meadow Grass Patch aprovados: macrovariação tonal, segunda amostra rotacionada e máscara irregular de solo; normal de terreno reforçada. Distribuição de capim por manchas, alturas variadas, células de 32m, LOD0 curto e sombras recebidas. Sem alterar altura, colisão, construções, estrada ou população. Teste WebGL/FPS e aprovação visual pendentes.
+
+### Reconstrução florestal por biomas — 01/12/2026
+- Direção aprovada: vale agrícola aberto e Espinha antiga/florestada (Eragon, Discovery/Palancar Valley), ravina/crista e clareira preservadas (Eldest, Wounds of the Present). Densidades e coordenadas são interpretação.
+- Distribuição determinística por zonas com ruído não periódico, distância mínima entre árvores, cinturão exterior; reutilização exclusiva de modelos aprovados. LOD distante derivado por renderização do GLB (não um novo asset artístico), células e atualizações de matrizes somente quando o grupo muda. Fallback mantém LODs de geometria se a captura não for suportada. Materiais do terreno acompanham a máscara florestal. 22.695 posições com terreno fallback e 68.089 verificações numéricas; terreno real pode alterar contagens. QA visual e custo real pendentes.

@@ -1397,5 +1397,13 @@
     ],
     "placement": "three barrels Seven Sheaves, hammer Horst, four barn storage props, differentiated small props in five homes",
     "notes": "colliders activate only when loaded; 1K Poly Haven; basket requires prepared decimation. Actual binary weight and QA pending."
+  },
+  "forestReconstruction": {
+    "status": "approved-direction-reconstruction-pending-browser-QA",
+    "assets": "Existing Norway Spruce, Young Norway Spruce, forest floor and previously integrated rocks/logs; no new external asset",
+    "layout": "seeded non-periodic biome masks; high-density core, upper glen, outer belt; road, field, settlement and water exclusion",
+    "farLOD": "runtime offscreen raster of approved GLB, crossed cards, original bounds, depth-tested alpha; fallback existing geometry",
+    "parity": "same deterministic positions and horizon when supported; quality thresholds differ",
+    "limitations": "No new tree collision system, deadwood placement not changed; no new botanical species; browser and performance QA pending."
   }
 }

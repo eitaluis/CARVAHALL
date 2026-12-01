@@ -1,3 +1,5 @@
+import {bakeForestImpostor} from "./forest-impostor.js";
+import {forestStatistics,FOREST_RANGE} from "./forest-layout.js";
 import {meadowSpots} from "./ground-cover.js";
 import {PREPARED_BASE} from "./prepared-palancar.js";
 import {forestSpots} from "./forest-layout.js";
@@ -160,7 +162,7 @@ function makeGroundSpots(heightAt, count = 92, seed = 46821) {
   return spots;
 }
 
-function makeInstancedLodField(THREE, root, gltfLevels, spots, distances = [24, 64], maxDistance = Infinity, treeShadows = false, receiveShadows = treeShadows) {
+function makeInstancedLodField(THREE, root, gltfLevels, spots, distances = [24, 64], maxDistance = Infinity, treeShadows = false, receiveShadows = treeShadows, lodCuts = null) {
   const batches = [];
   const allMeshes = [];
   for (const gltf of gltfLevels) {
@@ -185,6 +187,7 @@ function makeInstancedLodField(THREE, root, gltfLevels, spots, distances = [24, 
   const dummy = new THREE.Object3D();
   const instanceMatrix=new THREE.Matrix4();
   const cameraPosition = new THREE.Vector3();
+  const previousGroups=gltfLevels.map(()=>null);
   let elapsed = 1;
   const previousPosition=new THREE.Vector3(Infinity,Infinity,Infinity);
   const update = (camera, dt = 0) => {
@@ -204,15 +207,18 @@ function makeInstancedLodField(THREE, root, gltfLevels, spots, distances = [24, 
       const distance = Math.hypot(dx, dy, dz);
       if(distance>maxDistance)continue;
       let level;
-      if (gltfLevels.length === 3) level = distance < distances[0] ? 0 : distance < distances[1] ? 1 : 2;
+      if(lodCuts){level=lodCuts.findIndex(cut=>distance<cut);if(level<0)level=gltfLevels.length-1;}
+      else if (gltfLevels.length === 3) level = distance < distances[0] ? 0 : distance < distances[1] ? 1 : 2;
       else level = gltfLevels.length===1?0:distance < distances[1] ? 0 : 1;
       groups[level].push(spot);
     }
 
     batches.forEach((parts, level) => {
+      const list=groups[level],prev=previousGroups[level];
+      if(prev&&prev.length===list.length&&prev.every((p,i)=>p===list[i]))return;
+      previousGroups[level]=list;
       for (const part of parts) {
         const mesh = part.mesh;
-        const list = groups[level];
         mesh.count = list.length;
         for (let i = 0; i < list.length; i += 1) {
           const spot = list[i];
@@ -233,10 +239,10 @@ function makeInstancedLodField(THREE, root, gltfLevels, spots, distances = [24, 
 
 // Spatial batches let Three frustum-cull whole forest cells rather than a single
 // 6k-tree bounding sphere. Keep exactly the same placements and distances.
-function makeForestCells(T,root,levels,spots,distances,maxDistance=620,cellSize=160,shadows=true){
+function makeForestCells(T,root,levels,spots,distances,maxDistance=620,cellSize=160,shadows=true,lodCuts=null){
  const buckets=new Map();
  for(const p of spots){const k=Math.floor(p.x/cellSize)+":"+Math.floor(p.z/cellSize);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(p);}
- const cells=[...buckets.values()].map(list=>makeInstancedLodField(T,root,levels,list,distances,maxDistance,shadows,true));
+ const cells=[...buckets.values()].map(list=>makeInstancedLodField(T,root,levels,list,distances,maxDistance,shadows,true,lodCuts));
  return {meshes:cells.flatMap(c=>c.meshes),update(camera,dt){for(const c of cells)c.update(camera,dt);},cellCount:cells.length};
 }
 
@@ -246,6 +252,7 @@ export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt,
   const modelRoots = [];
   const modelInstances = [];
   const fieldInstances = [];
+  const derivedLods=[];
   let ktx2 = null;
   let meadowMaterial = null;
   let forestMaterial = null;
@@ -315,10 +322,19 @@ export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt,
       let youngLevels=null;
       try{youngLevels=await loadModelLevels(loader,treeLevelIndices.map(l=>ASSETS.young[l]));modelRoots.push(...youngLevels.map(v=>v.scene));status.youngSpruce="loaded";}catch(e){status.youngSpruce="fallback-adult-size-variation: "+String(e.message||e);}
       const adults=spots.filter(p=>!p.young||!youngLevels).map(p=>({...p,scale:p.young?p.scale*.38:p.scale}));
-      forestField=makeForestCells(THREE,root,treeLevels,adults,isMobile?[0,68]:[36,88]);
+      function forestLevels(levels){
+        try{const derived=bakeForestImpostor(THREE,renderer,levels[isMobile?0:1]);derivedLods.push(derived);
+          return {levels:[...levels,derived],cuts:isMobile?[26,92]:[15,43,125],range:FOREST_RANGE,derived:true,coverage:derived.coverage};
+        }catch(e){console.warn("Forest far LOD unavailable",e);return {levels,cuts:null,range:620,derived:false,reason:String(e.message||e)};}
+      }
+      const adultLOD=forestLevels(treeLevels);
+      forestField=makeForestCells(THREE,root,adultLOD.levels,adults,isMobile?[0,38]:[15,43],adultLOD.range,128,true,adultLOD.cuts);
       fieldInstances.push(...forestField.meshes);
-      if(youngLevels){youngField=makeForestCells(THREE,root,youngLevels,spots.filter(p=>p.young),isMobile?[0,68]:[36,88]);fieldInstances.push(...youngField.meshes);}
-      status.forestInstances=spots.length;status.forestCells=forestField.cellCount+(youngField?.cellCount??0);status.forestLayout="deterministic forest belts and western riparian strip";
+      let youngLOD=null;
+      if(youngLevels){youngLOD=forestLevels(youngLevels);youngField=makeForestCells(THREE,root,youngLOD.levels,spots.filter(p=>p.young),isMobile?[0,38]:[15,43],youngLOD.range,128,true,youngLOD.cuts);fieldInstances.push(...youngField.meshes);}
+      status.forestInstances=spots.length;status.forestCells=forestField.cellCount+(youngField?.cellCount??0);status.forestLayout="zoned forest / continuous outer canopy";
+      status.forestStatistics=forestStatistics(spots);
+      status.forestFarLOD={adult:adultLOD.derived,young:youngLOD?.derived??null,adultRange:adultLOD.range,youngRange:youngLOD?.range??null,adultCoverage:adultLOD.coverage??null,youngCoverage:youngLOD?.coverage??null,adultFallback:adultLOD.reason??null,youngFallback:youngLOD?.reason??null};
       ruralTrees=createRuralField(THREE,root,treeLevels,'tree',makeInstancedLodField);
       status.spruce = true;
     } catch (error) {
@@ -396,6 +412,7 @@ export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt,
     dispose() {
       ruralTrees?.dispose();ruralGrass?.dispose();approvedLandscape?.dispose();
       for(const mesh of fieldInstances)mesh.dispose?.();
+      for(const lod of derivedLods)lod.dispose();
       for (const item of disposables) {
         if (item?.isMaterial) {
           const textures = new Set([item.map, item.normalMap, item.aoMap, item.roughnessMap, item.metalnessMap].filter(Boolean));
