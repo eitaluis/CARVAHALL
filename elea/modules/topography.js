@@ -15,30 +15,41 @@ export const roadX=z=>mix(localRoadX(z),8*Math.sin(z*.0014)+5*Math.sin(z*.00043)
 const localRiverX=z=>-58+2.5*Math.sin(z*.018)+Math.sin(z*.049)+smooth(165,500,Math.abs(z))*27*Math.sin(z*.008);
 export const riverX=z=>mix(localRiverX(z),-70+23*Math.sin(z*.0012)+13*Math.sin(z*.003),smooth(2200,3600,z));
 const localRiverHalfWidth=z=>4.7+.55*Math.sin(z*.027)+3.5*Math.exp(-Math.pow((z-FALLS.baseZ-9)/31,2))+smooth(170,500,Math.abs(z))*1.3;
-export const riverHalfWidth=z=>mix(localRiverHalfWidth(z),6.5+.6*Math.sin(z*.0015),smooth(2200,3600,z));
+export const riverHalfWidth=z=>mix(localRiverHalfWidth(z),6.5+.6*Math.sin(z*.0015),smooth(2200,3600,z))
+ + 5.5*smooth(FALLS.crestZ-24,FALLS.crestZ+22,z)*(1-smooth(FALLS.baseZ+16,FALLS.baseZ+76,z))*(.87+.13*Math.sin(z*.11));
 export const riverY=z=>-2.3-z*.004+FALLS.height*smooth(FALLS.baseZ,FALLS.crestZ,z);
 export function analyticHeight(x,z){
  x=clamp(x,-3600,3600);z=clamp(z,REGION_BOUNDS[1],REGION_BOUNDS[3]);
  const d=Math.abs(x-riverX(z)),w=riverHalfWidth(z),water=riverY(z);
  const near=1-smooth(.8,2.4,Math.max(Math.abs(x)/140,Math.abs(z)/160));
+ const flank=smooth(15,380,d),retreat=flank*(100+150*(.5+.5*Math.sin(x*.007+1.2)));
+ const escarpment=smooth(FALLS.baseZ-retreat,FALLS.crestZ-retreat-flank*190,z);
+ const strata=flank*(18*Math.sin(x*.041+z*.016)+11*Math.cos(x*.082-z*.031));
+ const ledge=(1-flank)*12*Math.sin(z*.091+x*.045)*smooth(-615,-690,z)*(1-smooth(-810,-860,z));
  let y=(1.7*Math.sin(x*.038+z*.018)+1.3*Math.cos(z*.042-x*.012)+.65*Math.sin(x*.09+z*.045)+.22*Math.sin(x*.22-z*.19))*near
  +noise(x*.8,z*.8)*10*(1-near)
  +smooth(55,360,Math.abs(x))*(15+24*(noise(x,z)+1))
  +smooth(210,1200,Math.abs(x))*(420+260*noise(x*.7,z*.75)+125*Math.sin(z*.0023+x*.004))
- +smooth(FALLS.baseZ,FALLS.crestZ,z)*(FALLS.height+45+75*noise(x*1.2,z*.7)+35*Math.sin(x*.035))
+ +escarpment*(FALLS.height+45+105*noise(x*1.2,z*.7)+48*Math.sin(x*.035)+strata)+ledge
  +smooth(-900,-1800,z)*(155+240*(noise(x*.6,z*.7)+1))
  +smooth(1100,3100,z)*(90+140*(noise(x*.8,z*.65)+1))*smooth(90,700,Math.abs(x));
  const localGrade=1-smooth(2.6,7.2,Math.abs(x-roadX(z)));
  if(Math.abs(z)<250)y=mix(y,.65*Math.sin(z*.025)+.32*Math.cos(z*.048),localGrade*(1-smooth(134,250,z)));
  if(z>134){const grade=mix(.65*Math.sin(z*.025)+.32*Math.cos(z*.048),-z*.0015+2*Math.sin(z*.002),smooth(134,600,z));y=mix(y,grade,smooth(134,250,z)*(1-smooth(4,12,Math.abs(x-roadX(z)))));}
- y=mix(water-1.5-1.15*(1-clamp(d/w)),Math.max(y,water+.9),smooth(w*.84,w+7.2,d));
+ const upper=1-smooth(-610,-470,z);
+ const bankGround=mix(Math.max(y,water+.9),y,upper*smooth(w+8,w+38,d));
+ const asymmetric=(.82+.18*Math.sin(z*.061+x*.037));
+ const bed=water-.7-2.05*(1-Math.pow(clamp(d/w),1.65))*asymmetric;
+ const revised=mix(bed,bankGround,smooth(w*.86,w+5.4,d));
+ const old=mix(water-1.5-1.15*(1-clamp(d/w)),Math.max(y,water+.9),smooth(w*.84,w+7.2,d));
+ y=mix(revised,old,smooth(175,360,z));
  for(const [px,pz,hx,hz] of PADS){const q=Math.max(Math.abs(x-px)-hx,Math.abs(z-pz)-hz);y=mix(y,1.15*Math.sin(px*.038+pz*.018)+.72*Math.cos(pz*.042-px*.012),1-smooth(0,4,q));}
  return y;
 }
 export function slopeAt(x,z){return Math.hypot((analyticHeight(x+1,z)-analyticHeight(x-1,z))*.5,(analyticHeight(x,z+1)-analyticHeight(x,z-1))*.5);}
 export function surfaceWeights(x,z){
  const d=Math.abs(x-riverX(z)),w=riverHalfWidth(z),y=analyticHeight(x,z),s=slopeAt(x,z);
- const bank=(1-smooth(w+2,w+10,d))*(1-smooth(.7,2.5,s)),cliff=smooth(.6,2.0,s)*smooth(40,160,y);
+ const bank=(1-smooth(w+2,w+10,d))*(1-smooth(.7,2.5,s)),cliff=Math.max(smooth(.42,1.45,s)*smooth(30,135,y),.92*smooth(40,180,y)*(1-smooth(110,420,Math.abs(x-riverX(z))))*(1-smooth(-655,-510,z))*smooth(-1250,-900,z));
  const forest=smooth(58,150,Math.abs(x))*(1-smooth(250,600,y))*(1-cliff)*(1-bank);
  const soil=(.28+.42*smooth(-.4,.45,noise(x*3,z*3)))*(1-forest)*(1-cliff)*(1-bank);
  return [soil,forest,bank,cliff];

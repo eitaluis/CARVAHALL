@@ -973,5 +973,13 @@
     "water": "animated PBR water with flow, foam, 805m regional cascade, mist",
     "performance": "deterministic instancing and LOD; same actor roster",
     "limitations": "DNS prevented download. New terrain maps blend albedo; existing meadow normal/roughness retained. No browser QA. No final visual approval."
+  },
+  "waterCinematic": {
+    "approval": "2026-11-30 water and cinematic pass, explicit implementation approval",
+    "status": "code-integrated-pending-webgl-qa",
+    "water": "Original procedural two-layer flow normals, Fresnel alpha, interpolated water-bank section, depth color and spray; environmental reflections via ELEA; no planar reflection pass",
+    "geology": "Localized northern escarpment sculpt, cool layered rock fallback, approved Mossy Rock color/normal/roughness via API",
+    "period": "Eragon, Palancar Valley; Eldest, Roran; preserve ~805m height",
+    "limitations": "Remote binary access and WebGL not verified; other new terrain channels remain albedo blends."
   }
 }

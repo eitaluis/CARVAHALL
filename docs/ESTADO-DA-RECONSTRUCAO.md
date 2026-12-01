@@ -106,3 +106,10 @@ As ondulações, alturas e depressões são interpretação de produção para d
 - [ ] Aprovação visual. Região além da área local é contexto; expansão de exploração/streaming não validada.
 
 - [x] Correção numérica adicional: malha alinhada ao curso do rio, linhas de água compartilhadas com o terreno, interpolação triangular para atores/estrada. Verificados 5.505 pontos do rio regional, 680 de Igualda e 1.605 locais sem penetração nas amostras de 75% da largura. QA visual ainda aberto.
+
+
+## Water & Cinematic Pass — 30/11/2026
+- [x] Refinar corredor de Igualda sem alterar a distância de Garrow nem os limites regionais; evitar elevar todo o norte ao nível da água.
+- [x] Água com margens amostradas do terreno, profundidade por vértice, duas normais animadas, Fresnel, espuma e névoa.
+- [x] Ardósia visual por cor, estratos procedurais e canais normal/roughness do Mossy Rock aprovado quando disponíveis.
+- [ ] Validar aparência e desempenho no navegador; reflexos da geometria da cena e PBR completo de todos os biomas não concluídos.

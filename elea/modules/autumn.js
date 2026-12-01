@@ -2,13 +2,14 @@
 // Local data only. ELEA owns the shared lighting/fog application.
 export const CARVAHALL_AUTUMN = Object.freeze({
   id: "carvahall-late-autumn-before-snow",
-  fog: Object.freeze({ color: 0xb9c7d0, near: 210, far: 4900 }),
+  fog: Object.freeze({ color: 0xb3c3ce, near: 125, far: 3200 }),
   fallbackSky: 0xa3b5c1,
-  hemisphere: Object.freeze({ sky: 0xc9d9e8, ground: 0xa08a69, intensity: 1.55 }),
-  sun: Object.freeze({ color: 0xffeed7, intensity: 2.1, position: Object.freeze([110, 90, 80]) }),
-  exposure: 1.14,
-  hdrSunIntensity: 1.0,
-  hdrHemisphereIntensity: .55
+  hemisphere: Object.freeze({ sky: 0xaec8e4, ground: 0x93816a, intensity: 1.12 }),
+  sun: Object.freeze({ color: 0xffe1b6, intensity: 2.45, position: Object.freeze([125, 83, 95]) }),
+  exposure: 1.02,
+  hdrSunIntensity: 1.2,
+  hdrHemisphereIntensity: .48,
+  cinematic: Object.freeze({contrast:1.06,saturation:1.04,vignette:.055,ao:.24,bloom:.11})
 });
 
 // Apply only to locality-owned meadow/grass materials, never actors, buildings,

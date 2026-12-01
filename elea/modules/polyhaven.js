@@ -21,7 +21,17 @@ export async function loadPolyHavenEnvironment(T,root,renderer,quality,onProgres
  parts.slice(0,12).forEach((part,index)=>{const g=part.geometry.clone().applyMatrix4(part.matrixWorld);g.computeBoundingBox();const b=g.boundingBox,size=b.getSize(new T.Vector3()),center=b.getCenter(new T.Vector3()),scale=1/Math.max(size.x,size.y,size.z,.001);g.translate(-center.x,-b.min.y,-center.z);g.scale(scale,scale,scale);geos.push(g);const list=spots.filter((_,i)=>i%Math.min(parts.length,12)===index);if(!list.length)return;const mesh=new T.InstancedMesh(g,part.material,list.length);mesh.name="Poly Haven Rock Moss Set 01 "+index;mesh.receiveShadow=true;mesh.castShadow=true;list.forEach((p,i)=>{dummy.position.set(p.x,heightAt(p.x,p.z)-.06,p.z);dummy.rotation.set(0,p.yaw,0);dummy.scale.setScalar(p.scale);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();root.add(mesh);instances.push(mesh);});metrics[key]={sourceSize:f.size,md5:f.md5,dependencyCount:table.size,instances:72};status[key]="loaded";}
  else{let f;try{f=choose(files,"Diffuse",res,["jpg","png"]);}catch{f=choose(files,"diff",res,["jpg","png"]);}
  metrics[key]={size:f.size,md5:f.md5,url:f.url};let expired=false,tex;const raw=new T.TextureLoader().loadAsync(f.url).then(t=>{if(expired){t.dispose();throw Error("late texture discarded");}return t;});try{tex=await bounded(raw);}catch(e){expired=true;throw e;}
- tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy?.()||1);tex.needsUpdate=true;textures.push(tex);surfaceMaterials[key]={map:tex};status[key]="loaded-albedo";}
+ tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy?.()||1);tex.needsUpdate=true;textures.push(tex);surfaceMaterials[key]={map:tex};status[key]="loaded-albedo";
+ // Cliff PBR channels are prioritized within the terrain shader's texture-unit budget.
+ if(key==="cliff"){
+  const channels=await Promise.allSettled([["nor_gl","normalMap"],["rough","roughnessMap"]].map(async ([channel,slot])=>{
+   const f=choose(files,channel,res,["jpg","png"]);let late=false,t;
+   const load=new T.TextureLoader().loadAsync(f.url).then(v=>{if(late){v.dispose();throw Error("late texture discarded");}return v;});
+   try{t=await bounded(load);}catch(e){late=true;throw e;}
+   t.colorSpace=T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=tex.anisotropy;t.needsUpdate=true;textures.push(t);surfaceMaterials[key][slot]=t;metrics[key][channel]={size:f.size,md5:f.md5,url:f.url};
+  }));
+  status[key]=channels.every(v=>v.status==="fulfilled")?"loaded-pbr":"loaded-albedo-partial-pbr";
+ }}
  }catch(e){status[key]="fallback: "+String(e.message||e);console.warn("CARVAHALL Poly Haven",id,e);}}
  onProgress("PREPARANDO MATERIAIS POLY HAVEN",.84);await Promise.all(Object.entries(APPROVED_POLYHAVEN).map(([k,id])=>job(k,id)));
  return {status,surfaceMaterials,skyFile,metrics,rocksLoaded:status.rocks==="loaded",dispose(){root.remove(...instances);geos.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());models.forEach(disposeModel);}};
