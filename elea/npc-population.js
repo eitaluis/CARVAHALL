@@ -1,3 +1,4 @@
+import {commercialRoute} from "./modules/commercial-navigation.js";
 import { PALANCAR_ANIMALS, faunaWalkable } from "./fauna-population.js";
 import { PALANCAR_REGIONAL_HUMANS, PALANCAR_FAUNA_PLAN } from "./regional-population.js";
 
@@ -28,7 +29,7 @@ export const CARVAHALL_NPC_POPULATION = {
       canonStatus: "profissão canônica; rotina inferida",
       evidence: "Ferreiro de Carvahall; a forja e o trabalho com metal aparecem em Eragon.",
       scale: 1.04, speed: 0.48,
-      route: indoor([[-11.75,-39.75,18,"work",0.1],[-14.55,-40.35,7,"idle",-0.45],[-16.2,-38.9,8,"work",0.8],[-11.75,-39.75,16,"work",0.1]])
+      route: indoor(commercialRoute("forge"))
     },
     {
       id: "albriech", displayName: "Albriech", identityType: "named", profession: "Filho de Horst", visualKey: "workerMale",
@@ -49,7 +50,7 @@ export const CARVAHALL_NPC_POPULATION = {
       canonStatus: "profissão e cena do balcão canônicas; rota inferida",
       evidence: "Em Eragon, Sloan aparece atrás do balcão, limpando-o com um pano e usando avental manchado.",
       scale: 1.02, speed: 0.42,
-      route: indoor([[24.45,41.75,20,"work",Math.PI],[22.35,40.65,4,"idle",Math.PI],[22.35,39.9,2,"idle",Math.PI],[23.7,38.45,10,"work",0],[22.35,40.65,3,"idle",0],[24.45,41.75,18,"work",Math.PI]])
+      route: indoor(commercialRoute("butcher"))
     },
     {
       id: "katrina", displayName: "Katrina", identityType: "named", profession: "Filha de Sloan", visualKey: "youngFemale",
@@ -63,7 +64,7 @@ export const CARVAHALL_NPC_POPULATION = {
       canonStatus: "profissão e estabelecimento canônicos; atendimento inferido",
       evidence: "Morn é o taverneiro de Carvahall; servir e circular pelo salão são rotinas funcionais inferidas.",
       scale: 1.03, speed: 0.53,
-      route: indoor([[-16.25,36.4,17,"work",Math.PI/2],[-13,36.5,8,"idle",0],[-11.9,40.5,7,"work",-Math.PI/2],[-13.2,42,5,"idle",Math.PI],[-16.25,36.4,15,"work",Math.PI/2]])
+      route: indoor(commercialRoute("tavern"))
     },
     {
       id: "gertrude", displayName: "Gertrude", identityType: "named", profession: "Curandeira", visualKey: "elderFemale",

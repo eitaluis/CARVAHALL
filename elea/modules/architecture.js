@@ -1,3 +1,4 @@
+import {COMMERCIAL} from "./commercial-navigation.js";
 import {createInteriorProps} from "./garrow-props.js";
 export function buildCarvahallArchitecture(THREE, root, materials, notify, heightAt = () => 0, renderer = null) {
   const groundAt = (x, z) => Number(heightAt(x, z)) || 0;
@@ -216,10 +217,11 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
       box(id + "-leg", dx, 0.24, dz, 0.11, 0.48, 0.11, materials.darkWood, group);
     }
     if(id.startsWith("carvahall-home-"))addBoxCollider(id+"-furniture",x,z,.76,.72);
+    const approach=id.startsWith("seven-sheaves-")?-.90:.76;
     const anchor = new THREE.Object3D();
-    anchor.position.set(x + Math.sin(yaw) * 0.76,
-      groundAt(x + Math.sin(yaw) * 0.76, z + Math.cos(yaw) * 0.76),
-      z + Math.cos(yaw) * 0.76);
+    anchor.position.set(x + Math.sin(yaw) * approach,
+      groundAt(x + Math.sin(yaw) * approach, z + Math.cos(yaw) * approach),
+      z + Math.cos(yaw) * approach);
     anchor.rotation.y = yaw;
     root.add(anchor);
     interactables.push({
@@ -228,7 +230,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
       label: "Sentar",
       shortLabel: "SENTAR",
       prompt: "Sentar · E",
-      position: groundPoint(x + Math.sin(yaw) * 0.76, z + Math.cos(yaw) * 0.76),
+      position: groundPoint(x + Math.sin(yaw) * approach, z + Math.cos(yaw) * approach),
       anchor,
       posePosition:[x,groundAt(x,z)+.55,z],
       yaw,
@@ -273,7 +275,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
       fallback.push(box(id + "-table-leg", x + dx, 0.39, z + dz, 0.12, 0.78, 0.12, materials.darkWood));
     }
     recordFurniture("table",fallback,x,z,[sx,.82,sz]);
-    // Residential collision; tavern work routes need a dedicated circulation redesign.
+    // Commercial colliders are declared in commercial-navigation.js.
     if(id.startsWith("carvahall-home-"))addBoxCollider(id+"-furniture",x,z,sx,sz);
   }
 
@@ -507,12 +509,12 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
     let pumpTimer = 0;
     interactables.push({
       id: "horst-forge-pump", action: "use", label: "Bombear fole", shortLabel: "FOLE",
-      prompt: "Bombear o fole · E", position: groundPoint(x - 3.65, z + 2.05), maxDistance: 2.4,
+      prompt: "Bombear o fole · E", position: groundPoint(x - 3.65, z + 2.23), maxDistance: 2.4,
       onInteract() { pumpTimer = 1.8; notify("O fole alimenta o braseiro com ar. A animação final de ofício será refinada depois."); return true; }
     });
     interactables.push({
       id: "horst-anvil-inspect", action: "inspect", label: "Examinar bigorna", shortLabel: "BIGORNA",
-      prompt: "Examinar a bigorna · E", position: groundPoint(x + 1.25, z + 1.05), maxDistance: 1.9,
+      prompt: "Examinar a bigorna · E", position: groundPoint(x + 1.25, z + 1.25), maxDistance: 1.9,
       onInteract() { notify("Bigorna, ferramentas suspensas e recipiente de salmoura: objetos descritos na forja de Horst em Eragon."); return true; }
     });
     return {
@@ -539,7 +541,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
     }
     interactables.push({
       id: "seven-sheaves-bar", action: "inspect", label: "Examinar balcão", shortLabel: "BALCÃO",
-      prompt: "Examinar o balcão · E", position: groundPoint(x - 3.25, z - 1.95), maxDistance: 2.0,
+      prompt: "Examinar o balcão · E", position: groundPoint(x - 3.25, z - 1.65), maxDistance: 2.0,
       onInteract() { notify("Balcão comprido e baixo e mesas de carvalho — elementos descritos na Seven Sheaves."); return true; }
     });
   }
@@ -582,12 +584,12 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
     }
     interactables.push({
       id: "sloan-counter-inspect", action: "inspect", label: "Examinar balcão", shortLabel: "BALCÃO",
-      prompt: "Examinar o balcão · E", position: groundPoint(x + 2.45, z + 1.4), maxDistance: 2.1,
+      prompt: "Examinar o balcão · E", position: groundPoint(x + 2.45, z + 1.65), maxDistance: 2.1,
       onInteract() { notify("O açougue de Sloan tem salão aquecido, balcão e cômodo dos fundos, conforme a descrição do primeiro livro."); return true; }
     });
     interactables.push({
       id: "sloan-backroom-inspect", action: "inspect", label: "Examinar área de preparo", shortLabel: "PREPARO",
-      prompt: "Examinar a área de preparo · E", position: groundPoint(x + 1.7, z - 1.9), maxDistance: 2.0,
+      prompt: "Examinar a área de preparo · E", position: groundPoint(x + 1.7, z - 1.60), maxDistance: 2.0,
       onInteract() { notify("Área dos fundos para cortar e embrulhar a carne, conforme a cena do açougue no primeiro livro."); return true; }
     });
   }
@@ -617,6 +619,12 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
   const forgeActions = addBlacksmithInterior(forge.x, forge.z);
   addTavernInterior(tavern.x, tavern.z);
   addButcherInterior(butcher.x, butcher.z);
+  // No new meshes: align collision to existing fixed furniture.
+  for(const [key,b] of [["forge",forge],["tavern",tavern],["butcher",butcher]]){
+    const c=COMMERCIAL[key];
+    if(b.x!==c.center[0]||b.z!==c.center[1]||b.width!==c.size[0]||b.depth!==c.size[1])throw Error("Commercial navigation layout mismatch "+key);
+    for(const [id,x,z,w,d] of c.solids)addBoxCollider(b.id+"-furniture-"+id,b.x+x,b.z+z,w,d);
+  }
 
   // Fisk's hand-cranked well: the source describes the bucket and crank, not a canonical masonry design.
   const wellX = 8.0, wellZ = 7.5;
