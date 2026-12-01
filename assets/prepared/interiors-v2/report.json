@@ -1,0 +1,72 @@
+{
+  "version": 2,
+  "status": "partial",
+  "assets": {
+    "bed": {
+      "id": "wooden-bed",
+      "source": "https://tevy.dev/models/wooden-bed",
+      "license": "CC0",
+      "bytes": 285276,
+      "sha256": "7e548201ba0a53b15558210af57c6e670c2dc7db6222f0ca7d264bc893c253b4",
+      "triangles": 4000,
+      "extensions": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ]
+    },
+    "dresser": {
+      "id": "chest-of-drawers",
+      "source": "https://tevy.dev/models/chest-of-drawers",
+      "license": "CC0",
+      "bytes": 622816,
+      "sha256": "cb77928e0f31760729fff3534145a6eb486651b40dd2e17c05c1547b2e0a446f",
+      "triangles": 2496,
+      "extensions": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ]
+    },
+    "barrel": {
+      "id": "wooden-barrel",
+      "source": "https://tevy.dev/models/wooden-barrel",
+      "license": "CC0",
+      "bytes": 263748,
+      "sha256": "0c175b827b442a21fce5a34b9d52af01c18c42a488ed6af562e0d481f0d1e9e6",
+      "triangles": 4118,
+      "extensions": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ]
+    },
+    "sack": {
+      "id": "tied-burlap-sack",
+      "source": "https://tevy.dev/models/tied-burlap-sack",
+      "license": "CC0",
+      "bytes": 1011328,
+      "sha256": "5423fa532cf88a42af4eec3c554bd5ca595f4adf8a502d1ad21e9d8e560a2fdc",
+      "triangles": 1416,
+      "extensions": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ]
+    }
+  },
+  "errors": {
+    "table": "Command '['blender', '-b', '-t', '2', '--python-exit-code', '1', '--python', 'tools/convert_garrow_prop.py', '--', '/tmp/tmpwrjkgmzl/table/source.gltf', '/home/runner/work/CARVAHALL/CARVAHALL/assets/prepared/interiors-v2/table.glb', '1000', 'table']' returned non-zero exit status 1.",
+    "stool": "Command '['blender', '-b', '-t', '2', '--python-exit-code', '1', '--python', 'tools/convert_garrow_prop.py', '--', '/tmp/tmpwrjkgmzl/stool/source.gltf', '/home/runner/work/CARVAHALL/CARVAHALL/assets/prepared/interiors-v2/stool.glb', '15000', 'stool']' returned non-zero exit status 1.",
+    "lantern": "Command '['blender', '-b', '-t', '2', '--python-exit-code', '1', '--python', 'tools/convert_garrow_prop.py', '--', '/tmp/tmpwrjkgmzl/lantern/source.gltf', '/home/runner/work/CARVAHALL/CARVAHALL/assets/prepared/interiors-v2/lantern.glb', '12000', 'lantern']' returned non-zero exit status 1.",
+    "bowl": "Command '['blender', '-b', '-t', '2', '--python-exit-code', '1', '--python', 'tools/convert_garrow_prop.py', '--', '/tmp/tmpwrjkgmzl/bowl/source.gltf', '/home/runner/work/CARVAHALL/CARVAHALL/assets/prepared/interiors-v2/bowl.glb', '8000', 'bowl']' returned non-zero exit status 1.",
+    "nightstand": "Command '['blender', '-b', '-t', '2', '--python-exit-code', '1', '--python', 'tools/convert_garrow_prop.py', '--', '/tmp/tmpwrjkgmzl/nightstand/source.gltf', '/home/runner/work/CARVAHALL/CARVAHALL/assets/prepared/interiors-v2/nightstand.glb', '3500', 'nightstand']' returned non-zero exit status 1.",
+    "shelf": "Command '['blender', '-b', '-t', '2', '--python-exit-code', '1', '--python', 'tools/convert_garrow_prop.py', '--', '/tmp/tmpwrjkgmzl/shelf/source.gltf', '/home/runner/work/CARVAHALL/CARVAHALL/assets/prepared/interiors-v2/shelf.glb', '1000', 'shelf']' returned non-zero exit status 1.",
+    "stone": "Command '['blender', '-b', '-t', '2', '--python-exit-code', '1', '--python', 'tools/convert_garrow_prop.py', '--', '/tmp/tmpwrjkgmzl/stone/source.gltf', '/home/runner/work/CARVAHALL/CARVAHALL/assets/prepared/interiors-v2/stone.glb', '1800', 'stone']' returned non-zero exit status 1.",
+    "shell": "Command '['blender', '-b', '-t', '2', '--python-exit-code', '1', '--python', 'tools/convert_garrow_prop.py', '--', '/tmp/tmpwrjkgmzl/shell/source.gltf', '/home/runner/work/CARVAHALL/CARVAHALL/assets/prepared/interiors-v2/shell.glb', '2500', 'shell']' returned non-zero exit status 1.",
+    "pan": "Command '['blender', '-b', '-t', '2', '--python-exit-code', '1', '--python', 'tools/convert_garrow_prop.py', '--', '/tmp/tmpwrjkgmzl/pan/source.gltf', '/home/runner/work/CARVAHALL/CARVAHALL/assets/prepared/interiors-v2/pan.glb', '5500', 'pan']' returned non-zero exit status 1.",
+    "pot": "Command '['blender', '-b', '-t', '2', '--python-exit-code', '1', '--python', 'tools/convert_garrow_prop.py', '--', '/tmp/tmpwrjkgmzl/pot/source.gltf', '/home/runner/work/CARVAHALL/CARVAHALL/assets/prepared/interiors-v2/pot.glb', '5500', 'pot']' returned non-zero exit status 1.",
+    "basket": "Command '['blender', '-b', '-t', '2', '--python-exit-code', '1', '--python', 'tools/convert_garrow_prop.py', '--', '/tmp/tmpwrjkgmzl/basket/source.gltf', '/home/runner/work/CARVAHALL/CARVAHALL/assets/prepared/interiors-v2/basket.glb', '5000', 'basket']' returned non-zero exit status 1.",
+    "hammer": "Command '['blender', '-b', '-t', '2', '--python-exit-code', '1', '--python', 'tools/convert_garrow_prop.py', '--', '/tmp/tmpwrjkgmzl/hammer/source.gltf', '/home/runner/work/CARVAHALL/CARVAHALL/assets/prepared/interiors-v2/hammer.glb', '3000', 'hammer']' returned non-zero exit status 1."
+  }
+}
