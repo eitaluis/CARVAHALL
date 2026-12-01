@@ -99,7 +99,7 @@ export function gridAxis(lo,hi,localMin,localMax,extra=[]){
 export const GRID_X=Object.freeze(gridAxis(-3600,3600,-140,140,[-100,-90,-82,-70,-66,-65,-64,-63,-62,-61,-60,-59,-58,-57,-56,-55,-54,-53,-52,-51,-50,-46,-40,-20,0]));
 const BASE_GRID_Z=Object.freeze([...gridAxis(-3600,3600,-160,160,[-2200,2200,FALLS.crestZ,FALLS.baseZ,...Array.from({length:75},(_,i)=>-850+i*3),...Array.from({length:581},(_,i)=>-2200+i*10)]),...Array.from({length:(SOUTH.end-3600)/20},(_,i)=>3620+i*20),...Array.from({length:61},(_,i)=>SOUTH.bridgeStart-30+i*2)]);
 export const GRID_Z=Object.freeze([...new Set([...BASE_GRID_Z,...Array.from({length:101},(_,i)=>16000+i*2)])].sort((a,b)=>a-b));
-export function roadSamples(){return BASE_GRID_Z.filter(z=>z>=-130&&z<=REGION_BOUNDS[3]);}
+export function roadSamples(){return [...new Set(BASE_GRID_Z.filter(z=>z>=-130&&z<=REGION_BOUNDS[3]))].sort((a,b)=>a-b);}
 // Along the actual horizontal road polyline; the house/driveway is not built yet.
 export function garrowRoadAnchor(){let distance=0,prev=0;for(const z of roadSamples()){if(z<=0)continue;const segment=Math.hypot(roadX(z)-roadX(prev),z-prev);if(distance+segment>=GARROW_DISTANCE_METERS){const f=(GARROW_DISTANCE_METERS-distance)/segment;return [mix(roadX(prev),roadX(z),f),mix(prev,z,f)];}distance+=segment;prev=z;}throw Error('Garrow anchor outside regional terrain');}
 export function meshX(nominal,z){
