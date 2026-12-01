@@ -14,7 +14,7 @@ export async function createEleaScene(context) {
 
   return {
     id: "carvahall",
-    version: "0.4.0-environment-v2",
+    version: "0.5.0-palancar-south-technical",
     environmentProfile: {...CARVAHALL_AUTUMN,hdrFile:local.skyFile},
     root,
     colliders: local.colliders,
@@ -24,6 +24,7 @@ export async function createEleaScene(context) {
     portals: [],
     spawnPoints: [{ id: "south-village-entry", position: [0, local.heightAt(0, 60), 60], yaw: Math.PI }],
     heightAt: local.heightAt,
+    regionBounds: local.walkableSurfaces[0].bounds,
     assetStatus: local.assetStatus,
     npcPopulation: CARVAHALL_NPC_POPULATION,
     update: local.update,

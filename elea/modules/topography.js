@@ -1,17 +1,24 @@
 // Original production interpretation. North is -Z, units are metres.
 export const FALLS={crestZ:-790,baseZ:-655,height:805};
 export const LOCAL_BOUNDS=[-140,-160,140,160];
+// Technical regional blockout: south corridor to Garrow, not canonical valley dimensions.
+export const REGION_BOUNDS=Object.freeze([-3600,-3600,3600,18000]);
+export const GARROW_DISTANCE_METERS=16093.44;
+export const CORE_END_Z=3600;
 export const PADS=[[-25,-8,8,7],[21,-18,8,7],[23,16,8,7],[-36,43,9,7],[34,-49,8,7],[-13,-40,10,8],[-13,39,11,9],[22,41,8,7],[8,7.5,4,4]];
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const mix=(a,b,t)=>a+(b-a)*t;
 export function smooth(a,b,v){const t=clamp((v-a)/(b-a));return t*t*(3-2*t);}
 const noise=(x,z)=>Math.sin(x*.013+Math.sin(z*.009)*1.7)*.48+Math.cos(z*.017-x*.006)*.32+Math.sin(x*.039+z*.031)*.13+Math.cos(z*.073-x*.048)*.07;
-export const roadX=z=>1.5+2.2*Math.sin((z+95)/3.55*.09)+.8*Math.sin((z+95)/3.55*.24);
-export const riverX=z=>-58+2.5*Math.sin(z*.018)+Math.sin(z*.049)+smooth(165,500,Math.abs(z))*27*Math.sin(z*.008);
-export const riverHalfWidth=z=>4.7+.55*Math.sin(z*.027)+3.5*Math.exp(-Math.pow((z-FALLS.baseZ-9)/31,2))+smooth(170,500,Math.abs(z))*1.3;
+const localRoadX=z=>1.5+2.2*Math.sin((z+95)/3.55*.09)+.8*Math.sin((z+95)/3.55*.24);
+export const roadX=z=>mix(localRoadX(z),8*Math.sin(z*.0014)+5*Math.sin(z*.00043),smooth(250,2200,z));
+const localRiverX=z=>-58+2.5*Math.sin(z*.018)+Math.sin(z*.049)+smooth(165,500,Math.abs(z))*27*Math.sin(z*.008);
+export const riverX=z=>mix(localRiverX(z),-70+23*Math.sin(z*.0012)+13*Math.sin(z*.003),smooth(2200,3600,z));
+const localRiverHalfWidth=z=>4.7+.55*Math.sin(z*.027)+3.5*Math.exp(-Math.pow((z-FALLS.baseZ-9)/31,2))+smooth(170,500,Math.abs(z))*1.3;
+export const riverHalfWidth=z=>mix(localRiverHalfWidth(z),6.5+.6*Math.sin(z*.0015),smooth(2200,3600,z));
 export const riverY=z=>-2.3-z*.004+FALLS.height*smooth(FALLS.baseZ,FALLS.crestZ,z);
 export function analyticHeight(x,z){
- x=clamp(x,-3600,3600);z=clamp(z,-3600,3600);
+ x=clamp(x,-3600,3600);z=clamp(z,REGION_BOUNDS[1],REGION_BOUNDS[3]);
  const d=Math.abs(x-riverX(z)),w=riverHalfWidth(z),water=riverY(z);
  const near=1-smooth(.8,2.4,Math.max(Math.abs(x)/140,Math.abs(z)/160));
  let y=(1.7*Math.sin(x*.038+z*.018)+1.3*Math.cos(z*.042-x*.012)+.65*Math.sin(x*.09+z*.045)+.22*Math.sin(x*.22-z*.19))*near
@@ -21,7 +28,9 @@ export function analyticHeight(x,z){
  +smooth(FALLS.baseZ,FALLS.crestZ,z)*(FALLS.height+45+75*noise(x*1.2,z*.7)+35*Math.sin(x*.035))
  +smooth(-900,-1800,z)*(155+240*(noise(x*.6,z*.7)+1))
  +smooth(1100,3100,z)*(90+140*(noise(x*.8,z*.65)+1))*smooth(90,700,Math.abs(x));
- if(Math.abs(z)<250)y=mix(y,.65*Math.sin(z*.025)+.32*Math.cos(z*.048),1-smooth(2.6,7.2,Math.abs(x-roadX(z))));
+ const localGrade=1-smooth(2.6,7.2,Math.abs(x-roadX(z)));
+ if(Math.abs(z)<250)y=mix(y,.65*Math.sin(z*.025)+.32*Math.cos(z*.048),localGrade*(1-smooth(134,250,z)));
+ if(z>134){const grade=mix(.65*Math.sin(z*.025)+.32*Math.cos(z*.048),-z*.0015+2*Math.sin(z*.002),smooth(134,600,z));y=mix(y,grade,smooth(134,250,z)*(1-smooth(4,12,Math.abs(x-roadX(z)))));}
  y=mix(water-1.5-1.15*(1-clamp(d/w)),Math.max(y,water+.9),smooth(w*.84,w+7.2,d));
  for(const [px,pz,hx,hz] of PADS){const q=Math.max(Math.abs(x-px)-hx,Math.abs(z-pz)-hz);y=mix(y,1.15*Math.sin(px*.038+pz*.018)+.72*Math.cos(pz*.042-px*.012),1-smooth(0,4,q));}
  return y;
@@ -41,7 +50,10 @@ export function gridAxis(lo,hi,localMin,localMax,extra=[]){
 }
 // Shared grid: use exactly the same rows and a channel-aligned X coordinate.
 export const GRID_X=Object.freeze(gridAxis(-3600,3600,-140,140,[-100,-90,-82,-70,-66,-65,-64,-63,-62,-61,-60,-59,-58,-57,-56,-55,-54,-53,-52,-51,-50,-46,-40,-20,0]));
-export const GRID_Z=Object.freeze(gridAxis(-3600,3600,-160,160,[-2200,2200,FALLS.crestZ,FALLS.baseZ,...Array.from({length:75},(_,i)=>-850+i*3),...Array.from({length:441},(_,i)=>-2200+i*10)]));
+export const GRID_Z=Object.freeze([...gridAxis(-3600,3600,-160,160,[-2200,2200,FALLS.crestZ,FALLS.baseZ,...Array.from({length:75},(_,i)=>-850+i*3),...Array.from({length:581},(_,i)=>-2200+i*10)]),...Array.from({length:720},(_,i)=>3620+i*20)]);
+export function roadSamples(){return GRID_Z.filter(z=>z>=-130&&z<=REGION_BOUNDS[3]);}
+// Along the actual horizontal road polyline; the house/driveway is not built yet.
+export function garrowRoadAnchor(){let distance=0,prev=0;for(const z of roadSamples()){if(z<=0)continue;const segment=Math.hypot(roadX(z)-roadX(prev),z-prev);if(distance+segment>=GARROW_DISTANCE_METERS){const f=(GARROW_DISTANCE_METERS-distance)/segment;return [mix(roadX(prev),roadX(z),f),mix(prev,z,f)];}distance+=segment;prev=z;}throw Error('Garrow anchor outside regional terrain');}
 export function meshX(nominal,z){
  const t=smooth(160,400,Math.abs(z)),left=-100-40*t,right=-40+40*t;
  const center=riverX(z),radius=riverHalfWidth(z)*1.55;
@@ -53,7 +65,7 @@ export function meshX(nominal,z){
 function bracket(a,x){let l=0,r=a.length-1;while(r-l>1){const m=(l+r)>>1;if(a[m]<=x)l=m;else r=m;}return l;}
 // Exact triangular interpolation used by the mesh. No analytic/visual mismatch for actors or road.
 export function heightAt(x,z){
- x=clamp(x,-3600,3600);z=clamp(z,-3600,3600);
+ x=clamp(x,-3600,3600);z=clamp(z,REGION_BOUNDS[1],REGION_BOUNDS[3]);
  const j=bracket(GRID_Z,z),z0=GRID_Z[j],z1=GRID_Z[j+1],v=(z-z0)/(z1-z0);
  const at=(i)=>mix(meshX(GRID_X[i],z0),meshX(GRID_X[i],z1),v);
  let l=0,r=GRID_X.length-1;while(r-l>1){const m=(l+r)>>1;if(at(m)<=x)l=m;else r=m;}
@@ -63,5 +75,5 @@ export function heightAt(x,z){
  if(x<=diagonal)return mix(mix(ya,yc,v),mix(yb,yc,v),clamp((x-left)/Math.max(.000001,diagonal-left)));
  return mix(mix(yb,yc,v),mix(yb,yd,v),clamp((x-diagonal)/Math.max(.000001,right-diagonal)));
 }
-export function riverSamples(){return GRID_Z.filter(z=>z>=-2200&&z<=2200);}
+export function riverSamples(){return GRID_Z.filter(z=>z>=-2200&&z<=REGION_BOUNDS[3]);}
 

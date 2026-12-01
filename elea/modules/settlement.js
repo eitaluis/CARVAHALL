@@ -1,5 +1,5 @@
 import {loadPolyHavenEnvironment} from "./polyhaven.js";
-import {LOCAL_BOUNDS} from "./topography.js";
+import {REGION_BOUNDS} from "./topography.js";
 import { createCarvahallMaterials } from "./materials.js";
 import { buildCarvahallLandscape } from "./landscape.js";
 import { buildCarvahallArchitecture } from "./architecture.js";
@@ -24,9 +24,9 @@ export async function buildCarvahallBlockout(THREE, root, notify = () => {}, ren
   return {
     colliders: architecture.colliders,
     interactables: architecture.interactables,
-    pointsOfInterest: architecture.pointsOfInterest,
+    pointsOfInterest: [...architecture.pointsOfInterest,...landscape.pointsOfInterest],
     walkableSurfaces: [
-      { id: "palancar-valley-rolling-ground", type: "terrain", bounds: [...LOCAL_BOUNDS], heightAt: landscape.heightAt }
+      { id: "palancar-valley-rolling-ground", type: "terrain", bounds: [...REGION_BOUNDS], heightAt: landscape.heightAt }
     ],
     heightAt: landscape.heightAt,
     assetStatus: {...naturalAssets.status,polyHaven:poly.status,polyHavenFiles:poly.metrics,topography:landscape.stats},
