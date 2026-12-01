@@ -23,7 +23,7 @@ const farmActors=[
     [bx+.95,bz+.15,6]
   ],{identityType:"named",canonStatus:"identidade e agricultura canônicas; rota inferida",evidence:"Eragon, Palancar Valley; trabalho e cuidados com a fazenda.",visualStatus:"temporary-existing-human-archetype",speed:0.58,
     previousRoute:[[hx+11,hz+5,18],[hx+11,hz+14,8],[hx+13,hz+14,22],[hx+13,hz+5,8]],
-    transportTask:{objectId:"garrow-approved-storage-3",stations:[[bx+.95,bz-2.90],[bx+.95,bz-.70]],yaw:0,cooldown:8}}),
+    transportTask:{objectId:"garrow-approved-storage-3",stations:[[bx+.95,bz-2.90],[bx+.95,bz-.70]],yaw:0,cooldown:2.5}}),
   actor("roran","Roran","Agricultor · fazenda de Garrow","garrow",[
     [f.maxX-6,f.minZ+12,22],[f.maxX-6,f.minZ+36,12],[f.maxX-14,f.minZ+36,20],[f.maxX-14,f.minZ+12,8]
   ],{identityType:"named",canonStatus:"identidade e agricultura canônicas; rota inferida",evidence:"Eragon, Palancar Valley; antes de A Miller-to-Be.",visualStatus:"temporary-existing-human-archetype",speed:0.78,scale:0.98})

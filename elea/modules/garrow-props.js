@@ -44,7 +44,22 @@ export function createInteriorProps(T,parent,placements,renderer){
        }});}p.fallback?.forEach(o=>o.visible=false);p.onLoaded?.(size.y*scale,items,size.clone().multiplyScalar(scale));
  status[k]={state:"loaded",source,sourceBytes:file.bytes,md5:file.md5,sha256:file.sha256||null,triangles,meshes,sourceDimensions:size.toArray(),scale,instances:items.length};
  }catch(err){if(model&&!owned.has(model))release(model);if(!disposed&&e===epoch)status[k]={state:"fallback",reason:String(err.message||err)};}}
- return {status,getNpcActionObjects:()=>actionObjects.list(),update(near){if(disposed)return;if(!near){if(active)clear();return;}if(active)return;active=true;const e=epoch;void(async()=>{const report=await getPrepared();if(disposed||e!==epoch)return;prepared=report;if(placements.table)await load("table",e);if(disposed||e!==epoch)return;if(placements.shelf)await load("shelf",e);if(disposed||e!==epoch)return;const keys=Object.keys(placements).filter(k=>k!=="table"&&k!=="shelf"&&placements[k].points?.length);for(let i=0;i<keys.length;i+=3){if(disposed||e!==epoch)return;await Promise.all(keys.slice(i,i+3).map(k=>load(k,e)));}})();},dispose(){disposed=true;clear();ktx2?.dispose();}};
+ return {status,getNpcActionObjects:()=>actionObjects.list(),update(near){if(disposed)return;if(!near){if(active)clear();return;}if(active)return;active=true;const e=epoch;void(async()=>{const report=await getPrepared();if(disposed||e!==epoch)return;prepared=report;
+ // Load actual autonomous-task objects before unrelated furniture. This does
+ // not create a substitute mesh, and all original placements remain intact.
+ const priority=Object.keys(placements).filter(k=>placements[k].points?.some(v=>v.actionId)&&k==="basket");
+ for(const k of priority){
+   if(disposed||e!==epoch)return;
+   await load(k,e);
+   if(disposed||e!==epoch)return;
+   if(status[k]?.state==="fallback"&&/timeout|abort|network|fetch|HTTP 5|not yet published/i.test(status[k].reason||"")){
+     prepared={...prepared,...await getPrepared()};
+     if(disposed||e!==epoch)return;
+     await load(k,e);
+   }
+ }
+ if(disposed||e!==epoch)return;
+ if(placements.table)await load("table",e);if(disposed||e!==epoch)return;if(placements.shelf)await load("shelf",e);if(disposed||e!==epoch)return;const keys=Object.keys(placements).filter(k=>k!=="table"&&k!=="shelf"&&!priority.includes(k)&&placements[k].points?.length);for(let i=0;i<keys.length;i+=3){if(disposed||e!==epoch)return;await Promise.all(keys.slice(i,i+3).map(k=>load(k,e)));}})();},dispose(){disposed=true;clear();ktx2?.dispose();}};
 }
 
 // Backwards-compatible export for the existing farmhouse.

@@ -3,3 +3,6 @@ Only loaded, existing approved floor sacks and baskets are exposed via scene.get
 
 ## Pilot data
 Garrow uses a technical barn work station. Existing approved basket alternates between (barnX+.95,barnZ-2.90) and (barnX+.95,barnZ-.70). Original exterior route retained as previousRoute, not active in this pilot. Inferred activity, not textual canon. Settled placement and collider are committed together; streaming reload uses the same placement. In-transit transforms not persisted. No new models or scenery. Online synchronization remains pending.
+
+## Garrow availability adjustment
+The real farm-only browser harness (ELEA run 46593788364) completed two cycles with the actual worker mesh, existing streamed wicker basket and original barn colliders; displacement 2.2 m each way, zero cancellations. Full-world browser QA previously timed out waiting for the object. To minimize dependency on unrelated furniture, task baskets are loaded first and retried once on transient failures; original checksum/budget checks remain. Reduced pilot cooldown from 8 to 2.5 simulation seconds to make the activity easier to observe. This does not establish the sole cause of user-reported idle, and full-world visual QA and multiplayer state sync remain pending.
