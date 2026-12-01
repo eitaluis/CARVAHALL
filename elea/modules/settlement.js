@@ -1,7 +1,8 @@
+import {fetchSpineRelief} from "./spine-relief.js";
 import {southDestinations} from "./south-palancar.js";
 import {upperDestinations,upperFlightRoute} from "./upper-spine.js";
 import {loadPolyHavenEnvironment} from "./polyhaven.js";
-import {REGION_BOUNDS,setPreparedTerrain,roadX,riverX} from "./topography.js";
+import {REGION_BOUNDS,setPreparedTerrain,setSpineRelief,roadX,riverX} from "./topography.js";
 import {fetchPreparedTerrain,PREPARED_BASE,PREPARED_SHA} from "./prepared-palancar.js";
 import {createGarrowFarm,farmTestDestinations} from "./garrow-farm.js";
 import { createCarvahallMaterials } from "./materials.js";
@@ -11,8 +12,8 @@ import { addCarvahallNaturalAssets } from "./natural-assets.js";
 
 export async function buildCarvahallBlockout(THREE, root, notify = () => {}, renderer = null, onProgress = () => {}, worldScene = root.parent) {
   const materials = createCarvahallMaterials(THREE);
-  const prepared=renderer?await fetchPreparedTerrain():{values:null,status:"not-requested-no-renderer"};
-  setPreparedTerrain(prepared.values);
+  const [prepared,spine]=renderer?await Promise.all([fetchPreparedTerrain(),fetchSpineRelief()]):[{values:null,status:"not-requested-no-renderer"},{data:null,status:"not-requested-no-renderer"}];
+  setPreparedTerrain(prepared.values);setSpineRelief(spine.data);
   // Foam texture is an optional color mask; it never affects collision.
   let foamTexture=null,foamStatus="not-requested";
   if(renderer){
@@ -50,7 +51,7 @@ export async function buildCarvahallBlockout(THREE, root, notify = () => {}, ren
       { id: "palancar-valley-rolling-ground", type: "terrain", bounds: [...REGION_BOUNDS], heightAt: landscape.heightAt }
     ],
     heightAt: landscape.heightAt,
-    assetStatus: {preparedPackage:{sha:PREPARED_SHA,terrain:prepared.status,foam:foamStatus},...naturalAssets.status,polyHaven:poly.status,polyHavenFiles:poly.metrics,topography:landscape.stats,garrow:garrow.status,villageFurniture:architecture.furnitureStatus,get ruralVegetation(){return naturalAssets.status.ruralVegetation;},get regionalForest(){return naturalAssets.status.ruralVegetation?.trees;}},
+    assetStatus: {spineRelief:{status:spine.status,sourceCommit:spine.sourceCommit,reason:spine.reason??null},preparedPackage:{sha:PREPARED_SHA,terrain:prepared.status,foam:foamStatus},...naturalAssets.status,polyHaven:poly.status,polyHavenFiles:poly.metrics,topography:landscape.stats,garrow:garrow.status,villageFurniture:architecture.furnitureStatus,get ruralVegetation(){return naturalAssets.status.ruralVegetation;},get regionalForest(){return naturalAssets.status.ruralVegetation?.trees;}},
     skyFile: poly.skyFile,
     update(dt, context = {}) {
       landscape.update(dt, context);

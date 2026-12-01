@@ -1415,7 +1415,7 @@
     "limitations": "Granite is a visual approximation to slate. Existing geometry remains coarse; no new rock models. Shader compilation and appearance pending browser QA."
   },
   "igualdaCliffComposition": {
-    "status": "integrated-awaiting-webgl-and-visual-QA",
+    "status": "superseded-when-real-dem-active",
     "assets": "Prepared Granite Cliff Face LOD2 (1998 triangles) and Mountainside (57999), approved CC0, existing scree/outcrop/boulders and ridge unchanged",
     "method": "dequantize normalized integer GLB attributes before world transform; map actual rock geometry and UVs to northern escarpment front, embed backs, preserve waterfall corridor, bounded batches; fallback uses corrected grounded meshes",
     "limitations": "Visual cladding on steep inaccessible face, not a new collision surface. Exact visual coverage and physical GPU cost not yet validated. Dimensions and arrangement are production interpretation."
@@ -1425,5 +1425,87 @@
     "sources": "Existing approved Norway spruce and young spruce; same baked far LOD as Carvahall; no new source assets",
     "placement": "shared book-informed biome mask, 8m jittered candidate spacing, 256m streamed cells; quantitative density interpretive",
     "limitations": "No new broadleaf models. Cottonwoods, rowan and elm representation require dedicated approval/verification. No browser FPS/visual QA in this session."
+  },
+  "realSpineRelief": {
+    "status": "integrated-pending-browser-and-visual-QA",
+    "sourceCommit": "e0ecf59c4d3f7e08de88c62faa6794391b38b124",
+    "workflow": 46594428733,
+    "assets": {
+      "kartverket": {
+        "source": {
+          "url": "https://hoydedata.no/arcgis/rest/services/las_dtm_somlos/ImageServer/exportImage?bbox=121246.04752792885%2C6944309.917237649%2C131490.51464685783%2C6954554.384356577&bboxSR=25833&imageSR=25833&size=1600%2C1600&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&f=image",
+          "bytes": 11078071,
+          "sha256": "dd5fd29cb8544349658de2920b8589d2dfd50434d81e009931adc4166ebc03d3"
+        },
+        "license": "CC BY 4.0",
+        "attribution": "Kartverket / Norwegian Mapping Authority; adapted, rotated and resampled for ELEA",
+        "sourceCRS": "EPSG:25833",
+        "sourceBounds": [
+          121246.04752792887,
+          6944309.917237648,
+          131490.51464685786,
+          6954554.384356577
+        ],
+        "sourcePixelSize": [
+          6.402791949330622,
+          6.402791949330712
+        ],
+        "reference": [
+          7.7288,
+          62.4824
+        ],
+        "worldBounds": [
+          -3600,
+          -3600,
+          3600,
+          3600
+        ],
+        "rowDirection": "game +Z",
+        "columnDirection": "game +X",
+        "sourceService": "National seamless DTM; actual export resampled, not 1 m game geometry",
+        "previousErrors": [],
+        "width": 1024,
+        "height": 1024,
+        "min": 0,
+        "max": 1792.510009765625,
+        "bytes": 2097152,
+        "sha256": "2e8b921e7ca9f18636e7d24998413d9852748d3523c86fb6a34fb4cce0826365",
+        "file": "Kartverket-Romsdalen.u16le"
+      },
+      "terrain002": {
+        "source": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/1/13/Terrain002_1K.stl",
+          "bytes": 104652984,
+          "sha256": "060317238d56b056b58a53cb2fe68791a9813af263d1ada7cb8e850d325cebdc"
+        },
+        "license": "CC0 1.0",
+        "attribution": "ambientCG / Lennart Demes",
+        "coverage": 1,
+        "sourceSamples": 6279174,
+        "sourceAxes": {
+          "up": 2,
+          "column": 0,
+          "row": 1
+        },
+        "orientation": "source axes; production complement",
+        "nominalExtent": [
+          5000,
+          5000,
+          2000
+        ],
+        "width": 1024,
+        "height": 1024,
+        "min": 0,
+        "max": 2000,
+        "bytes": 2097152,
+        "sha256": "f75c611f9df7a7121e68c68a967393fb1986e34f183f882fc06827f5676e4e3b",
+        "file": "Terrain002.u16le"
+      }
+    },
+    "geometry": "Real DTM dominates the northern and lateral mountain terrain, with Terrain002 at distant margins; fine columns in northern core and seam shared with southern original grid. Reuses approved rock and forest PBR.",
+    "fallback": "Previous terrain and cliff composition only if both new data files cannot be validated",
+    "constraints": "805m Igualda, protected Anora/road/village, upper glen, southern corridor; same terrain/forest layout desktop/mobile",
+    "attribution": "Kartverket / Norwegian Mapping Authority, CC BY 4.0; rotated, resampled and adapted. Terrain002 ambientCG / Lennart Demes, CC0.",
+    "limitations": "Source relief is a geographic analogy, not canonical geography. Exact placement, waterfall appearance and GPU performance pending visual QA."
   }
 }

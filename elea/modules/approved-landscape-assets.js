@@ -1,6 +1,6 @@
 import {createCliffSurface,buildCliffShell,floatGeometry} from "./igualda-cliff-composition.js";
 import {PREPARED_BASE} from "./prepared-palancar.js";
-import {heightAt,riverX,riverHalfWidth,riverY,FALLS,slopeAt,roadX,UPPER_SITES} from "./topography.js";
+import {heightAt,riverX,riverHalfWidth,riverY,FALLS,slopeAt,roadX,UPPER_SITES,spineReliefActive} from "./topography.js";
 // Exact vendor-pinned catalogue URLs; no legacy scene dependencies.
 export const APPROVED_MODELS=Object.freeze({
  peak:{slug:"mountain-peak",lod:2,dimensions:[3201.43,747.97,3037.36]},
@@ -70,6 +70,7 @@ export async function loadApprovedLandscape(T,root,loader,mobile){
  let faceSurface=null;
  // Low LOD for large silhouettes on both profiles, higher only on small local assets.
  await Promise.all(Object.entries(APPROVED_MODELS).map(async ([key,entry])=>{
+  if(spineReliefActive()&&["cliff","mountainside","peak","ridge"].includes(key)){status[key]={state:"retired-as-dominant-surface",reason:"real DTM now owns mountain geometry",instances:0};return;}
   let source=null,owned=[],batches=[];
   const url=modelUrl(entry,mobile?Math.max(1,entry.lod):entry.lod);
   try{

@@ -389,7 +389,7 @@ export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt,
     const [graniteResult,frostResult]=await surfacePromise;
     if(graniteResult.status==="fulfilled"){graniteMaterial=graniteResult.value;disposables.push(graniteMaterial);status.graniteRock="loaded-pbr";}else status.graniteRock="not-loaded: "+String(graniteResult.reason);
     if(frostResult.status==="fulfilled"){frostMaterial=frostResult.value;disposables.push(frostMaterial);status.frostGrass="loaded-pbr";}else status.frostGrass="not-loaded: "+String(frostResult.reason);
-    status.ridge=approvedLandscape.status.ridge?.state==="loaded-runtime-validated-bounds"?"asset-enhanced-continuous-terrain":"continuous-procedural-fallback";
+    status.ridge=approvedLandscape.status.ridge?.state==="retired-as-dominant-surface"?"real-dem-terrain":approvedLandscape.status.ridge?.state==="loaded-runtime-validated-bounds"?"asset-enhanced-continuous-terrain":"continuous-procedural-fallback";
     onProgress("AMBIENTE E HORIZONTE PRONTOS", 1);
   } catch (error) {
     console.warn("Carvahall: inicialização de loaders externos falhou; confira status dos assets.", error);

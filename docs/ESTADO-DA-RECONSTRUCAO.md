@@ -157,3 +157,6 @@ As ondulações, alturas e depressões são interpretação de produção para d
 ### Igualda — composição real de rochas aprovadas
 - Auditoria do GLB Granite Cliff Face confirmou POSITION int16 normalizado e escala de nó 18.1157. Conversão explícita para Float32 antes de transformar, também nos demais modelos aprovados desse carregador.
 - Composição localizada de geometria real Granite Cliff Face e Mountainside: mapear frente do relevo por altura, sobrepor peças irregulares com verso embutido, UV e materiais originais, excluir crista/piscina e manter margem do véu. Taludes/afloramentos existentes mantidos. Substrato físico preservado; revestimento não é superfície caminhável. Fallback explícito se composição não atingir mínimos de geometria. QA visual pendente.
+
+### Espinha — relevo real
+- Preparação e integração dos dois terrenos aprovados: Kartverket (DTM do recorte Romsdalen, CC BY 4.0) e Terrain002 (CC0), hash fixo, 4 MiB. Relevo principal real nas duas encostas e montanhas norte; material rochoso aprovado e colunas norte mais finas; remoção do revestimento modular dominante e meshes de horizonte redundantes enquanto DTM ativo. Preservação do canal, trilha de testes, vila e sul verificada por CI com dados reais. QA visual pendente.

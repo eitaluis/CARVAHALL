@@ -1,3 +1,4 @@
+import {spineWeight,registeredSpineHeight} from "./spine-relief.js";
 import {SOUTH,southernRoad,utgardRelief,bridgeDeck} from "./south-palancar.js";
 import {forestBiome,regionalForestBiome} from "./forest-biome.js";
 import {samplePreparedTerrain} from "./prepared-palancar.js";
@@ -25,7 +26,9 @@ export const riverHalfWidth=z=>mix(localRiverHalfWidth(z),6.5+.6*Math.sin(z*.001
  + 5.5*smooth(FALLS.crestZ-24,FALLS.crestZ+22,z)*(1-smooth(FALLS.baseZ+16,FALLS.baseZ+76,z))*(.87+.13*Math.sin(z*.11));
 function southRiverGradeIntegral(z){const u=clamp((z-600)/800);return 800*(u*u*u-.5*u*u*u*u)+Math.max(0,z-1400);}
 export const riverY=z=>-2.3-z*.004+FALLS.height*smooth(FALLS.baseZ,FALLS.crestZ,z)+.00365*southRiverGradeIntegral(z);
-let preparedTerrain=null;
+let preparedTerrain=null,spineRelief=null;
+export const spineReliefActive=()=>spineRelief!==null;
+export function setSpineRelief(data){if(data!==null&&(!data.kartverket||!data.terrain002||![data.kartverket,data.terrain002].every(v=>v instanceof Uint16Array&&v.length===1024*1024)))throw Error('Invalid Spine data');spineRelief=data;}
 export function setPreparedTerrain(values){if(values!==null&&(!(values instanceof Uint16Array)||values.length!==1024*1024))throw Error("Invalid Terrain001 samples");preparedTerrain=values;}
 export function analyticHeight(x,z){
  x=clamp(x,-3600,3600);z=clamp(z,REGION_BOUNDS[1],REGION_BOUNDS[3]);
@@ -57,6 +60,10 @@ export function analyticHeight(x,z){
   const weight=Math.max(north,flankWeight)*bounds*protection*.76;
   if(weight>.00001){const realRelief=samplePreparedTerrain(preparedTerrain,x,z);y=mix(y,y*.26+(45+realRelief*1150)*.74,weight);}
  }
+ if(spineRelief){
+  const weight=spineWeight(x,z,d,w,Math.abs(x-roadX(z)));
+  if(weight>0)y=mix(y,registeredSpineHeight(spineRelief,x,z,water,d,w),weight);
+ }
  // Technical registration of the natural upper glen, not a canonical map.
  for(const [key,p] of Object.entries(UPPER_SITES)){
   const radius=key==="clearing"?34:key==="glen"?22:16;
@@ -83,7 +90,8 @@ export function analyticHeight(x,z){
 export function slopeAt(x,z){return Math.hypot((analyticHeight(x+1,z)-analyticHeight(x-1,z))*.5,(analyticHeight(x,z+1)-analyticHeight(x,z-1))*.5);}
 export function surfaceWeights(x,z){
  const d=Math.abs(x-riverX(z)),w=riverHalfWidth(z),y=analyticHeight(x,z),s=slopeAt(x,z);
- const bank=(1-smooth(w+2,w+10,d))*(1-smooth(.7,2.5,s)),cliff=Math.max(smooth(.42,1.45,s)*smooth(30,135,y),.92*smooth(40,180,y)*(1-smooth(110,420,Math.abs(x-riverX(z))))*(1-smooth(-655,-510,z))*smooth(-1250,-900,z));
+ const bank=(1-smooth(w+2,w+10,d))*(1-smooth(.7,2.5,s));let cliff=Math.max(smooth(.42,1.45,s)*smooth(30,135,y),.92*smooth(40,180,y)*(1-smooth(110,420,Math.abs(x-riverX(z))))*(1-smooth(-655,-510,z))*smooth(-1250,-900,z));
+ if(spineRelief)cliff=Math.max(cliff,spineWeight(x,z,d,w,Math.abs(x-roadX(z)))*smooth(180,850,y)*(.55+.45*smooth(.18,.8,s)));
  const baseForest=smooth(58,150,Math.abs(x))*(1-smooth(250,600,y))*(1-cliff)*(1-bank);
  const regional=z>=750||z<-1906.5||Math.abs(x)>1856.5;
  const woodland=regional?regionalForestBiome(x,z,y,s,riverX(z),w,roadX(z)).density:z<750&&z>-1900?forestBiome(x,z,y,s,riverX(z),w).density:0;
@@ -111,16 +119,26 @@ export function meshX(nominal,z){
  if(nominal<=-50)return center+(nominal+58)/8*radius;
  return mix(center+radius,right,(nominal+50)/(right+50));
 }
+// Finer columns only in the northern core, not across the long southern corridor.
+const SPINE_GRID_X=Object.freeze([...new Set([...GRID_X,...[-1,1].flatMap(side=>[...Array.from({length:41},(_,i)=>side*(152+i*16)),...Array.from({length:35},(_,i)=>side*(840+i*40))])])].sort((a,b)=>a-b));
+export const gridXAt=z=>spineRelief&&z<CORE_END_Z?SPINE_GRID_X:GRID_X;
+export function terrainVertexHeight(x,z){
+ // Snap the fine-grid boundary to the original southern edge. Both meshes
+ // and collision use this same seam, so extra columns cannot open cracks.
+ if(!spineRelief||z!==CORE_END_Z)return analyticHeight(x,z);
+ let i=0,j=GRID_X.length-1;while(j-i>1){const k=(i+j)>>1;if(meshX(GRID_X[k],z)<=x)i=k;else j=k;}const a=meshX(GRID_X[i],z),b=meshX(GRID_X[i+1],z);
+ return mix(analyticHeight(a,z),analyticHeight(b,z),clamp((x-a)/(b-a)));
+}
 function bracket(a,x){let l=0,r=a.length-1;while(r-l>1){const m=(l+r)>>1;if(a[m]<=x)l=m;else r=m;}return l;}
 // Exact triangular interpolation used by the mesh. No analytic/visual mismatch for actors or road.
 export function heightAt(x,z){
  x=clamp(x,-3600,3600);z=clamp(z,REGION_BOUNDS[1],REGION_BOUNDS[3]);
  const j=bracket(GRID_Z,z),z0=GRID_Z[j],z1=GRID_Z[j+1],v=(z-z0)/(z1-z0);
- const at=(i)=>mix(meshX(GRID_X[i],z0),meshX(GRID_X[i],z1),v);
- let l=0,r=GRID_X.length-1;while(r-l>1){const m=(l+r)>>1;if(at(m)<=x)l=m;else r=m;}
- const a=meshX(GRID_X[l],z0),b=meshX(GRID_X[l+1],z0),c=meshX(GRID_X[l],z1),d=meshX(GRID_X[l+1],z1);
+ const xs=gridXAt(z0),at=(i)=>mix(meshX(xs[i],z0),meshX(xs[i],z1),v);
+ let l=0,r=xs.length-1;while(r-l>1){const m=(l+r)>>1;if(at(m)<=x)l=m;else r=m;}
+ const a=meshX(xs[l],z0),b=meshX(xs[l+1],z0),c=meshX(xs[l],z1),d=meshX(xs[l+1],z1);
  const diagonal=mix(b,c,v),left=mix(a,c,v),right=mix(b,d,v);
- const ya=analyticHeight(a,z0),yb=analyticHeight(b,z0),yc=analyticHeight(c,z1),yd=analyticHeight(d,z1);
+ const ya=terrainVertexHeight(a,z0),yb=terrainVertexHeight(b,z0),yc=terrainVertexHeight(c,z1),yd=terrainVertexHeight(d,z1);
  if(x<=diagonal)return mix(mix(ya,yc,v),mix(yb,yc,v),clamp((x-left)/Math.max(.000001,diagonal-left)));
  return mix(mix(yb,yc,v),mix(yb,yd,v),clamp((x-diagonal)/Math.max(.000001,right-diagonal)));
 }
