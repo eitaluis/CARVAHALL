@@ -1405,5 +1405,13 @@
     "farLOD": "runtime offscreen raster of approved GLB, crossed cards, original bounds, depth-tested alpha; fallback existing geometry",
     "parity": "same deterministic positions and horizon when supported; quality thresholds differ",
     "limitations": "No new tree collision system, deadwood placement not changed; no new botanical species; browser and performance QA pending."
+  },
+  "spineMaterialRevision": {
+    "status": "approved-material-composition-fix-pending-webgl-and-visual-QA",
+    "source": "Eragon, Palancar Valley; screenshot feedback 01/12/2026",
+    "assets": "Existing approved Mossy Rock and Granite Rock Face; original source textures unchanged",
+    "changes": "Removed synthetic contour/fissure overlay and procedural derivative normal, real triplanar albedo at two scales, vertex palette no longer double-tints cliff, real normal and roughness channels, visual wetness at Igualda",
+    "scope": "Material only; terrain heights, collisions, forest population and waterfall unchanged",
+    "limitations": "Granite is a visual approximation to slate. Existing geometry remains coarse; no new rock models. Shader compilation and appearance pending browser QA."
   }
 }
