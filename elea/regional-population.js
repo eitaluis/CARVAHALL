@@ -20,7 +20,7 @@ const routeSafe=points=>points.every((p,i)=>{
 });
 const farmActors=[
   actor("garrow","Garrow","Agricultor · fazenda de Garrow","garrow",[
-    [hx+11,hz+5,18],[hx+11,bz-8,8],[bx+10,bz+7,22],[hx+10,hz+15,8]
+    [hx+11,hz+5,18],[hx+11,hz+14,8],[hx+13,hz+14,22],[hx+13,hz+5,8]
   ],{identityType:"named",canonStatus:"identidade e agricultura canônicas; rota inferida",evidence:"Eragon, Palancar Valley; trabalho e cuidados com a fazenda.",visualStatus:"temporary-existing-human-archetype",speed:0.58}),
   actor("roran","Roran","Agricultor · fazenda de Garrow","garrow",[
     [f.maxX-6,f.minZ+12,22],[f.maxX-6,f.minZ+36,12],[f.maxX-14,f.minZ+36,20],[f.maxX-14,f.minZ+12,8]
