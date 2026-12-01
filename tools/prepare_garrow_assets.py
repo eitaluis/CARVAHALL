@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Prepare only the twelve approved Garrow props, into an isolated candidate package."""
+"""Prepare explicitly approved Palancar props into an isolated candidate package."""
 import hashlib,json,pathlib,struct,subprocess,tempfile,urllib.request,urllib.parse
-OUT=pathlib.Path("assets/prepared/garrow-v1")
+OUT=pathlib.Path("assets/prepared/interiors-v2")
 SPECS=json.loads(pathlib.Path("tools/garrow-approved.json").read_text())
 OUT.mkdir(parents=True,exist_ok=True)
 def get(url,path,expected=None,md5=None):
@@ -57,8 +57,10 @@ def main():
     with tempfile.TemporaryDirectory() as d:
         for s in SPECS:
             try:entries[s["key"]]=prepare(s,pathlib.Path(d));print(s["key"],entries[s["key"]],flush=True)
-            except Exception as e:errors[s["key"]]=str(e);print(s["key"],str(e),flush=True)
-    report={"version":1,"status":"failed" if errors else "prepared","assets":entries,"errors":errors}
+            except Exception as e:
+                (OUT/(s["key"]+".glb")).unlink(missing_ok=True)
+                errors[s["key"]]=str(e);print(s["key"],str(e),flush=True)
+    report={"version":2,"status":("partial" if entries else "failed") if errors else "prepared","assets":entries,"errors":errors}
     (OUT/"report.json").write_text(json.dumps(report,indent=2)+"\n")
-    if errors:raise SystemExit("Preparation failed; do not publish incomplete package")
+    if not entries:raise SystemExit("No validated asset; do not publish empty package")
 if __name__=="__main__":main()

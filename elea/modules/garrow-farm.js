@@ -1,3 +1,4 @@
+import {BARN_STORAGE,footprint} from "./approved-interior-layout.js";
 import {FARM} from "./rural-layout.js";
 import {createGarrowProps} from "./garrow-props.js";
 import {roadX,riverX,riverHalfWidth} from "./topography.js";
@@ -56,6 +57,7 @@ export function createGarrowFarm(T,root,heightAt,renderer,notify=()=>{}){
  const shelfX=H.x+1.50,shelfZ=H.z+3.14;let shelfTop=hb+1.55;for(const y of [.52,1.02,1.50])shelfFallback.push(box(shelfX,hb+y,shelfZ,1.15,.10,.32,M.wood,bedroom));block("bedroom-shelf",shelfX,shelfZ,1.15,.32);
  let tableTop=hb+.82;
  const lanternLight=new T.PointLight(0xffbc71,9,5.5,2);lanternLight.position.set(tx-.40,tableTop+.32,tz);lanternLight.castShadow=false;lanternLight.visible=false;group.add(lanternLight);let lampOn=true;
+ const barnStorage={};for(const [i,p] of BARN_STORAGE.entries()){const x=B.x+p.x,z=B.z+p.z,k=p.key,entry=barnStorage[k]||(barnStorage[k]={points:[],colliders:[],onLoaded(){for(const c of this.colliders)c.active=true;},onUnloaded(){for(const c of this.colliders)c.active=false;}});entry.points.push({x,z,y:heightAt(B.x,B.z),limits:p.limits,yaw:p.yaw});if(p.solid){const [w,d]=footprint(p);entry.colliders.push(block("approved-storage-"+i,x,z,w,d));entry.colliders.at(-1).active=false;}}
  const props=createGarrowProps(T,group,{
  table:{limits:[1.45,.82,.78],points:[{x:tx,y:hb,z:tz}],fallback:tableFallback,onLoaded(h){tableTop=hb+h;lanternLight.position.y=tableTop+.32;}},
  stool:{limits:[.48,.52,.48],points:stools.map(v=>({...v,y:hb})),fallback:stoolFallback},
@@ -68,7 +70,8 @@ export function createGarrowFarm(T,root,heightAt,renderer,notify=()=>{}){
  stone:{limits:[.085,.075,.085],points:[{x:shelfX-.12,y:()=>shelfTop,z:shelfZ}]},
  shell:{limits:[.072,.055,.075],points:[{x:shelfX+.12,y:()=>shelfTop,z:shelfZ,yaw:1.1}]},
  pan:{limits:[.44,.15,.34],points:[{x:H.x-3.25,y:hb+1.24,z:H.z-1.83,yaw:.4}]},
- pot:{limits:[.30,.30,.30],points:[{x:H.x-2.72,y:hb+1.24,z:H.z-1.58}]}
+ pot:{limits:[.30,.30,.30],points:[{x:H.x-2.72,y:hb+1.24,z:H.z-1.58}]},
+ ...barnStorage
  },renderer);
   box(H.x-3,hb+.58,H.z-1.7,1.3,1.15,1.1,M.brick);box(H.x-3,hb+1.19,H.z-1.7,1.4,.10,1.2,M.iron);block("stove",H.x-3,H.z-1.7,1.3,1.1);
  for(let i=0;i<12;i++)cyl(P.x,pb+.16+Math.floor(i/4)*.21,P.z+2.35+(i%4)*.22,.11,.7,M.wood).rotation.z=Math.PI/2;block("firewood",P.x,P.z+2.7,.75,1.15);

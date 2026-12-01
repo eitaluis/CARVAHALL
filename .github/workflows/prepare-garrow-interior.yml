@@ -1,4 +1,4 @@
-name: Prepare approved Garrow interior
+name: Prepare approved Palancar interiors
 on:
   workflow_dispatch:
   push:
@@ -11,7 +11,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: garrow-preparation-v1
+  group: interiors-preparation-v2
   cancel-in-progress: false
 jobs:
   prepare:
@@ -30,13 +30,25 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: garrow-prepared-v1
-          path: assets/prepared/garrow-v1/
+          name: interiors-prepared-v2
+          path: assets/prepared/interiors-v2/
           if-no-files-found: warn
       - name: Publish verified package on isolated branch
         run: |
           git config user.name "ELEA Asset Preparation"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/prepared/garrow-v1
-          git commit -m "Prepare validated CC0 Garrow assets v1"
-          git push origin HEAD:refs/heads/prepared/garrow-v1
+          tmp=$(mktemp -d)
+          cp -a assets/prepared/interiors-v2 "$tmp/package"
+          rm -rf assets/prepared/interiors-v2
+          if git ls-remote --exit-code --heads origin prepared/interiors-v2; then
+            git fetch origin prepared/interiors-v2
+            git checkout -B prepared/interiors-v2 FETCH_HEAD
+          else
+            git checkout -b prepared/interiors-v2
+          fi
+          mkdir -p assets/prepared
+          rm -rf assets/prepared/interiors-v2
+          cp -a "$tmp/package" assets/prepared/interiors-v2
+          git add assets/prepared/interiors-v2
+          if ! git diff --cached --quiet; then git commit -m "Prepare validated CC0 Palancar interior assets v2"; fi
+          git push origin HEAD:refs/heads/prepared/interiors-v2

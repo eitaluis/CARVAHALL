@@ -1348,5 +1348,54 @@
     "terrain": "macro variation with rotated diffuse sample and irregular soil blending; existing PBR normal stronger",
     "layout": "deterministic 2.6m jittered grid, variable clump height and density, spatial batches 32m, same placement both devices",
     "limitations": "Real WebGL and GPU cost pending; no geometry height changes."
+  },
+  "palancarStorageProps": {
+    "status": "approved-placement-and-loaders-integrated-binaries-unverified",
+    "approval": "user 2026-12-01",
+    "assets": [
+      {
+        "key": "barrel",
+        "id": "wooden-barrel",
+        "provider": "tevy",
+        "lod": 1,
+        "author": "Tevy",
+        "triLimit": 4300,
+        "license": "CC0",
+        "source": "https://tevy.dev/models/wooden-barrel",
+        "byteBudget": 8388608
+      },
+      {
+        "key": "sack",
+        "id": "tied-burlap-sack",
+        "provider": "tevy",
+        "lod": 1,
+        "author": "Tevy",
+        "triLimit": 1500,
+        "license": "CC0",
+        "source": "https://tevy.dev/models/tied-burlap-sack",
+        "byteBudget": 8388608
+      },
+      {
+        "key": "basket",
+        "id": "wicker_basket_01",
+        "author": "Kuutti Siitonen",
+        "triLimit": 5000,
+        "preparedOnly": true,
+        "license": "CC0",
+        "source": "https://polyhaven.com/a/wicker_basket_01",
+        "byteBudget": 8388608
+      },
+      {
+        "key": "hammer",
+        "id": "cross_pein_hammer",
+        "author": "Tics",
+        "triLimit": 3000,
+        "license": "CC0",
+        "source": "https://polyhaven.com/a/cross_pein_hammer",
+        "byteBudget": 8388608
+      }
+    ],
+    "placement": "three barrels Seven Sheaves, hammer Horst, four barn storage props, differentiated small props in five homes",
+    "notes": "colliders activate only when loaded; 1K Poly Haven; basket requires prepared decimation. Actual binary weight and QA pending."
   }
 }

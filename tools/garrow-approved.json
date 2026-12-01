@@ -76,5 +76,34 @@
     "id": "brass_pot_01",
     "author": "Rico Cilliers",
     "triLimit": 5500
+  },
+  {
+    "key": "barrel",
+    "id": "wooden-barrel",
+    "provider": "tevy",
+    "lod": 1,
+    "author": "Tevy",
+    "triLimit": 4300
+  },
+  {
+    "key": "sack",
+    "id": "tied-burlap-sack",
+    "provider": "tevy",
+    "lod": 1,
+    "author": "Tevy",
+    "triLimit": 1500
+  },
+  {
+    "key": "basket",
+    "id": "wicker_basket_01",
+    "author": "Kuutti Siitonen",
+    "triLimit": 5000,
+    "preparedOnly": true
+  },
+  {
+    "key": "hammer",
+    "id": "cross_pein_hammer",
+    "author": "Tics",
+    "triLimit": 3000
   }
 ]

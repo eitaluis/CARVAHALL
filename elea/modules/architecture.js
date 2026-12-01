@@ -1,3 +1,4 @@
+import {TAVERN_STORAGE,FORGE_TOOLS,homeStorage,footprint} from "./approved-interior-layout.js";
 import {COMMERCIAL} from "./commercial-navigation.js";
 import {createInteriorProps} from "./garrow-props.js";
 export function buildCarvahallArchitecture(THREE, root, materials, notify, heightAt = () => 0, renderer = null) {
@@ -12,6 +13,13 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
   // Reuse the exact approved bed/table assets at the existing furniture coordinates.
   // No new visual design or source asset; originals remain until successful load.
   const approvedFurniture={table:{points:[],fallback:[]},bed:{points:[],fallback:[],longAxis:"z"}};
+  const propColliders={};
+  function addApprovedProp(id,cx,cz,p){
+    const x=cx+p.x,z=cz+p.z,key=p.key;
+    const list=approvedFurniture[key]||(approvedFurniture[key]={points:[],fallback:[],onLoaded(){for(const c of propColliders[key]||[])c.active=true;},onUnloaded(){for(const c of propColliders[key]||[])c.active=false;}});
+    list.points.push({x,z,y:groundAt(x,z)+(p.solid ? .16 : p.y),limits:p.limits,yaw:p.yaw||0});
+    if(p.solid){const [w,d]=footprint(p);addBoxCollider(id,x,z,w,d);const c=colliders.at(-1);c.active=false;(propColliders[key]||(propColliders[key]=[])).push(c);}
+  }
   const recordFurniture=(key,objects,x,z,limits,yaw=0)=>{const p=approvedFurniture[key];p.points.push({x,z,y:groundAt(x,z)+.16,limits,yaw});p.fallback.push(...objects);};
   const smokeSystems = [];
   const logInstances = [];
@@ -463,6 +471,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
       box(id + "-chest", x - width * 0.30, 0.38, z + depth * 0.19, 1.05, 0.72, 0.68, materials.wood);
       addBoxCollider(id+"-chest-furniture",x-width*.30,z+depth*.19,1.05,.68);
       addBoxCollider(id+"-hearth-furniture",x-width*.29,z-depth*.29,1.05,.82);
+      homeStorage(id,width,depth).forEach((p,i)=>addApprovedProp(id+"-approved-"+i,x,z,p));
       interactables.push({
         id: id + "-hearth-inspect", action: "inspect", label: "Examinar lareira", shortLabel: "LAREIRA",
         prompt: "Examinar a lareira · E", position: groundPoint(x - width * 0.29, z - depth * 0.29 + .90),
@@ -619,6 +628,8 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
   const forgeActions = addBlacksmithInterior(forge.x, forge.z);
   addTavernInterior(tavern.x, tavern.z);
   addButcherInterior(butcher.x, butcher.z);
+  TAVERN_STORAGE.forEach((p,i)=>addApprovedProp("seven-sheaves-approved-barrel-"+i,tavern.x,tavern.z,p));
+  FORGE_TOOLS.forEach((p,i)=>addApprovedProp("horst-approved-tool-"+i,forge.x,forge.z,p));
   // No new meshes: align collision to existing fixed furniture.
   for(const [key,b] of [["forge",forge],["tavern",tavern],["butcher",butcher]]){
     const c=COMMERCIAL[key];
@@ -706,7 +717,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
     pointsOfInterest,
     structures,
     furnitureStatus:interiorProps?.status||{},
-    interiorZones: structures.map(b => ({id:b.id,kind:b.kind,bounds:[b.x-b.width/2,b.z-b.depth/2,b.x+b.width/2,b.z+b.depth/2],floorY:groundAt(b.x,b.z),ceilingY:groundAt(b.x,b.z)+2.65,wallInset:.28,cameraBlockers:colliders.filter(c=>(c.id.startsWith(b.id+'-')||b.id==='sloan-butchery'&&c.id.startsWith('sloan-backroom-'))&&c.id.includes('partition')),profile:b.kind==='home'?b.id:b.kind,detailStatus:'existing-props-not-final'})),
+    interiorZones: structures.map(b => ({id:b.id,kind:b.kind,bounds:[b.x-b.width/2,b.z-b.depth/2,b.x+b.width/2,b.z+b.depth/2],floorY:groundAt(b.x,b.z),ceilingY:groundAt(b.x,b.z)+2.65,wallInset:.28,cameraBlockers:colliders.filter(c=>(c.id.startsWith(b.id+'-')||b.id==='sloan-butchery'&&c.id.startsWith('sloan-backroom-'))&&c.id.includes('partition')),profile:b.kind==='home'?b.id:b.kind,detailStatus:b.kind==='home'?'approved-props-varied-final-layout-pending':'approved-props-and-existing-layout-visual-QA-pending'})),
     update: decorUpdate.update,
     dispose: decorUpdate.dispose
   };
