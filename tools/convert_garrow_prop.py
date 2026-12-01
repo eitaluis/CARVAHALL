@@ -1,9 +1,11 @@
-import bpy,bmesh,sys
+import bpy,bmesh,sys,addon_utils
 from mathutils import Vector
 source,target,limit,key=sys.argv[sys.argv.index("--")+1:]
 limit=int(limit)
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath=source)
+addon_utils.enable('io_scene_gltf2', default_set=False)
+result=bpy.ops.import_scene.gltf(filepath=source)
+if 'FINISHED' not in result:raise RuntimeError('glTF import failed: '+str(result))
 meshes=[o for o in bpy.context.scene.objects if o.type=="MESH"]
 if not meshes:raise RuntimeError("no meshes")
 if key=="shell":
@@ -33,4 +35,5 @@ if ratio<1:
         bpy.ops.object.modifier_apply(modifier=mod.name)
 if triangles()>limit:raise RuntimeError("triangle limit")
 # Source 1K textures stay 1K; export a self-contained GLB.
-bpy.ops.export_scene.gltf(filepath=target,export_format="GLB")
+result=bpy.ops.export_scene.gltf(filepath=target,export_format='GLB')
+if 'FINISHED' not in result:raise RuntimeError('glTF export failed: '+str(result))

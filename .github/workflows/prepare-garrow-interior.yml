@@ -7,6 +7,9 @@ on:
       - "tools/garrow-approved.json"
       - "tools/prepare_garrow_assets.py"
       - "tools/convert_garrow_prop.py"
+      - "tools/pack_garrow_gltf.py"
+      - "tools/test_pack_garrow_gltf.py"
+      - "tools/smoke_blender_gltf.py"
       - ".github/workflows/prepare-garrow-interior.yml"
 permissions:
   contents: write
@@ -16,16 +19,30 @@ concurrency:
 jobs:
   prepare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - name: Install Blender
+      - name: Install official Blender 4.2.9 LTS
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends blender
+          cd "$RUNNER_TEMP"
+          curl --fail --retry 3 -LO https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
+          curl --fail --retry 3 -LO https://download.blender.org/release/Blender4.2/blender-4.2.9.sha256
+          grep "blender-4.2.9-linux-x64.tar.xz$" blender-4.2.9.sha256 | sha256sum -c -
+          tar -xf blender-4.2.9-linux-x64.tar.xz
+          echo "ELEA_BLENDER=$RUNNER_TEMP/blender-4.2.9-linux-x64/blender" >> "$GITHUB_ENV"
+      - name: Smoke test Blender glTF
+        run: |
+          "$ELEA_BLENDER" -b -t 2 --python-exit-code 1 --python tools/smoke_blender_gltf.py
+      - name: Restore previously validated package
+        run: |
+          if git ls-remote --exit-code --heads origin prepared/interiors-v2; then
+            git fetch origin prepared/interiors-v2
+            git archive FETCH_HEAD assets/prepared/interiors-v2 | tar -x
+          fi
       - name: Prepare approved assets
         run: |
-          python3 -m py_compile tools/prepare_garrow_assets.py tools/convert_garrow_prop.py
+          python3 -m py_compile tools/prepare_garrow_assets.py tools/convert_garrow_prop.py tools/pack_garrow_gltf.py
+          python3 tools/test_pack_garrow_gltf.py
           python3 tools/prepare_garrow_assets.py
       - uses: actions/upload-artifact@v4
         if: always()
@@ -49,6 +66,7 @@ jobs:
           mkdir -p assets/prepared
           rm -rf assets/prepared/interiors-v2
           cp -a "$tmp/package" assets/prepared/interiors-v2
+          find assets/prepared/interiors-v2 -name "*.conversion.log" -delete
           git add assets/prepared/interiors-v2
           if ! git diff --cached --quiet; then git commit -m "Prepare validated CC0 Palancar interior assets v2"; fi
           git push origin HEAD:refs/heads/prepared/interiors-v2

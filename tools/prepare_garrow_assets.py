@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Prepare explicitly approved Palancar props into an isolated candidate package."""
-import hashlib,json,pathlib,struct,subprocess,tempfile,urllib.request,urllib.parse
+import hashlib,json,pathlib,struct,subprocess,tempfile,urllib.request,urllib.parse,os
+from pack_garrow_gltf import pack_gltf
 OUT=pathlib.Path("assets/prepared/interiors-v2")
 SPECS=json.loads(pathlib.Path("tools/garrow-approved.json").read_text())
 OUT.mkdir(parents=True,exist_ok=True)
@@ -50,17 +51,39 @@ def prepare(s,tmp):
             info=item.get("include",{}).get(uri) or item.get("include",{}).get(str(rel)) or item.get("include",{}).get("./"+str(rel))
             if not info:raise ValueError("missing dependency "+uri)
             get(info["url"],folder/pathlib.Path(*rel.parts),info.get("size"),info.get("md5"))
-        subprocess.run(["blender","-b","-t","2","--python-exit-code","1","--python","tools/convert_garrow_prop.py","--",str(src.resolve()),str(target.resolve()),str(s["triLimit"]),s["key"]],check=True,timeout=180)
-    return check(target,s)
+        if not s.get("preparedOnly"):
+            try:
+                pack_gltf(src,target)
+                entry=check(target,s);entry["method"]="lossless-glb";return entry
+            except Exception as e:
+                print(s["key"],"lossless packing not suitable:",str(e),flush=True)
+                target.unlink(missing_ok=True)
+        cmd=[os.environ.get("ELEA_BLENDER","blender"),"-b","-t","2","--python-exit-code","1","--python","tools/convert_garrow_prop.py","--",str(src.resolve()),str(target.resolve()),str(s["triLimit"]),s["key"]]
+        run=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,errors="replace",timeout=240)
+        (OUT/(s["key"]+".conversion.log")).write_text(run.stdout)
+        if run.returncode:raise RuntimeError("Blender exit "+str(run.returncode)+": "+run.stdout[-3500:])
+        entry=check(target,s);entry["method"]="blender-4.2.9";return entry
+    entry=check(target,s);entry["method"]="pinned-tevy";return entry
 def main():
-    entries={};errors={}
+    entries={};errors={};previous={}
+    try:previous=json.loads((OUT/"report.json").read_text()).get("assets",{})
+    except (OSError,ValueError):pass
     with tempfile.TemporaryDirectory() as d:
         for s in SPECS:
-            try:entries[s["key"]]=prepare(s,pathlib.Path(d));print(s["key"],entries[s["key"]],flush=True)
+            try:
+                key=s["key"];target=OUT/(key+".glb");old=previous.get(key,{})
+                if old.get("id")==s["id"] and target.exists():
+                    try:
+                        entry=check(target,s)
+                        if entry["sha256"]==old.get("sha256") and entry["bytes"]==old.get("bytes"):
+                            entries[key]={**entry,"method":old.get("method","revalidated-previous")}
+                            print(key,"revalidated",flush=True);continue
+                    except Exception as e:print(key,"cached file rejected",str(e),flush=True)
+                entries[key]=prepare(s,pathlib.Path(d));print(key,entries[key],flush=True)
             except Exception as e:
                 (OUT/(s["key"]+".glb")).unlink(missing_ok=True)
                 errors[s["key"]]=str(e);print(s["key"],str(e),flush=True)
-    report={"version":2,"status":("partial" if entries else "failed") if errors else "prepared","assets":entries,"errors":errors}
+    report={"version":2,"status":("partial" if entries else "failed") if errors else "prepared","assets":entries,"errors":errors,"sourceCommit":os.environ.get("GITHUB_SHA"),"converterRevision":"lossless-or-official-blender-4.2.9"}
     (OUT/"report.json").write_text(json.dumps(report,indent=2)+"\n")
     if not entries:raise SystemExit("No validated asset; do not publish empty package")
 if __name__=="__main__":main()
