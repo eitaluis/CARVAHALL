@@ -18,8 +18,9 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
   function addApprovedProp(id,cx,cz,p){
     const x=cx+p.x,z=cz+p.z,key=p.key;
     const list=approvedFurniture[key]||(approvedFurniture[key]={points:[],fallback:[],onLoaded(){for(const c of propColliders[key]||[])c.active=true;},onUnloaded(){for(const c of propColliders[key]||[])c.active=false;}});
-    list.points.push({x,z,y:groundAt(x,z)+(p.solid ? .16 : p.y),limits:p.limits,yaw:p.yaw||0});
-    if(p.solid){const [w,d]=footprint(p);addBoxCollider(id,x,z,w,d);const c=colliders.at(-1);c.active=false;(propColliders[key]||(propColliders[key]=[])).push(c);}
+    const placement={x,z,y:groundAt(x,z)+(p.solid ? .16 : p.y),limits:p.limits,yaw:p.yaw||0};
+    list.points.push(placement);
+    if(p.solid){const [w,d]=footprint(p);addBoxCollider(id,x,z,w,d);const c=colliders.at(-1);c.active=false;(propColliders[key]||(propColliders[key]=[])).push(c);if(key==='sack'||key==='basket'){placement.actionId=id;placement.actionCollider=c;}}
   }
   const recordFurniture=(key,objects,x,z,limits,yaw=0)=>{const p=approvedFurniture[key];p.points.push({x,z,y:groundAt(x,z)+.16,limits,yaw});p.fallback.push(...objects);};
   const smokeSystems = [];
@@ -740,6 +741,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
     pointsOfInterest,
     structures,
     furnitureStatus:interiorProps?.status||{},
+    getNpcActionObjects:()=>interiorProps?.getNpcActionObjects()||[],
     interiorZones: structures.map(b => ({id:b.id,kind:b.kind,bounds:[b.x-b.width/2,b.z-b.depth/2,b.x+b.width/2,b.z+b.depth/2],floorY:groundAt(b.x,b.z),ceilingY:groundAt(b.x,b.z)+2.65,wallInset:.28,cameraBlockers:colliders.filter(c=>(c.id.startsWith(b.id+'-')||b.id==='sloan-butchery'&&c.id.startsWith('sloan-backroom-'))&&c.id.includes('partition')),profile:b.kind==='home'?b.id:b.kind,previewLights:INTERIOR_PREVIEW?previewLightSources(b.kind,b.x,b.z,b.width,b.depth,groundAt(b.x,b.z),b.previewPlan?.hearth):[],previewPlan:b.previewPlan||null,detailStatus:b.kind==='home'?'approved-props-varied-final-layout-pending':'approved-props-and-existing-layout-visual-QA-pending'})),
     update: decorUpdate.update,
     dispose: decorUpdate.dispose

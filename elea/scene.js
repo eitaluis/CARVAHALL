@@ -32,6 +32,7 @@ export async function createEleaScene(context) {
     regionBounds: local.walkableSurfaces[0].bounds,
     assetStatus: local.assetStatus,
     npcPopulation: CARVAHALL_NPC_POPULATION,
+    getNpcActionObjects:local.getNpcActionObjects,
     update: local.update,
     dispose() {
       local.dispose();
