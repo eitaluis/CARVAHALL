@@ -1,5 +1,6 @@
 import {loadPolyHavenEnvironment} from "./polyhaven.js";
 import {REGION_BOUNDS} from "./topography.js";
+import {createGarrowScalePreview} from "./garrow-preview.js";
 import { createCarvahallMaterials } from "./materials.js";
 import { buildCarvahallLandscape } from "./landscape.js";
 import { buildCarvahallArchitecture } from "./architecture.js";
@@ -20,6 +21,7 @@ export async function buildCarvahallBlockout(THREE, root, notify = () => {}, ren
   if (naturalAssets.status?.ridge) landscape.disableFallbackMountains();
 
   const architecture = buildCarvahallArchitecture(THREE, root, materials, notify, landscape.heightAt);
+  const garrowPreview=createGarrowScalePreview(THREE,root,landscape.heightAt);
 
   return {
     colliders: architecture.colliders,
@@ -29,14 +31,16 @@ export async function buildCarvahallBlockout(THREE, root, notify = () => {}, ren
       { id: "palancar-valley-rolling-ground", type: "terrain", bounds: [...REGION_BOUNDS], heightAt: landscape.heightAt }
     ],
     heightAt: landscape.heightAt,
-    assetStatus: {...naturalAssets.status,polyHaven:poly.status,polyHavenFiles:poly.metrics,topography:landscape.stats,get ruralVegetation(){return naturalAssets.status.ruralVegetation;}},
+    assetStatus: {...naturalAssets.status,polyHaven:poly.status,polyHavenFiles:poly.metrics,topography:landscape.stats,garrowPreview:garrowPreview.status,get ruralVegetation(){return naturalAssets.status.ruralVegetation;}},
     skyFile: poly.skyFile,
     update(dt, context = {}) {
       landscape.update(dt, context);
       architecture.update(dt, context);
+      garrowPreview.update(context);
       naturalAssets.update(context.camera, dt);
     },
     dispose() {
+      garrowPreview.dispose();
       architecture.dispose();
       landscape.dispose();
       naturalAssets.dispose();
