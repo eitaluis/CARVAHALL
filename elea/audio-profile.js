@@ -1,3 +1,4 @@
+import {bridgeSpan} from "./modules/south-palancar.js";
 import {roadX,riverX,riverHalfWidth,surfaceWeights} from "./modules/topography.js";
 
 // Local acoustic metadata only. ELEA owns audio rendering, gesture-unlock and actor cues.
@@ -10,7 +11,7 @@ export const CARVAHALL_AUDIO_PROFILE={
       if(kind.includes("forge")||kind.includes("tavern")||kind.includes("butcher")||kind.includes("house")||kind.includes("residential"))return "wood";
       return "wood";
     }
-    if(Math.abs(x-roadX(z))<3.4)return "gravel";
+    if(Math.abs(x-roadX(z))<3.4)return bridgeSpan(z)?"wood":"gravel";
     const distance=Math.abs(x-riverX(z));
     if(distance<riverHalfWidth(z)+6)return "gravel";
     const [soil,forest,bank,cliff]=surfaceWeights(x,z);
