@@ -1,4 +1,5 @@
 import {riverX,riverHalfWidth,roadX,heightAt as regionalHeight,slopeAt} from "./topography.js";
+import {createRuralField} from "./rural-layout.js";
 import { applyDryMeadowPalette, applyDryGrassLevels } from "./autumn.js";
 const MODEL_BASE = "https://tevy.dev/models";
 const MATERIAL_BASE = "https://tevy.dev/materials";
@@ -177,7 +178,7 @@ function makeMeadowSpots(heightAt, count = 900) {
   return spots;
 }
 
-function makeInstancedLodField(THREE, root, gltfLevels, spots, distances = [24, 64]) {
+function makeInstancedLodField(THREE, root, gltfLevels, spots, distances = [24, 64], maxDistance = Infinity) {
   const batches = [];
   const allMeshes = [];
   for (const gltf of gltfLevels) {
@@ -215,9 +216,10 @@ function makeInstancedLodField(THREE, root, gltfLevels, spots, distances = [24, 
       const dy = spot.y - cameraPosition.y;
       const dz = spot.z - cameraPosition.z;
       const distance = Math.hypot(dx, dy, dz);
+      if(distance>maxDistance)continue;
       let level;
       if (gltfLevels.length === 3) level = distance < distances[0] ? 0 : distance < distances[1] ? 1 : 2;
-      else level = distance < distances[1] ? 0 : 1;
+      else level = gltfLevels.length===1?0:distance < distances[1] ? 0 : 1;
       groups[level].push(spot);
     }
 
@@ -255,6 +257,7 @@ export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt,
   let roadMaterial = null;
   let meadowField = null;
   let forestField = null;
+  let ruralTrees=null,ruralGrass=null;
   const status = {
     meadowGround: false, forestFloor: false, roadPbr: false, sky: false,
     spruce: false, grass: false, meadowGrass: false, ridge: false
@@ -313,6 +316,7 @@ export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt,
       for(let i=0;i<1800;i++){const side=i%2?-1:1,x=side*(82+random()*Math.pow(random(),.55)*650),z=-610+random()*1360,h=regionalHeight(x,z);if(Math.abs(x-riverX(z))<riverHalfWidth(z)+6||h>450||slopeAt(x,z)>1.2)continue;const cluster=Math.sin(x*.027+Math.sin(z*.014)*2)+Math.cos(z*.026-x*.012);if(cluster<-.24&&random()>.13)continue;spots.push({x,z,y:h,scale:.55+random()*.72,yaw:random()*Math.PI*2});}
       forestField=makeInstancedLodField(THREE,root,treeLevels,spots,isMobile?[0,80]:[44,105]);
       fieldInstances.push(...forestField.meshes);status.forestInstances=spots.length;
+      ruralTrees=createRuralField(THREE,root,treeLevels,'tree',makeInstancedLodField);
       status.spruce = true;
     } catch (error) {
       console.warn("Carvahall: Norway Spruce não carregou.", error);
@@ -329,6 +333,7 @@ export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt,
         isMobile ? [0, 44] : [23, 62]
       );
       fieldInstances.push(...meadowField.meshes);
+      ruralGrass=createRuralField(THREE,root,grassLevels,'grass',makeInstancedLodField);
       status.meadowGrass = true;
     } catch (error) {
       console.warn("Carvahall: Meadow Grass Patch não carregou.", error);
@@ -373,9 +378,13 @@ export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt,
         for (const lod of lodObjects) lod.update(camera);
         meadowField?.update(camera, dt);
         forestField?.update(camera, dt);
+        ruralTrees?.update(camera,dt);ruralGrass?.update(camera,dt);
+        status.ruralVegetation={trees:ruralTrees?.snapshot(),grass:ruralGrass?.snapshot()};
       }
     },
     dispose() {
+      ruralTrees?.dispose();ruralGrass?.dispose();
+      for(const mesh of fieldInstances)mesh.dispose?.();
       for (const item of disposables) {
         if (item?.isMaterial) {
           const textures = new Set([item.map, item.normalMap, item.aoMap, item.roughnessMap, item.metalnessMap].filter(Boolean));

@@ -17,7 +17,7 @@ export const riverX=z=>mix(localRiverX(z),-70+23*Math.sin(z*.0012)+13*Math.sin(z
 const localRiverHalfWidth=z=>4.7+.55*Math.sin(z*.027)+3.5*Math.exp(-Math.pow((z-FALLS.baseZ-9)/31,2))+smooth(170,500,Math.abs(z))*1.3;
 export const riverHalfWidth=z=>mix(localRiverHalfWidth(z),6.5+.6*Math.sin(z*.0015),smooth(2200,3600,z))
  + 5.5*smooth(FALLS.crestZ-24,FALLS.crestZ+22,z)*(1-smooth(FALLS.baseZ+16,FALLS.baseZ+76,z))*(.87+.13*Math.sin(z*.11));
-export const riverY=z=>-2.3-z*.004+FALLS.height*smooth(FALLS.baseZ,FALLS.crestZ,z);
+export const riverY=z=>-2.3-z*.004+FALLS.height*smooth(FALLS.baseZ,FALLS.crestZ,z)+.00365*Math.max(0,z-600)*(smooth(600,1400,z));
 export function analyticHeight(x,z){
  x=clamp(x,-3600,3600);z=clamp(z,REGION_BOUNDS[1],REGION_BOUNDS[3]);
  const d=Math.abs(x-riverX(z)),w=riverHalfWidth(z),water=riverY(z);
@@ -33,9 +33,12 @@ export function analyticHeight(x,z){
  +escarpment*(FALLS.height+45+105*noise(x*1.2,z*.7)+48*Math.sin(x*.035)+strata)+ledge
  +smooth(-900,-1800,z)*(155+240*(noise(x*.6,z*.7)+1))
  +smooth(1100,3100,z)*(90+140*(noise(x*.8,z*.65)+1))*smooth(90,700,Math.abs(x));
+ // Temporary farm terrain reservation; no final structures or layout implied by these coordinates.
+ const farmZ=16091.476440075712, farmX=-27;
+ y+=5.5*Math.exp(-Math.pow((x-farmX)/23,2)-Math.pow((z-farmZ)/40,2));
  const localGrade=1-smooth(2.6,7.2,Math.abs(x-roadX(z)));
  if(Math.abs(z)<250)y=mix(y,.65*Math.sin(z*.025)+.32*Math.cos(z*.048),localGrade*(1-smooth(134,250,z)));
- if(z>134){const grade=mix(.65*Math.sin(z*.025)+.32*Math.cos(z*.048),-z*.0015+2*Math.sin(z*.002),smooth(134,600,z));y=mix(y,grade,smooth(134,250,z)*(1-smooth(4,12,Math.abs(x-roadX(z)))));}
+ if(z>134){const grade=mix(.65*Math.sin(z*.025)+.32*Math.cos(z*.048),-Math.min(z,600)*.0015+1.4*Math.sin(z*.002),smooth(134,600,z));y=mix(y,grade,smooth(134,250,z)*(1-smooth(4,12,Math.abs(x-roadX(z)))));}
  const upper=1-smooth(-610,-470,z);
  const bankGround=mix(Math.max(y,water+.9),y,upper*smooth(w+8,w+38,d));
  const asymmetric=(.82+.18*Math.sin(z*.061+x*.037));
