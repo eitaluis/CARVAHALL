@@ -23,7 +23,7 @@ jobs:
           python-version: "3.11"
       - name: Install conversion tools
         run: |
-          python -m pip install "numpy<3" "Pillow<13" "OpenEXR<4"
+          python -m pip install "numpy<3" "Pillow<13" "OpenEXR<4" "scipy<2"
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends blender python3-numpy
           blender -b --python-exit-code 1 --python-expr "import numpy; print('Blender NumPy:', numpy.__version__)"

@@ -10,7 +10,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 REPORT = {}
 UA = "ELEA-Palancar-AssetPreparation/1.0 (+https://github.com/eitaluis/CARVAHALL)"
 LIMIT = 90 * 1024 * 1024
-def fetch(url, path, expected=None, md5=None):
+def fetch(url, path, expected=None, md5=None, limit=LIMIT):
     path.parent.mkdir(parents=True, exist_ok=True)
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=45) as r, path.open("wb") as f:
@@ -19,7 +19,7 @@ def fetch(url, path, expected=None, md5=None):
             block = r.read(1024*1024)
             if not block: break
             n += len(block)
-            if n > LIMIT: raise ValueError("Download exceeds 90 MiB: "+url)
+            if n > limit: raise ValueError("Download exceeds allowed size: "+url)
             f.write(block)
     b = path.read_bytes()
     if not b or (expected is not None and len(b)!=int(expected)): raise ValueError("Invalid file size: "+url)
@@ -84,7 +84,7 @@ def terrain(tmp):
         except Exception as e:
             errors.append(link+": "+str(e))
     else:
-        raise ValueError("All approved EXR sources failed: "+"; ".join(errors))
+        return terrain_mesh_fallback(tmp,errors)
     exr=OpenEXR.InputFile(str(p)); header=exr.header(); dw=header["dataWindow"]
     w,h=dw.max.x-dw.min.x+1,dw.max.y-dw.min.y+1
     channels=header["channels"]; channel=next((k for k in ("Y","R","Z") if k in channels),None)
@@ -108,6 +108,60 @@ def terrain(tmp):
     meta={"width":1024,"height":1024,"format":"uint16 little-endian row-major","originalRange":[lo,hi],"originalShape":[h,w],"channel":channel,"orientation":"source row order; world registration pending","nominalSourceExtentMeters":[5000,5000,2000]}
     (OUT/"Terrain001-height.json").write_text(json.dumps(meta,indent=2)+"\n")
     return {"input":src,"output":meta}
+
+def terrain_mesh_fallback(tmp, errors):
+    # Same approved Terrain001, alternative representation. No new visual asset.
+    # Select up axis from the documented 5 x 5 x 2 km proportions.
+    from scipy.ndimage import distance_transform_edt
+    sources=[
+        ("obj","https://ambientcg.com/get?file=Terrain001_1K.obj"),
+        ("stl","https://upload.wikimedia.org/wikipedia/commons/0/08/Terrain001_1K.stl")
+    ]
+    for fmt,url in sources:
+        try:
+            p=tmp/("Terrain001_1K."+fmt)
+            src=fetch(url,p,limit=180*1024*1024)
+            if fmt=="obj":
+                with p.open("rb") as f:
+                    verts=np.asarray([tuple(map(float,line.split()[1:4])) for line in f if line.startswith(b"v ")],dtype=np.float32)
+            else:
+                # Binary STL: 80-byte header, uint32 triangle count, 50-byte records.
+                with p.open("rb") as f:
+                    header=f.read(84)
+                n=struct.unpack_from("<I",header,80)[0]
+                if p.stat().st_size!=84+n*50: raise ValueError("Invalid binary STL length")
+                dtype=np.dtype([("normal","<f4",(3,)),("vertices","<f4",(3,3)),("attr","<u2")])
+                verts=np.memmap(p,dtype=dtype,mode="r",offset=84,shape=(n,))["vertices"].reshape(-1,3)
+            if verts.ndim!=2 or verts.shape[1]!=3 or len(verts)<100000 or not np.isfinite(verts).all(): raise ValueError("Invalid terrain vertex data")
+            lo=verts.min(axis=0); hi=verts.max(axis=0); extent=hi-lo
+            up=int(np.argmin(extent)); horizontal=[i for i in range(3) if i!=up]
+            a,b=horizontal
+            if min(extent)<=0 or not .7<extent[a]/extent[b]<1.4 or not .1<extent[up]/max(extent[a],extent[b])<.75:
+                raise ValueError("Terrain proportions unexpected: "+str(extent.tolist()))
+            # Preserve full range; map the regular source grid to a 1024² top surface.
+            # The highest sample wins in bins that also include side/bottom faces.
+            nx=1024
+            xx=np.rint((verts[:,a]-lo[a])/extent[a]*(nx-1)).astype(np.int32)
+            zz=np.rint((verts[:,b]-lo[b])/extent[b]*(nx-1)).astype(np.int32)
+            idx=zz*nx+xx
+            heights=np.full(nx*nx,-np.inf,dtype=np.float32)
+            np.maximum.at(heights,idx,verts[:,up])
+            heights=heights.reshape(nx,nx)
+            missing=~np.isfinite(heights); coverage=1-float(missing.mean())
+            if coverage<.85: raise ValueError("Insufficient raster coverage: "+str(coverage))
+            if missing.any():
+                nearest=distance_transform_edt(missing,return_distances=False,return_indices=True)
+                heights[missing]=heights[tuple(nearest[:,missing])]
+            low,high=float(heights.min()),float(heights.max())
+            if high<=low: raise ValueError("Flat reconstructed terrain")
+            data=np.rint(np.clip((heights-low)/(high-low),0,1)*65535).astype("<u2")
+            (OUT/"Terrain001-height.u16le").write_bytes(data.tobytes())
+            meta={"width":nx,"height":nx,"format":"uint16 little-endian row-major","originalRange":[low,high],"originalShape":[nx,nx],"channel":"mesh height","orientation":"source axes; world registration pending","sourceFormat":fmt,"sourceAxes":{"column":a,"row":b,"up":up},"sourceMin":lo.tolist(),"sourceMax":hi.tolist(),"sourceVertexSamples":int(len(verts)),"rasterCoverage":coverage,"nominalSourceExtentMeters":[5000,5000,2000]}
+            (OUT/"Terrain001-height.json").write_text(json.dumps(meta,indent=2)+"\n")
+            return {"input":src,"output":meta,"previousErrors":errors}
+        except Exception as e:
+            errors.append(fmt+" "+url+": "+str(e))
+    raise ValueError("All approved Terrain001 formats failed: "+"; ".join(errors))
 
 def foam(tmp):
     p=tmp/"Foam001_1K-JPG.zip"

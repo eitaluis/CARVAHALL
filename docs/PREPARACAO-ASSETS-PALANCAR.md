@@ -12,3 +12,6 @@ Se um link falhar, consultar o relatório do artifact e conferir o endereço ofi
 
 ## Correção da primeira execução
 Logs de 01/12/2026: Tevy (22 arquivos) e Foam001 preparados; Terrain001 retornou HTTP 400 e Blender não encontrou NumPy. Segunda revisão consulta rawLink/downloadLink oficiais do mesmo Terrain001, aceita 4K como alternativa à mesma origem e valida assinatura EXR; instala python3-numpy no ambiente do Blender e testa import antes de converter. Nenhuma troca de asset.
+
+## Terceira tentativa
+Segunda execução confirmou Mountainside decimado para 57.999 triângulos, Foam001 e 22 binários Tevy. Somente os EXRs 2K/4K falharam com HTTP 400. A preparação aceita agora o OBJ oficial 1K do mesmo Terrain001 e a malha STL CC0 arquivada em https://commons.wikimedia.org/wiki/File:Terrain001_1K.stl (ambientCG/Lennart Demes). Converte a geometria em heightmap uint16, com validação de extensão, cobertura de raster e eixos registrados. Nenhum candidato novo.
