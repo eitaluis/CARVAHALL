@@ -53,7 +53,38 @@ def ktx_check(path):
 
 def terrain(tmp):
     p=tmp/"Terrain001_2K.exr"
-    src=fetch("https://ambientcg.com/get?file=Terrain001_2K.exr",p)
+    # Resolve official rawLink/downloadLink, trying the exact approved terrain only.
+    errors=[]
+    candidates=[]
+    try:
+        meta=tmp/"terrain-catalog.json"
+        fetch("https://ambientcg.com/api/v2/full_json?id=Terrain001&include=downloadData",meta)
+        def walk(v):
+            if isinstance(v,dict):
+                for key in ("rawLink","downloadLink"):
+                    if isinstance(v.get(key),str): yield v[key]
+                for value in v.values(): yield from walk(value)
+            elif isinstance(v,list):
+                for value in v: yield from walk(value)
+        for link in walk(json.loads(meta.read_text())):
+            u=urllib.parse.urlparse(link)
+            decoded=urllib.parse.unquote(link).lower()
+            host=u.hostname or ""
+            if u.scheme=="https" and (host=="ambientcg.com" or host.endswith(".ambientcg.com") or host.endswith(".struffelproductions.com")) and "terrain001" in decoded and (".exr" in decoded) and ("2k" in decoded or "4k" in decoded):
+                candidates.append(link)
+    except Exception as e:
+        errors.append("catalog: "+str(e))
+    candidates.extend(["https://ambientcg.com/get?file=Terrain001_2K.exr","https://ambientcg.com/get?file=Terrain001_4K.exr"])
+    candidates=sorted(dict.fromkeys(candidates),key=lambda u:("4k" in u.lower(),"get?file=" in u))
+    for link in candidates:
+        try:
+            src=fetch(link,p)
+            if p.read_bytes()[:4]!=bytes.fromhex("762f3101"): raise ValueError("Not an OpenEXR binary")
+            break
+        except Exception as e:
+            errors.append(link+": "+str(e))
+    else:
+        raise ValueError("All approved EXR sources failed: "+"; ".join(errors))
     exr=OpenEXR.InputFile(str(p)); header=exr.header(); dw=header["dataWindow"]
     w,h=dw.max.x-dw.min.x+1,dw.max.y-dw.min.y+1
     channels=header["channels"]; channel=next((k for k in ("Y","R","Z") if k in channels),None)

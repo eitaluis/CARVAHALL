@@ -9,3 +9,6 @@ Fontes oficiais: ambientCG Terrain001 e Foam001; Poly Haven Mountainside (API co
 Próxima etapa técnica após saída validada: fixar o SHA dos binários, registrar pesos medidos, apontar loaders para cópias próprias, registrar Terrain001 com a malha compartilhada e preservar casas, Anora e rota de Garrow; aplicar máscara de espuma; inserir Mountainside sem obstruir o leito. Inspecionar WebGL e desempenho desktop/mobile. A preparação não equivale a aprovação visual.
 
 Se um link falhar, consultar o relatório do artifact e conferir o endereço oficial; não trocar por outro modelo sem aprovação.
+
+## Correção da primeira execução
+Logs de 01/12/2026: Tevy (22 arquivos) e Foam001 preparados; Terrain001 retornou HTTP 400 e Blender não encontrou NumPy. Segunda revisão consulta rawLink/downloadLink oficiais do mesmo Terrain001, aceita 4K como alternativa à mesma origem e valida assinatura EXR; instala python3-numpy no ambiente do Blender e testa import antes de converter. Nenhuma troca de asset.
