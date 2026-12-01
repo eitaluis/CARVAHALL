@@ -53,7 +53,7 @@ export function createRuralField(THREE,root,levels,kind,makeField){
  if(p.z>750-radius)for(let j=-span;j<=span;j++)for(let i=-span;i<=span;i++){
  const ix=cx+i,iz=cz+j,dx=Math.max(ix*size-p.x,p.x-(ix+1)*size,0),dz=Math.max(iz*size-p.z,p.z-(iz+1)*size,0);
  if(Math.hypot(dx,dz)>radius)continue;const k=ix+":"+iz;desired.add(k);
- if(!cells.has(k)){const spots=ruralSpots(ix,iz,kind);if(spots.length)cells.set(k,makeField(THREE,root,levels,spots,kind==="tree"?[44,105]:[23,62],kind==="tree"?radius+size:radius+size));}
+ if(!cells.has(k)){const spots=ruralSpots(ix,iz,kind);if(spots.length)cells.set(k,makeField(THREE,root,levels,spots,kind==="tree"?[44,105]:[23,62],radius+size));}
  }
  for(const [k,cell] of cells)if(!desired.has(k)){drop(cell);cells.delete(k);}
  }
