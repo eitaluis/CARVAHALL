@@ -1,3 +1,5 @@
+import { PALANCAR_REGIONAL_HUMANS, PALANCAR_FAUNA_PLAN } from "./regional-population.js";
+
 /**
  * Carvahall — everyday population before the Ra'zac crisis in Eragon.
  * Character facts are documented in docs/POPULACAO-NPCS.md.
@@ -18,7 +20,7 @@ export const CARVAHALL_NPC_POPULATION = {
   visualStatus: "Ara-GLB-archetypes-integrated-pending-visual-QA",
   finalAssetsApproved: false,
   candidateModelsIntegrated: true,
-  settings: { visibleDistance: 165, simulationDistance: 112, maxActors: 12 },
+  settings: { visibleDistance: 165, simulationDistance: 112, maxActors: 12 + PALANCAR_REGIONAL_HUMANS.length },
   actors: [
     {
       id: "horst", displayName: "Horst", identityType: "named", profession: "Ferreiro", visualKey: "workerMale",
@@ -105,5 +107,7 @@ export const CARVAHALL_NPC_POPULATION = {
       scale: 1.02, speed: 0.76,
       route: outdoor([[5,-48,6],[8,-31,6],[4,-18,5],[1.5,-34,6]])
     }
-  ]
+    ,...PALANCAR_REGIONAL_HUMANS
+  ],
+  pendingRegionalFauna: PALANCAR_FAUNA_PLAN
 };
