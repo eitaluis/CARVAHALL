@@ -11,7 +11,8 @@ export async function buildCarvahallBlockout(THREE, root, notify = () => {}, ren
   const landscape = buildCarvahallLandscape(THREE, root, materials);
   const mobile=typeof navigator!=="undefined"&&(navigator.maxTouchPoints>0||(typeof window!=="undefined"&&window.matchMedia("(max-width: 760px)").matches));
   const [naturalAssets,poly]=renderer?await Promise.all([addCarvahallNaturalAssets(THREE,root,renderer,landscape.heightAt,onProgress,worldScene),loadPolyHavenEnvironment(THREE,root,renderer,mobile?"mobile":"desktop",onProgress)]):[{status:{},update(){},dispose(){}},{status:{},surfaceMaterials:{},metrics:{},skyFile:null,dispose(){}}];
-  landscape.setSurfaceMaterials(poly.surfaceMaterials);
+  const granite=naturalAssets.graniteMaterial,frost=naturalAssets.frostMaterial;
+  landscape.setSurfaceMaterials({...poly.surfaceMaterials,...(!poly.surfaceMaterials.cliff?.map&&granite?{cliff:{map:granite.map,normalMap:granite.normalMap,roughnessMap:granite.roughnessMap,orm:true,tile:2}}:{}),...(frost?{frost:{map:frost.map}}:{})});
   if(poly.rocksLoaded)landscape.disableFallbackRocks();
 
   if (naturalAssets.meadowMaterial) landscape.setGroundMaterial(naturalAssets.meadowMaterial);

@@ -118,3 +118,11 @@ As ondulações, alturas e depressões são interpretação de produção para d
 ## Revisão de acabamento — Igualda e Anora
 - [x] Refinamento da direção já aprovada: recuo dos ombros do penhasco, estratos não periódicos, relevo por normais e cortina externa de spray; água sem listras senoidais regulares.
 - [ ] QA real de shader, aparência e FPS desktop/mobile. Nenhum novo asset externo. Não é arte final aprovada.
+
+
+## Ambiente orientado por assets — 01/12/2026
+- [x] Registro dos 13 candidatos aprovados, fontes CC0 e status separado.
+- [x] Distribuição determinística em florestas densas e faixa ribeirinha ocidental; modelos adultos existentes, jovens se carregados; sombras de árvores próximas.
+- [x] Composição de modelos Tevy aprovados com validação de dimensões e triângulos no carregamento; materiais granite/frost, sem substituir Mossy Rock carregado.
+- [ ] Validar arquivos binários, CORS e render real. DNS impediu acesso aos fornecedores. A topografia física ainda é a anterior; montanhas e penhascos adicionais são composição visual, não nova superfície de colisão.
+- [ ] Terrain001 (EXR), Mountainside (decimação), Foam001 (extrair máscara): preparação de arquivos e integração efetiva bloqueadas por falta de acesso ao binário. Não declarar reconstrução completa.

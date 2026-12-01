@@ -1030,5 +1030,98 @@
       "instances": 4,
       "status": "runtime loader configured; binary/CORS unverified"
     }
+  },
+  "assetOrientedEnvironment": {
+    "approval": "2026-12-01 user approved 13 candidates and dense forest",
+    "status": "partial-runtime-integration-pending-binary-and-visual-QA",
+    "assets": [
+      {
+        "name": "Alpine Mountain Peak",
+        "source": "https://tevy.dev/models/mountain-peak",
+        "license": "CC0 1.0",
+        "catalogBytes": 204000,
+        "status": "runtime loading; local binary not accessible"
+      },
+      {
+        "name": "Forested Mountain Ridge",
+        "source": "https://tevy.dev/models/mountain-ridge",
+        "license": "CC0 1.0",
+        "catalogBytes": 136000,
+        "status": "runtime loading; local binary not accessible"
+      },
+      {
+        "name": "Granite Cliff Face",
+        "source": "https://tevy.dev/models/cliff-face",
+        "license": "CC0 1.0",
+        "catalogBytes": 235000,
+        "status": "runtime loading; local binary not accessible"
+      },
+      {
+        "name": "Mossy Granite Outcrop",
+        "source": "https://tevy.dev/models/rock-outcrop",
+        "license": "CC0 1.0",
+        "catalogBytes": 825000,
+        "status": "runtime loading; local binary not accessible"
+      },
+      {
+        "name": "Scree Slope",
+        "source": "https://tevy.dev/models/scree-slope",
+        "license": "CC0 1.0",
+        "catalogBytes": 268000,
+        "status": "runtime loading; local binary not accessible"
+      },
+      {
+        "name": "Granite River Boulder",
+        "source": "https://tevy.dev/models/granite-river-boulder",
+        "license": "CC0 1.0",
+        "catalogBytes": 366000,
+        "status": "runtime loading; local binary not accessible"
+      },
+      {
+        "name": "Young Norway Spruce",
+        "source": "https://tevy.dev/models/young-spruce",
+        "license": "CC0 1.0",
+        "catalogBytes": 1000000,
+        "status": "runtime loading; local binary not accessible"
+      },
+      {
+        "name": "Fallen Spruce Log",
+        "source": "https://tevy.dev/models/fallen-log",
+        "license": "CC0 1.0",
+        "catalogBytes": 443000,
+        "status": "runtime loading; local binary not accessible"
+      },
+      {
+        "name": "granite-rock",
+        "source": "https://tevy.dev/materials/granite-rock",
+        "license": "CC0 1.0",
+        "status": "runtime KTX2 loader; local binary not accessible"
+      },
+      {
+        "name": "frost-grass",
+        "source": "https://tevy.dev/materials/frost-grass",
+        "license": "CC0 1.0",
+        "status": "runtime KTX2 loader; local binary not accessible"
+      },
+      {
+        "name": "Terrain001",
+        "source": "https://ambientcg.com/view?id=Terrain001",
+        "license": "CC0 1.0",
+        "status": "blocked: EXR conversion and physical terrain integration pending"
+      },
+      {
+        "name": "Mountainside",
+        "source": "https://polyhaven.com/a/mountainside",
+        "license": "CC0 1.0",
+        "status": "blocked: 288k triangle original needs validation/decimation"
+      },
+      {
+        "name": "Foam001",
+        "source": "https://ambientcg.com/view?id=Foam001",
+        "license": "CC0 1.0",
+        "status": "blocked: ZIP extraction and mask preparation pending"
+      }
+    ],
+    "notes": "Existing terrain and height sampler retained; distant mesh composition is scenery pending physical integration. No new unapproved assets. No offline binary inspection because DNS blocked. Catalog sizes approximate, not measured."
   }
 }
