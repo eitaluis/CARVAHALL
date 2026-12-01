@@ -15,7 +15,7 @@ export async function createEleaScene(context) {
 
   return {
     id: "carvahall",
-    version: "0.12.0-real-spine-relief",
+    version: "0.13.0-therinsford-technical-blockout",
     environmentProfile: {...CARVAHALL_AUTUMN,hdrFile:local.skyFile},
     audioProfile: CARVAHALL_AUDIO_PROFILE,
     root,

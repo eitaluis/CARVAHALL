@@ -1,3 +1,4 @@
+import {buildTherinsford} from "./therinsford-blockout.js";
 import {fetchSpineRelief} from "./spine-relief.js";
 import {southDestinations} from "./south-palancar.js";
 import {upperDestinations,upperFlightRoute} from "./upper-spine.js";
@@ -38,28 +39,31 @@ export async function buildCarvahallBlockout(THREE, root, notify = () => {}, ren
 
   const architecture = buildCarvahallArchitecture(THREE, root, materials, notify, landscape.heightAt,renderer);
   const garrow=createGarrowFarm(THREE,root,landscape.heightAt,renderer,notify);
+  const therinsford=buildTherinsford(THREE,root,materials,landscape.heightAt,roadX,notify);
 
   return {
-    colliders: [...architecture.colliders,...garrow.colliders],
-    interactables: [...architecture.interactables,...garrow.interactables],
+    colliders: [...architecture.colliders,...garrow.colliders,...therinsford.colliders],
+    interactables: [...architecture.interactables,...garrow.interactables,...therinsford.interactables],
     getNpcActionObjects:()=>[...architecture.getNpcActionObjects(),...garrow.getNpcActionObjects()],
-    testDestinations:[...farmTestDestinations(landscape.heightAt),...upperDestinations(),...southDestinations(roadX,riverX,landscape.heightAt)],
+    testDestinations:[...farmTestDestinations(landscape.heightAt),...upperDestinations(),...southDestinations(roadX,riverX,landscape.heightAt),...therinsford.testDestinations],
     flightTestRoute:upperFlightRoute(),
-    interiorZones:[...architecture.interiorZones,...garrow.interiorZones],
+    interiorZones:[...architecture.interiorZones,...garrow.interiorZones,...therinsford.interiorZones],
     pointsOfInterest: [...architecture.pointsOfInterest,...landscape.pointsOfInterest],
     walkableSurfaces: [
-      { id: "palancar-valley-rolling-ground", type: "terrain", bounds: [...REGION_BOUNDS], heightAt: landscape.heightAt }
+      { id: "palancar-valley-rolling-ground", type: "terrain", bounds: [...REGION_BOUNDS], heightAt: therinsford.heightAt }
     ],
-    heightAt: landscape.heightAt,
-    assetStatus: {spineRelief:{status:spine.status,sourceCommit:spine.sourceCommit,reason:spine.reason??null},preparedPackage:{sha:PREPARED_SHA,terrain:prepared.status,foam:foamStatus},...naturalAssets.status,polyHaven:poly.status,polyHavenFiles:poly.metrics,topography:landscape.stats,garrow:garrow.status,villageFurniture:architecture.furnitureStatus,get ruralVegetation(){return naturalAssets.status.ruralVegetation;},get regionalForest(){return naturalAssets.status.ruralVegetation?.trees;}},
+    heightAt: therinsford.heightAt,
+    assetStatus: {spineRelief:{status:spine.status,sourceCommit:spine.sourceCommit,reason:spine.reason??null},preparedPackage:{sha:PREPARED_SHA,terrain:prepared.status,foam:foamStatus},...naturalAssets.status,polyHaven:poly.status,polyHavenFiles:poly.metrics,topography:landscape.stats,garrow:garrow.status,therinsford:therinsford.status,villageFurniture:architecture.furnitureStatus,get ruralVegetation(){return naturalAssets.status.ruralVegetation;},get regionalForest(){return naturalAssets.status.ruralVegetation?.trees;}},
     skyFile: poly.skyFile,
     update(dt, context = {}) {
       landscape.update(dt, context);
       architecture.update(dt, context);
       garrow.update(dt,context);
+      therinsford.update(dt,context);
       naturalAssets.update(context.camera, dt);
     },
     dispose() {
+      therinsford.dispose();
       garrow.dispose();
       architecture.dispose();
       landscape.dispose();

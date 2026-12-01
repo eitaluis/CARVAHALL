@@ -1507,5 +1507,17 @@
     "constraints": "805m Igualda, protected Anora/road/village, upper glen, southern corridor; same terrain/forest layout desktop/mobile",
     "attribution": "Kartverket / Norwegian Mapping Authority, CC BY 4.0; rotated, resampled and adapted. Terrain002 ambientCG / Lennart Demes, CC0.",
     "limitations": "Source relief is a geographic analogy, not canonical geography. Exact placement, waterfall appearance and GPU performance pending visual QA."
+  },
+  "therinsford": {
+    "status": "technical-blockout-not-final",
+    "homes": 14,
+    "commercial": 3,
+    "humans": 13,
+    "visuals": "existing generic human candidates and existing procedural materials; no new final assets",
+    "sources": [
+      "Eragon: A Name of Power",
+      "Eragon: Therinsford"
+    ],
+    "qa": "numeric geometry, mock construction and routes only; WebGL pending"
   }
 }

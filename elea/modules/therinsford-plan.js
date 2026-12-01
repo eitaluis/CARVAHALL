@@ -15,7 +15,8 @@ export function therinsfordPlan(roadX){
  ["home-07","Residência",34,26946,10,8],["home-08","Residência",86,26945,9,8],["home-09","Residência",42,26982,9,7],
  ["home-10","Residência",91,26980,11,8],["home-11","Residência",33,27023,9,7],["home-12","Residência",80,27020,10,9],
  ["home-13","Residência",42,27049,10,8],["home-14","Residência",88,27050,8,7],
- ["stable","Celeiro/estábulo de Haberth",86,27098,18,24]
+ ["stable","Celeiro/estábulo de Haberth",86,27098,18,24],
+ ["smith","Forja de Therinsford",40,27098,11,9]
  ].map(([id,label,offset,z,w,depth],i)=>({id:"therinsford-"+id,label,position:at(offset,z),w,depth,offset,yaw:(i%3-1)*.075}));
  const paths=[
  {id:"inner-lane",points:Array.from({length:151},(_,i)=>at(60,26805+i*2)),width:2.2},
