@@ -27,5 +27,8 @@ export function southDestinations(roadX,riverX,heightAt){return [
  {key:11,id:"therinsford-site",label:"Therinsford · área reservada (blockout)",x:roadX(SOUTH.villageZ),z:SOUTH.villageZ,yaw:Math.PI},
  {key:12,id:"utgard-base",label:"Utgard · base leste (blockout)",x:roadX(SOUTH.utgardZ),z:SOUTH.utgardZ,yaw:Math.PI},
  {key:13,id:"palancar-south-pass",label:"Passagem sul · Anora (blockout)",x:roadX(SOUTH.passZ),z:SOUTH.passZ,yaw:Math.PI},
- {key:14,id:"palancar-exit",label:"Saída sul · limite de exploração",x:roadX(SOUTH.exitZ),z:SOUTH.exitZ,yaw:Math.PI}
+ {key:14,id:"palancar-exit",label:"Saída sul · limite de exploração",x:roadX(SOUTH.exitZ),z:SOUTH.exitZ,yaw:Math.PI},
+ {key:15,id:"garrow-woodland",label:"Bosques de Garrow · margem do Anora",x:roadX(16420),z:16420,yaw:Math.PI/2},
+ {key:16,id:"therinsford-woodland",label:"Bosques ao sul de Therinsford (teste)",x:roadX(27840),z:27840,yaw:Math.PI},
+ {key:17,id:"southern-woodland",label:"Bosques da passagem sul (teste)",x:roadX(34380),z:34380,yaw:Math.PI}
  ].map(d=>({...d,position:[d.x,heightAt(d.x,d.z),d.z],technical:true}));}

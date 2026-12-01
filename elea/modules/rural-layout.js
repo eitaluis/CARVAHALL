@@ -1,3 +1,4 @@
+import {regionalFieldMask} from "./forest-biome.js";
 import {inTherinsfordReserve} from "./south-palancar.js";
 import {roadX,riverX,riverHalfWidth,heightAt,slopeAt,garrowRoadAnchor,roadSamples,GARROW_DISTANCE_METERS,REGION_BOUNDS} from "./topography.js";
 // Temporary land-use data only. Canon fixes the house distance and barn separation,
@@ -17,16 +18,7 @@ export function farmLayout(){
 }
 export const FARM=farmLayout();
 export function inFarmReserve(x,z){return x>-55&&x<10&&Math.abs(z-FARM.house[1])<245;}
-export function fieldMask(x,z){
- if(x>=FARM.field.minX&&x<=FARM.field.maxX&&z>=FARM.field.minZ&&z<=FARM.field.maxZ)return 1;
- // Inferred harvested plots, closer to the village; leave isolated Garrow beyond other farms.
- if(z>=26000&&z<=26550){const k=Math.floor((z-26000)/130),xc=roadX(z)+55+(k%2)*30;return Math.abs(x-xc)<26&&Math.abs(z-(26000+k*130+65))<44?1:0;}
- if(z<250||z>12500)return 0;
- const k=Math.floor((z-250)/380),center=250+k*380+130,side=k%3===0?-1:1;
- const xc=side===1?65+20*Math.sin(k*2.1):-115-14*Math.sin(k);
- const dx=Math.abs(x-xc),dz=Math.abs(z-center);
- return dx<29&&dz<64&&Math.abs(x-riverX(z))>riverHalfWidth(z)+8?1:0;
-}
+export function fieldMask(x,z){return regionalFieldMask(x,z,roadX(z),riverX(z),riverHalfWidth(z),FARM.house[1]);}
 export function ruralSpots(ix,iz,kind){
  const size=kind==="tree"?256:64;
  let state=(Math.imul(ix,73856093)^Math.imul(iz,19349663)^(kind==="tree"?0x6473:0x5a2b))>>>0;

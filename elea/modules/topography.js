@@ -1,5 +1,5 @@
 import {SOUTH,southernRoad,utgardRelief,bridgeDeck} from "./south-palancar.js";
-import {forestBiome} from "./forest-biome.js";
+import {forestBiome,regionalForestBiome} from "./forest-biome.js";
 import {samplePreparedTerrain} from "./prepared-palancar.js";
 // Original production interpretation. North is -Z, units are metres.
 export const FALLS={crestZ:-790,baseZ:-655,height:805};
@@ -85,8 +85,9 @@ export function surfaceWeights(x,z){
  const d=Math.abs(x-riverX(z)),w=riverHalfWidth(z),y=analyticHeight(x,z),s=slopeAt(x,z);
  const bank=(1-smooth(w+2,w+10,d))*(1-smooth(.7,2.5,s)),cliff=Math.max(smooth(.42,1.45,s)*smooth(30,135,y),.92*smooth(40,180,y)*(1-smooth(110,420,Math.abs(x-riverX(z))))*(1-smooth(-655,-510,z))*smooth(-1250,-900,z));
  const baseForest=smooth(58,150,Math.abs(x))*(1-smooth(250,600,y))*(1-cliff)*(1-bank);
- const woodland=z<750&&z>-1900?forestBiome(x,z,y,s,riverX(z),w).density:0;
- const forest=Math.max(baseForest,woodland*.88*(1-cliff)*(1-bank));
+ const regional=z>=750||z<-1906.5||Math.abs(x)>1856.5;
+ const woodland=regional?regionalForestBiome(x,z,y,s,riverX(z),w,roadX(z)).density:z<750&&z>-1900?forestBiome(x,z,y,s,riverX(z),w).density:0;
+ const forest=regional?woodland*.98*(1-cliff)*(1-bank):Math.max(baseForest,woodland*.88*(1-cliff)*(1-bank));
  const soil=(.28+.42*smooth(-.4,.45,noise(x*3,z*3)))*(1-forest)*(1-cliff)*(1-bank);
  return [soil,forest,bank,cliff];
 }

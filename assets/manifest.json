@@ -1419,5 +1419,11 @@
     "assets": "Prepared Granite Cliff Face LOD2 (1998 triangles) and Mountainside (57999), approved CC0, existing scree/outcrop/boulders and ridge unchanged",
     "method": "dequantize normalized integer GLB attributes before world transform; map actual rock geometry and UVs to northern escarpment front, embed backs, preserve waterfall corridor, bounded batches; fallback uses corrected grounded meshes",
     "limitations": "Visual cladding on steep inaccessible face, not a new collision surface. Exact visual coverage and physical GPU cost not yet validated. Dimensions and arrangement are production interpretation."
+  },
+  "regionalForest": {
+    "status": "approved-tree-reuse-technical-integration-visual-QA-pending",
+    "sources": "Existing approved Norway spruce and young spruce; same baked far LOD as Carvahall; no new source assets",
+    "placement": "shared book-informed biome mask, 8m jittered candidate spacing, 256m streamed cells; quantitative density interpretive",
+    "limitations": "No new broadleaf models. Cottonwoods, rowan and elm representation require dedicated approval/verification. No browser FPS/visual QA in this session."
   }
 }

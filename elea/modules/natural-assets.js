@@ -1,3 +1,8 @@
+import {createRegionalForest} from "./regional-forest.js";
+import {regionalForestBiome} from "./forest-biome.js";
+import {REGION_BOUNDS,slopeAt as regionalSlopeAt} from "./topography.js";
+import {forestExclusion} from "./forest-layout.js";
+import {inTherinsfordReserve} from "./south-palancar.js";
 import {bakeForestImpostor} from "./forest-impostor.js";
 import {forestStatistics,FOREST_RANGE} from "./forest-layout.js";
 import {meadowSpots} from "./ground-cover.js";
@@ -335,7 +340,8 @@ export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt,
       status.forestInstances=spots.length;status.forestCells=forestField.cellCount+(youngField?.cellCount??0);status.forestLayout="zoned forest / continuous outer canopy";
       status.forestStatistics=forestStatistics(spots);
       status.forestFarLOD={adult:adultLOD.derived,young:youngLOD?.derived??null,adultRange:adultLOD.range,youngRange:youngLOD?.range??null,adultCoverage:adultLOD.coverage??null,youngCoverage:youngLOD?.coverage??null,adultFallback:adultLOD.reason??null,youngFallback:youngLOD?.reason??null};
-      ruralTrees=createRuralField(THREE,root,treeLevels,'tree',makeInstancedLodField);
+      ruralTrees=createRegionalForest(THREE,root,adultLOD,youngLOD,makeInstancedLodField,{bounds:REGION_BOUNDS,heightAt,slopeAt:regionalSlopeAt,excluded:(x,z)=>forestExclusion(x,z)||inTherinsfordReserve(x,z,riverX(z)),biome:(x,z,y,s)=>regionalForestBiome(x,z,y,s,riverX(z),riverHalfWidth(z),roadX(z))},isMobile?[0,38]:[15,43]);
+      status.regionalForestLayout='continuous canonical-zone interpretation / same approved adult-young spruce / streamed canopy';
       status.spruce = true;
     } catch (error) {
       console.warn("Carvahall: Norway Spruce não carregou.", error);
