@@ -1,3 +1,4 @@
+import { PALANCAR_BIRDS } from "./bird-population.js";
 import {commercialRoute} from "./modules/commercial-navigation.js";
 import { PALANCAR_ANIMALS, faunaWalkable } from "./fauna-population.js";
 import { PALANCAR_REGIONAL_HUMANS, PALANCAR_FAUNA_PLAN } from "./regional-population.js";
@@ -22,7 +23,7 @@ export const CARVAHALL_NPC_POPULATION = {
   visualStatus: "Ara-GLB-archetypes-integrated-pending-visual-QA",
   finalAssetsApproved: false,
   candidateModelsIntegrated: true,
-  settings: { visibleDistance: 165, simulationDistance: 112, maxActors: 12 + PALANCAR_REGIONAL_HUMANS.length + PALANCAR_ANIMALS.length },
+  settings: { visibleDistance: 165, simulationDistance: 112, maxActors: 12 + PALANCAR_REGIONAL_HUMANS.length + PALANCAR_ANIMALS.length + PALANCAR_BIRDS.length },
   actors: [
     {
       id: "horst", displayName: "Horst", identityType: "named", profession: "Ferreiro", visualKey: "workerMale",
@@ -109,8 +110,8 @@ export const CARVAHALL_NPC_POPULATION = {
       scale: 1.02, speed: 0.76,
       route: outdoor([[5,-48,6],[8,-31,6],[4,-18,5],[1.5,-34,6]])
     }
-    ,...PALANCAR_REGIONAL_HUMANS, ...PALANCAR_ANIMALS
+    ,...PALANCAR_REGIONAL_HUMANS, ...PALANCAR_ANIMALS, ...PALANCAR_BIRDS
   ],
   faunaWalkable,
-  pendingRegionalFauna: PALANCAR_FAUNA_PLAN.filter(g => !g.model)
+  pendingRegionalFauna: PALANCAR_FAUNA_PLAN.filter(g => !g.model && g.species !== "chicken")
 };
