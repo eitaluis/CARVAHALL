@@ -13,9 +13,9 @@ const groups=[
  {id:"south-songbirds",species:"songbird",count:6,anchor:[94,138],zone:"forest-edge"},
  {id:"valley-songbirds",species:"songbird",count:6,anchor:[145,1900],zone:"woodland"},
  {id:"farm-songbirds",species:"songbird",count:6,anchor:[hx+85,hz+50],zone:"woodland"},
- {id:"spine-eagle-north",species:"eagle",count:1,anchor:[240,-1120],zone:"spine"},
+ {id:"spine-eagle-north",species:"eagle",count:1,anchor:[118,-1320],zone:"spine"},
  {id:"spine-eagle-east",species:"eagle",count:1,anchor:[340,-410],zone:"mountain"},
- {id:"spine-owl",species:"owl",count:1,anchor:[155,-1160],zone:"woodland"},
+ {id:"spine-owl",species:"owl",count:1,anchor:[74,-1100],zone:"woodland"},
  {id:"north-owl",species:"owl",count:1,anchor:[127,-240],zone:"woodland"},
  {id:"valley-owl",species:"owl",count:1,anchor:[143,8000],zone:"woodland"}
 ];
