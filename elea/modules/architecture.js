@@ -9,6 +9,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
   const materialsOwned = [];
   const colliders = [];
   const interactables = [];
+  const combatItems = [];
   const pointsOfInterest = [];
   const structures = [];
   // Reuse the exact approved bed/table assets at the existing furniture coordinates.
@@ -532,7 +533,16 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
     for (let i = 0; i < 6; i++) {
       const tool = cylinder("horst-hanging-tool-" + i, x + 3.2 + i * 0.19, 1.75 + (i % 2) * 0.18, z - 0.52, 0.045, 0.045, 0.85, materials.iron, 6);
       tool.rotation.z = (i - 2.5) * 0.09;
-      box("horst-tool-head-" + i, x + 3.2 + i * 0.19, 2.12 + (i % 2) * 0.18, z - 0.52, 0.32, 0.12, 0.14, materials.iron);
+      const head=box("horst-tool-head-" + i, x + 3.2 + i * 0.19, 2.12 + (i % 2) * 0.18, z - 0.52, 0.32, 0.12, 0.14, materials.iron);
+      if(i===2){
+        // Existing technical tool, exactly the same geometry and world transforms.
+        const item=new THREE.Group();item.name="horst-tool-test";
+        item.position.copy(tool.position);item.position.y-=.36;root.add(item);
+        root.updateMatrixWorld(true);item.attach(tool);item.attach(head);
+        combatItems.push({id:"horst-tool-test",label:"Ferramenta da forja (teste)",object3D:item,
+          visualStatus:"existing-technical-blockout",profile:{damage:22,reach:1.9,windup:.34,recovery:.95},
+          pickup:{distance:.85,minHeight:.9,maxHeight:1.65,contact:.733,duration:2},gripRotation:[0,Math.PI/2,0]});
+      }
     }
     const bellows = new THREE.Group();
     bellows.position.set(x - 3.65, 0.86 + groundAt(x - 3.65, z + 1.2), z + 1.2);
@@ -738,6 +748,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
   return {
     colliders,
     interactables,
+    combatItems,
     pointsOfInterest,
     structures,
     furnitureStatus:interiorProps?.status||{},

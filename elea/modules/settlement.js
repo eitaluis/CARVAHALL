@@ -44,6 +44,7 @@ export async function buildCarvahallBlockout(THREE, root, notify = () => {}, ren
   return {
     colliders: [...architecture.colliders,...garrow.colliders,...therinsford.colliders],
     interactables: [...architecture.interactables,...garrow.interactables,...therinsford.interactables],
+    combatItems:architecture.combatItems,
     getNpcActionObjects:()=>[...architecture.getNpcActionObjects(),...garrow.getNpcActionObjects()],
     testDestinations:[...farmTestDestinations(landscape.heightAt),...upperDestinations(),...southDestinations(roadX,riverX,landscape.heightAt),...therinsford.testDestinations],
     flightTestRoute:upperFlightRoute(),
