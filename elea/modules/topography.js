@@ -1,5 +1,6 @@
+import {therinsfordGrade} from "./therinsford-plan.js";
 import {spineWeight,registeredSpineHeight} from "./spine-relief.js";
-import {SOUTH,southernRoad,utgardRelief,bridgeDeck} from "./south-palancar.js";
+import {SOUTH,southernRoad,utgardRelief,bridgeDeck,roadGrade} from "./south-palancar.js";
 import {forestBiome,regionalForestBiome} from "./forest-biome.js";
 import {samplePreparedTerrain} from "./prepared-palancar.js";
 // Original production interpretation. North is -Z, units are metres.
@@ -85,7 +86,7 @@ export function analyticHeight(x,z){
  // Garrow house and barn foundation grading; original village unaffected.
  for(const [px,pz,hx,hz,py] of [[-27,16065.389976686884,11,6,7.4],[-27,16095.869976686883,9,7,5.2]]){const q=Math.max(Math.abs(x-px)-hx,Math.abs(z-pz)-hz);y=mix(y,py,1-smooth(0,7,q));}
  for(const [px,pz,hx,hz] of PADS){const q=Math.max(Math.abs(x-px)-hx,Math.abs(z-pz)-hz);y=mix(y,1.15*Math.sin(px*.038+pz*.018)+.72*Math.cos(pz*.042-px*.012),1-smooth(0,4,q));}
- return y;
+ return therinsfordGrade(x,z,y,roadX(z),riverX(z),w,roadGrade);
 }
 export function slopeAt(x,z){return Math.hypot((analyticHeight(x+1,z)-analyticHeight(x-1,z))*.5,(analyticHeight(x,z+1)-analyticHeight(x,z-1))*.5);}
 export function surfaceWeights(x,z){
@@ -107,7 +108,7 @@ export function gridAxis(lo,hi,localMin,localMax,extra=[]){
 // Shared grid: use exactly the same rows and a channel-aligned X coordinate.
 export const GRID_X=Object.freeze(gridAxis(-3600,3600,-140,140,[-100,-90,-82,-70,-66,-65,-64,-63,-62,-61,-60,-59,-58,-57,-56,-55,-54,-53,-52,-51,-50,-46,-40,-20,0]));
 const BASE_GRID_Z=Object.freeze([...gridAxis(-3600,3600,-160,160,[-2200,2200,FALLS.crestZ,FALLS.baseZ,...Array.from({length:75},(_,i)=>-850+i*3),...Array.from({length:581},(_,i)=>-2200+i*10)]),...Array.from({length:(SOUTH.end-3600)/20},(_,i)=>3620+i*20),...Array.from({length:61},(_,i)=>SOUTH.bridgeStart-30+i*2)]);
-export const GRID_Z=Object.freeze([...new Set([...BASE_GRID_Z,...Array.from({length:101},(_,i)=>16000+i*2)])].sort((a,b)=>a-b));
+export const GRID_Z=Object.freeze([...new Set([...BASE_GRID_Z,...Array.from({length:101},(_,i)=>16000+i*2),...Array.from({length:201},(_,i)=>26760+i*2)])].sort((a,b)=>a-b));
 export function roadSamples(){return [...new Set(BASE_GRID_Z.filter(z=>z>=-130&&z<=REGION_BOUNDS[3]))].sort((a,b)=>a-b);}
 // Along the actual horizontal road polyline; the house/driveway is not built yet.
 export function garrowRoadAnchor(){let distance=0,prev=0;for(const z of roadSamples()){if(z<=0)continue;const segment=Math.hypot(roadX(z)-roadX(prev),z-prev);if(distance+segment>=GARROW_DISTANCE_METERS){const f=(GARROW_DISTANCE_METERS-distance)/segment;return [mix(roadX(prev),roadX(z),f),mix(prev,z,f)];}distance+=segment;prev=z;}throw Error('Garrow anchor outside regional terrain');}

@@ -20,13 +20,14 @@ export function regionalForestSpots(ix,iz,env){
 // Only nearby cells allocate full model LODs. Distant cells use the same placements
 // in the approved baked impostor (or lowest mesh when baking is unavailable).
 export function createRegionalForest(T,root,adult,young,makeField,env,distances){
- const cells=new Map(),range=adult.range,near=190;let elapsed=1,previous="",pending=0,disposed=false;
+ const cells=new Map(),range=adult.range,near=190;let elapsed=1,previous="",pending=0,disposed=false,cached={cells:0,fullCells:0,placements:0,visibleMeshInstances:0,pending:0,range,spacing:REGIONAL_SPACING,zones:{}};
  const cellDistance=(ix,iz,p)=>Math.hypot(Math.max(ix*REGIONAL_CELL-p.x,p.x-(ix+1)*REGIONAL_CELL,0),Math.max(iz*REGIONAL_CELL-p.z,p.z-(iz+1)*REGIONAL_CELL,0));
  function drop(c){for(const f of c.fields)for(const m of f.meshes){root.remove(m);m.dispose?.();}c.fields=[];}
  function build(c,full){drop(c);c.full=full;
   const group=(lod,spots)=>{if(!spots.length)return;const levels=full?lod.levels:[lod.levels.at(-1)];c.fields.push(makeField(T,root,levels,spots,distances,range,full,true,full?lod.cuts:null));};
-  const adults=c.spots.filter(p=>!p.young||!young).map(p=>p.young?{...p,scale:p.scale*.38}:p);
-  group(adult,adults);if(young)group(young,c.spots.filter(p=>p.young));
+  const useYoung=young&&(full||young.derived||!adult.derived);
+  const adults=c.spots.filter(p=>!p.young||!useYoung).map(p=>p.young?{...p,scale:p.scale*.38}:p);
+  group(adult,adults);if(useYoung)group(young,c.spots.filter(p=>p.young));
  }
  return {update(camera,dt=0){if(disposed||!camera)return;elapsed+=dt;if(elapsed<.20)return;elapsed=0;
   const p=camera.getWorldPosition(new T.Vector3());root.worldToLocal(p);
@@ -38,10 +39,11 @@ export function createRegionalForest(T,root,adult,young,makeField,env,distances)
   for(let j=-span;j<=span;j++)for(let i=-span;i<=span;i++){const ix=cx+i,iz=cz+j,d=cellDistance(ix,iz,p),k=ix+":"+iz;if(d<=range+96)desired.push({ix,iz,k,d});}
   desired.sort((a,b)=>a.d-b.d);
   let budget=10;pending=0;
-  for(const q of desired){let c=cells.get(q.k);const full=q.d<=near;
-   if(!c){if(budget<=0){pending++;continue;}budget--;c={ix:q.ix,iz:q.iz,spots:regionalForestSpots(q.ix,q.iz,env),fields:[],full};cells.set(q.k,c);if(c.spots.length)build(c,full);}
+  for(const q of desired){let c=cells.get(q.k);const full=q.d<=(c?.full?250:near);
+   if(!c){if(budget<=0){pending++;continue;}budget--;c={ix:q.ix,iz:q.iz,spots:regionalForestSpots(q.ix,q.iz,env),fields:[],full,zones:{}};for(const spot of c.spots)c.zones[spot.zone]=(c.zones[spot.zone]||0)+1;cells.set(q.k,c);if(c.spots.length)build(c,full);}
    else if(c.spots.length&&c.full!==full&&budget>0){budget--;build(c,full);}
   }
   for(const c of cells.values())for(const f of c.fields)f.update(camera,.25);
- },dispose(){disposed=true;for(const c of cells.values())drop(c);cells.clear();},snapshot(){const zones={};let placements=0,visibleInstances=0,fullCells=0;for(const c of cells.values()){placements+=c.spots.length;if(c.full&&c.spots.length)fullCells++;for(const p of c.spots)zones[p.zone]=(zones[p.zone]||0)+1;for(const f of c.fields)visibleInstances+=f.meshes.reduce((a,v)=>a+v.count,0);}return {cells:cells.size,fullCells,placements,visibleMeshInstances:visibleInstances,pending,range,spacing:REGIONAL_SPACING,zones};}};
+  const zones={};let placements=0,visibleInstances=0,fullCells=0;for(const c of cells.values()){placements+=c.spots.length;if(c.full&&c.spots.length)fullCells++;for(const [zone,num] of Object.entries(c.zones))zones[zone]=(zones[zone]||0)+num;for(const f of c.fields)visibleInstances+=f.meshes.reduce((a,v)=>a+v.count,0);}cached={cells:cells.size,fullCells,placements,visibleMeshInstances:visibleInstances,pending,range,spacing:REGIONAL_SPACING,zones};
+ },dispose(){disposed=true;for(const c of cells.values())drop(c);cells.clear();cached={cells:0,fullCells:0,placements:0,visibleMeshInstances:0,pending:0,range,spacing:REGIONAL_SPACING,zones:{}};},snapshot(){return cached;}};
 }
