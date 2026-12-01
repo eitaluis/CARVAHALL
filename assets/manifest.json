@@ -989,5 +989,46 @@
     "water": "nonperiodic flow noise, detached transparent spray curtain, no change to river height or route",
     "newAssets": false,
     "limitations": "No remote binary verification or visual QA in execution environment."
+  },
+  "garrowFarm": {
+    "status": "integrated-awaiting-visual-QA",
+    "source": "original procedural geometry, approved 9x7m house and 10x8m barn",
+    "materials": [
+      {
+        "id": "white_plaster_rough_01",
+        "source": "https://polyhaven.com/a/white_plaster_rough_01",
+        "license": "CC0",
+        "runtime": "official API; lazy 1K/2K diffuse/normal/roughness; metrics in runtime diagnostics; downloads unverified"
+      },
+      {
+        "id": "wood_planks_grey",
+        "source": "https://polyhaven.com/a/wood_planks_grey",
+        "license": "CC0",
+        "runtime": "official API; lazy 1K/2K diffuse/normal/roughness; metrics in runtime diagnostics; downloads unverified"
+      },
+      {
+        "id": "red_brick",
+        "source": "https://polyhaven.com/a/red_brick",
+        "license": "CC0",
+        "runtime": "official API; lazy 1K/2K diffuse/normal/roughness; metrics in runtime diagnostics; downloads unverified"
+      },
+      {
+        "id": "wood_floor_worn",
+        "source": "https://polyhaven.com/a/wood_floor_worn",
+        "license": "CC0",
+        "runtime": "official API; lazy 1K/2K diffuse/normal/roughness; metrics in runtime diagnostics; downloads unverified"
+      }
+    ],
+    "elm": {
+      "source": "https://vinish.dev/free-3d-models/broadleaf-trees",
+      "url": "https://vinish-models.pages.dev/broadleaf-trees/elm-tree.glb",
+      "author": "vinish.dev",
+      "license": "CC BY 4.0",
+      "modification": "recoloured foliage, scaled",
+      "trianglesReported": 13180,
+      "bytesReported": "708 KB",
+      "instances": 4,
+      "status": "runtime loader configured; binary/CORS unverified"
+    }
   }
 }

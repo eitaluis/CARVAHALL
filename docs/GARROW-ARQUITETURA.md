@@ -12,3 +12,7 @@ Candidatos, não baixados:
 Licença Poly Haven: https://polyhaven.com/license. Planejar mapas 1K mobile/2K desktop e medir payload real. Nenhum download ou integração de asset novo antes da aprovação.
 
 Implementação técnica: garrow-preview.js, ativação explícita por ?garrowBlockout=1, linhas de volumes temporários próximas ao jogador, sem colisão ou alteração do jogo normal. Casa 9×7 m, celeiro 10×8 m, varanda 1,8 m de profundidade, poço apenas reserva; posições/dimensões não canônicas. Teste de 73 condições numéricas de altura, margem do rio, distância do celeiro e parsing JS. Sem QA WebGL. Não considerar a fazenda construída; arte, interiores, pisos/colisores, cultivos, olmos, fauna e NPCs pendentes.
+
+
+## Implementação aprovada
+Casa, varanda fechada, celeiro, poço, caminho, mobiliário inicial e portas de abertura única integrados em `garrow-farm.js`. Arquitetura procedural original conforme aprovação; dimensões interpretativas. Pisos e terreno nivelados. Texturas Poly Haven autorizadas solicitadas sob demanda via API oficial (1K/2K); fallback sem mapa; CORS/peso real não verificados. Elm Tree by vinish.dev, CC BY 4.0 — recoloured; quatro instâncias, download e LOD pendentes de QA. Interior inicial, poço estático, sem novos NPCs/animais. Atalhos técnicos declarados pela localidade. 739 verificações de fundações, pontos e distância entre edificações, parsing JS. WebGL pendente.

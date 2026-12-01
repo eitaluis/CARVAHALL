@@ -14,7 +14,7 @@ export async function createEleaScene(context) {
 
   return {
     id: "carvahall",
-    version: "0.6.1-palancar-slate-cinematic",
+    version: "0.7.0-garrow-farm",
     environmentProfile: {...CARVAHALL_AUTUMN,hdrFile:local.skyFile},
     root,
     colliders: local.colliders,
@@ -22,6 +22,7 @@ export async function createEleaScene(context) {
     walkableSurfaces: local.walkableSurfaces,
     pointsOfInterest: local.pointsOfInterest,
     portals: [],
+    testDestinations:local.testDestinations,
     spawnPoints: [{ id: "south-village-entry", position: [0, local.heightAt(0, 60), 60], yaw: Math.PI }],
     heightAt: local.heightAt,
     regionBounds: local.walkableSurfaces[0].bounds,
