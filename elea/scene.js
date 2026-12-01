@@ -19,6 +19,7 @@ export async function createEleaScene(context) {
     root,
     colliders: local.colliders,
     interactables: local.interactables,
+    combatItems:local.combatItems,
     walkableSurfaces: local.walkableSurfaces,
     pointsOfInterest: local.pointsOfInterest,
     portals: [],

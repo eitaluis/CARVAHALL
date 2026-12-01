@@ -5,6 +5,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
   const materialsOwned = [];
   const colliders = [];
   const interactables = [];
+  const combatItems = [];
   const pointsOfInterest = [];
   const structures = [];
   const smokeSystems = [];
@@ -482,7 +483,15 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
     for (let i = 0; i < 6; i++) {
       const tool = cylinder("horst-hanging-tool-" + i, x + 3.2 + i * 0.19, 1.75 + (i % 2) * 0.18, z - 0.52, 0.045, 0.045, 0.85, materials.iron, 6);
       tool.rotation.z = (i - 2.5) * 0.09;
-      box("horst-tool-head-" + i, x + 3.2 + i * 0.19, 2.12 + (i % 2) * 0.18, z - 0.52, 0.32, 0.12, 0.14, materials.iron);
+      const head=box("horst-tool-head-" + i, x + 3.2 + i * 0.19, 2.12 + (i % 2) * 0.18, z - 0.52, 0.32, 0.12, 0.14, materials.iron);
+      if(i===2){
+        // Existing current-scene primitive tool, unchanged in appearance; test-only equipment.
+        const prop=new THREE.Group();prop.name="horst-tool-test";prop.position.copy(tool.position);prop.position.y-=.36;root.add(prop);
+        root.updateMatrixWorld(true);prop.attach(tool);prop.attach(head);
+        combatItems.push({id:"horst-tool-test",label:"Ferramenta de forja (teste)",object3D:prop,
+          profile:{damage:22,reach:1.9,windup:.34,recovery:.95},pickup:{distance:.85,minHeight:.9,maxHeight:1.65,contact:.733,duration:2},
+          visualStatus:"technical-existing-blockout-not-final",gripRotation:[0,0,0]});
+      }
     }
     const bellows = new THREE.Group();
     bellows.position.set(x - 3.65, 0.86 + groundAt(x - 3.65, z + 1.2), z + 1.2);
@@ -676,6 +685,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
   return {
     colliders,
     interactables,
+    combatItems,
     pointsOfInterest,
     structures,
     interiorZones: structures.map(b => ({id:b.id,kind:b.kind,bounds:[b.x-b.width/2,b.z-b.depth/2,b.x+b.width/2,b.z+b.depth/2],floorY:groundAt(b.x,b.z),ceilingY:groundAt(b.x,b.z)+2.65,wallInset:.28,cameraBlockers:colliders.filter(c=>(c.id.startsWith(b.id+'-')||b.id==='sloan-butchery'&&c.id.startsWith('sloan-backroom-'))&&c.id.includes('partition')),profile:b.kind==='home'?b.id:b.kind,detailStatus:'existing-props-not-final'})),

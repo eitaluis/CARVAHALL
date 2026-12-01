@@ -3,7 +3,7 @@ import { roadX, riverX, riverHalfWidth, slopeAt } from "./modules/topography.js"
 
 // Production routes, not canonical positions. All actors use the shared ELEA runtime.
 // Reuse existing human candidates for testing; no new named-character art is implied.
-const node = ([x,z,dwell=8,mode="idle"]) => ({position:[x,0,z],dwell,mode,terrain:true});
+const node = ([x,z,dwell=8,mode="idle",activity]) => ({position:[x,0,z],dwell,mode,terrain:true,...(activity?{activity}:{})});
 const actor = (id,displayName,profession,zone,points,extra={}) => ({
   id,displayName,profession,zone,identityType:"anonymous",visualKey:"workerMale",
   canonStatus:"ambientação interpretativa",speed:0.72,scale:1,
@@ -23,7 +23,7 @@ const farmActors=[
     [hx+11,hz+5,18],[hx+11,hz+14,8],[hx+13,hz+14,22],[hx+13,hz+5,8]
   ],{identityType:"named",canonStatus:"identidade e agricultura canônicas; rota inferida",evidence:"Eragon, Palancar Valley; trabalho e cuidados com a fazenda.",visualStatus:"temporary-existing-human-archetype",speed:0.58}),
   actor("roran","Roran","Agricultor · fazenda de Garrow","garrow",[
-    [f.maxX-6,f.minZ+12,22],[f.maxX-6,f.minZ+36,12],[f.maxX-14,f.minZ+36,20],[f.maxX-14,f.minZ+12,8]
+    [f.maxX-6,f.minZ+12,22,"work","work-harvest"],[f.maxX-6,f.minZ+36,12],[f.maxX-14,f.minZ+36,20,"work","work-harvest"],[f.maxX-14,f.minZ+12,8]
   ],{identityType:"named",canonStatus:"identidade e agricultura canônicas; rota inferida",evidence:"Eragon, Palancar Valley; antes de A Miller-to-Be.",visualStatus:"temporary-existing-human-archetype",speed:0.78,scale:0.98})
 ];
 const fieldActors=[];
@@ -31,7 +31,7 @@ for(const k of [4,20]){
   const z=380+k*380, x=65+20*Math.sin(k*2.1);
   for(let j=0;j<2;j++){
     const offset=j===0?-9:9;
-    const pts=[[x+offset,z-12,25],[x+offset,z+12,14],[x+offset+4,z+12,18],[x+offset+4,z-12,12]];
+    const pts=[[x+offset,z-12,25,"work","work-harvest"],[x+offset,z+12,14],[x+offset+4,z+12,18,"work","work-harvest"],[x+offset+4,z-12,12]];
     if(pts.every(p=>fieldMask(p[0],p[1]))&&routeSafe(pts)){
       fieldActors.push(actor("palancar-field-"+k+"-"+j,"Agricultor"+(j?"a":""),"Trabalhador rural","fields",pts,{visualKey:j?"adultFemale":"workerMale",evidence:"Eragon, Palancar Valley; Eldest, Roran: agricultura no vale. Identidade e local de trabalho inferidos.",speed:0.56+j*.04}));
     }
