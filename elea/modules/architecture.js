@@ -1,3 +1,4 @@
+import {INTERIOR_PREVIEW,homePreview,splitWall,previewLightSources} from "./interior-preview.js";
 import {TAVERN_STORAGE,FORGE_TOOLS,homeStorage,footprint} from "./approved-interior-layout.js";
 import {COMMERCIAL} from "./commercial-navigation.js";
 import {createInteriorProps} from "./garrow-props.js";
@@ -86,7 +87,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
     group.position.set(x, y + (parent === root ? groundAt(x, z) : 0), z);
     group.rotation.y = rotationY;
     parent.add(group);
-    box(id + "-dark-glass", 0, 0, 0, 0.92, 0.76, 0.08, materials.glass, group);
+    if(!INTERIOR_PREVIEW)box(id + "-dark-glass", 0, 0, 0, 0.92, 0.76, 0.08, materials.glass, group);
     box(id + "-frame-top", 0, 0.43, 0, 1.12, 0.12, 0.18, materials.darkWood, group);
     box(id + "-frame-bottom", 0, -0.43, 0, 1.12, 0.12, 0.18, materials.darkWood, group);
     box(id + "-frame-left", -0.5, 0, 0, 0.12, 0.82, 0.18, materials.darkWood, group);
@@ -213,7 +214,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
     };
   }
 
-  function addChair(id, x, z, yaw = 0) {
+  function addChair(id, x, z, yaw = 0, previewApproach = null) {
     const group = new THREE.Group();
     group.name = id;
     group.position.set(x, groundAt(x, z), z);
@@ -225,7 +226,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
       box(id + "-leg", dx, 0.24, dz, 0.11, 0.48, 0.11, materials.darkWood, group);
     }
     if(id.startsWith("carvahall-home-"))addBoxCollider(id+"-furniture",x,z,.76,.72);
-    const approach=id.startsWith("seven-sheaves-")?-.90:.76;
+    const approach=previewApproach??(id.startsWith("seven-sheaves-")?-.90:.76);
     const anchor = new THREE.Object3D();
     anchor.position.set(x + Math.sin(yaw) * approach,
       groundAt(x + Math.sin(yaw) * approach, z + Math.cos(yaw) * approach),
@@ -247,7 +248,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
     return group;
   }
 
-  function addBed(id, x, z, yaw = 0) {
+  function addBed(id, x, z, yaw = 0, approachSide = -1) {
     const group = new THREE.Group();
     group.name = id;
     group.position.set(x, groundAt(x, z), z);
@@ -269,7 +270,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
       label: "Deitar",
       shortLabel: "DEITAR",
       prompt: "Deitar na cama · E",
-      position: groundPoint(x-1.20,z),
+      position: groundPoint(x+approachSide*1.20,z),
       posePosition:[x,groundAt(x,z)+.65,z],
       yaw,
       maxDistance: 1.45
@@ -417,10 +418,15 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
     // Horizontal logs, with a real opening at the entrance rather than a door painted on a box.
     for (let course = 0; course < courses; course++) {
       const y = 0.36 + course * 0.325;
-      log(x, y, backZ, width + 0.62, "x", course % 3);
+      const windowCourse=INTERIOR_PREVIEW&&course>=3&&course<=5;
+      const cutLogs=(lo,hi,zz,holes)=>{for(const [l,r] of splitWall(lo,hi,holes))log((l+r)/2,y,zz,r-l,"x",course%3);};
+      const backHoles=[-.3,.3].map(k=>[x+width*k-.46,x+width*k+.46]);
+      const frontHoles=[-.29,.29].map(k=>[x+width*k-.46,x+width*k+.46]);
+      if(windowCourse)cutLogs(x-width/2-.31,x+width/2+.31,backZ,backHoles);else log(x, y, backZ, width + 0.62, "x", course % 3);
       log(leftX, y, z, depth + 0.48, "z", course % 3);
       log(rightX, y, z, depth + 0.48, "z", course % 3);
-      if (y > 2.12) {
+      if(windowCourse){cutLogs(x-width/2-.31,x+width/2+.31,frontZ,[...frontHoles,[x-doorWidth/2,x+doorWidth/2]]);}
+      else if (y > 2.12) {
         log(x, y, frontZ, width + 0.62, "x", course % 3);
       } else {
         log(frontLeftCenter, y, frontZ, frontSide + 0.24, "x", course % 3);
@@ -462,6 +468,22 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
     pointsOfInterest.push({ id, name: label, category: kind, position: [x, groundAt(x, z + depth / 2 + 2.6), z + depth / 2 + 2.6] });
 
     if (interior && kind === "home") {
+      const candidate=INTERIOR_PREVIEW?homePreview(id,width,depth):null;
+      if(candidate){
+        const t=candidate.table,c=candidate.chair,b=candidate.bed,s=candidate.chest,h=candidate.hearth;
+        addTable(id+"-table",x+t[0],z+t[1],t[2],t[3]);
+        addChair(id+"-chair",x+c[0],z+c[1],c[2],.90);
+        addBed(id+"-bed",x+b[0],z+b[1],Math.PI,1);
+        box(id+"-hearth",x+h[0],.54,z+h[1],1.05,1,.82,materials.stone);
+        box(id+"-hearth-opening",x+h[0],.44,z+h[1]+.42,.56,.58,.08,materials.stoneDark);
+        box(id+"-shelf",x+s[0],1.56,z+s[1],1.22,.12,.32,materials.darkWood);
+        box(id+"-chest",x+s[0],.38,z+s[1],1.05,.72,.68,materials.wood);
+        addBoxCollider(id+"-chest-furniture",x+s[0],z+s[1],1.05,.68);
+        addBoxCollider(id+"-hearth-furniture",x+h[0],z+h[1],1.05,.82);
+        homeStorage(id,width,depth).forEach((p,i)=>addApprovedProp(id+"-approved-"+i,x,z,p.solid?p:{...p,x:s[0],z:s[1]}));
+        interactables.push({id:id+"-hearth-inspect",action:"inspect",label:"Examinar lareira",shortLabel:"LAREIRA",prompt:"Examinar a lareira · E",position:groundPoint(x+h[0],z+h[1]+.90),maxDistance:1.8,onInteract(){notify("Lareira doméstica — prévia técnica de planta.");return true;}});
+        building.previewPlan=candidate;
+      }else{
       addTable(id + "-table", x - width * 0.18, z - depth * 0.08, 1.35, 0.9);
       addChair(id + "-chair", x + width * 0.22, z + depth * 0.08, Math.PI);
       addBed(id + "-bed", x + width * 0.22, z - depth * 0.28, Math.PI);
@@ -477,6 +499,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
         prompt: "Examinar a lareira · E", position: groundPoint(x - width * 0.29, z - depth * 0.29 + .90),
         maxDistance: 1.8, onInteract() { notify("Lareira doméstica e espaço de cozinha — composição interpretativa para uma casa rural de Carvahall."); return true; }
       });
+      }
     }
 
     if (porch) {
@@ -717,7 +740,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
     pointsOfInterest,
     structures,
     furnitureStatus:interiorProps?.status||{},
-    interiorZones: structures.map(b => ({id:b.id,kind:b.kind,bounds:[b.x-b.width/2,b.z-b.depth/2,b.x+b.width/2,b.z+b.depth/2],floorY:groundAt(b.x,b.z),ceilingY:groundAt(b.x,b.z)+2.65,wallInset:.28,cameraBlockers:colliders.filter(c=>(c.id.startsWith(b.id+'-')||b.id==='sloan-butchery'&&c.id.startsWith('sloan-backroom-'))&&c.id.includes('partition')),profile:b.kind==='home'?b.id:b.kind,detailStatus:b.kind==='home'?'approved-props-varied-final-layout-pending':'approved-props-and-existing-layout-visual-QA-pending'})),
+    interiorZones: structures.map(b => ({id:b.id,kind:b.kind,bounds:[b.x-b.width/2,b.z-b.depth/2,b.x+b.width/2,b.z+b.depth/2],floorY:groundAt(b.x,b.z),ceilingY:groundAt(b.x,b.z)+2.65,wallInset:.28,cameraBlockers:colliders.filter(c=>(c.id.startsWith(b.id+'-')||b.id==='sloan-butchery'&&c.id.startsWith('sloan-backroom-'))&&c.id.includes('partition')),profile:b.kind==='home'?b.id:b.kind,previewLights:INTERIOR_PREVIEW?previewLightSources(b.kind,b.x,b.z,b.width,b.depth,groundAt(b.x,b.z),b.previewPlan?.hearth):[],previewPlan:b.previewPlan||null,detailStatus:b.kind==='home'?'approved-props-varied-final-layout-pending':'approved-props-and-existing-layout-visual-QA-pending'})),
     update: decorUpdate.update,
     dispose: decorUpdate.dispose
   };
