@@ -549,11 +549,19 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
     root.add(bellows);
     box("horst-bellows-body", 0, 0, 0, 1.15, 0.52, 0.72, materials.plank, bellows);
     const handle = box("horst-bellows-handle", 0.12, 0.58, 0.36, 0.16, 0.92, 0.16, materials.darkWood, bellows);
-    let pumpTimer = 0;
+    let pumpTimer = 0, npcOwner = null;
+    const station = Object.freeze({
+      id:"horst-bellows-work",kind:"station",object:handle,
+      // Existing handle, world-space grip at upper half of its shaft.
+      grip:[0,.22,0],
+      claim(owner){if(pumpTimer>0||npcOwner&&npcOwner!==owner)return false;npcOwner=owner;return true;},
+      stroke(owner,value){if(npcOwner!==owner)return false;handle.rotation.x=Math.max(-.36,Math.min(.36,value));return true;},
+      release(owner){if(npcOwner===owner){npcOwner=null;handle.rotation.x=0;}}
+    });
     interactables.push({
       id: "horst-forge-pump", action: "use", label: "Bombear fole", shortLabel: "FOLE",
       prompt: "Bombear o fole · E", position: groundPoint(x - 3.65, z + 2.23), maxDistance: 2.4,
-      onInteract() { pumpTimer = 1.8; notify("O fole alimenta o braseiro com ar. A animação final de ofício será refinada depois."); return true; }
+      onInteract() { if(npcOwner)return false; pumpTimer = 1.8; notify("O fole alimenta o braseiro com ar. A animação final de ofício será refinada depois."); return true; }
     });
     interactables.push({
       id: "horst-anvil-inspect", action: "inspect", label: "Examinar bigorna", shortLabel: "BIGORNA",
@@ -561,7 +569,9 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
       onInteract() { notify("Bigorna, ferramentas suspensas e recipiente de salmoura: objetos descritos na forja de Horst em Eragon."); return true; }
     });
     return {
+      station,
       update(dt) {
+        if(npcOwner)return;
         pumpTimer = Math.max(0, pumpTimer - dt);
         const phase = pumpTimer > 0 ? pumpTimer / 1.8 : 0;
         handle.rotation.x = pumpTimer > 0 ? Math.sin((1 - phase) * Math.PI * 8) * 0.36 : handle.rotation.x * 0.82;
@@ -752,7 +762,7 @@ export function buildCarvahallArchitecture(THREE, root, materials, notify, heigh
     pointsOfInterest,
     structures,
     furnitureStatus:interiorProps?.status||{},
-    getNpcActionObjects:()=>interiorProps?.getNpcActionObjects()||[],
+    getNpcActionObjects:()=>[...(interiorProps?.getNpcActionObjects()||[]),forgeActions.station],
     interiorZones: structures.map(b => ({id:b.id,kind:b.kind,bounds:[b.x-b.width/2,b.z-b.depth/2,b.x+b.width/2,b.z+b.depth/2],floorY:groundAt(b.x,b.z),ceilingY:groundAt(b.x,b.z)+2.65,wallInset:.28,cameraBlockers:colliders.filter(c=>(c.id.startsWith(b.id+'-')||b.id==='sloan-butchery'&&c.id.startsWith('sloan-backroom-'))&&c.id.includes('partition')),profile:b.kind==='home'?b.id:b.kind,previewLights:INTERIOR_PREVIEW?previewLightSources(b.kind,b.x,b.z,b.width,b.depth,groundAt(b.x,b.z),b.previewPlan?.hearth):[],previewPlan:b.previewPlan||null,detailStatus:b.kind==='home'?'approved-props-varied-final-layout-pending':'approved-props-and-existing-layout-visual-QA-pending'})),
     update: decorUpdate.update,
     dispose: decorUpdate.dispose
