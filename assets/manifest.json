@@ -1518,7 +1518,10 @@
       "Eragon: A Name of Power",
       "Eragon: Therinsford"
     ],
-    "qa": "numeric geometry, mock construction and routes only; WebGL pending"
+    "qa": "numeric geometry, mock construction and routes only; WebGL pending",
+    "approvedProps": "14 beds, 14 tables, 14 dressers, 2 sacks, 1 hammer; existing prepared GLBs, lazy load",
+    "horsePreview": "3 generic existing horse slots; no definitive named coats",
+    "bridge": "temporary rail/support structure"
   },
   "igualdaWaterRefinement": {
     "status": "integrated-pending-webgl-and-visual-QA",

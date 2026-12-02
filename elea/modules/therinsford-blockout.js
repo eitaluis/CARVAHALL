@@ -1,3 +1,4 @@
+import {createInteriorProps} from "./garrow-props.js";
 // Technical blockout only. No final assets. All new dimensions and NPC counts are inferred.
 import {therinsfordPlan} from "./therinsford-plan.js";
 export function therinsfordBuildings(roadX){
@@ -52,9 +53,10 @@ export function therinsfordRoutes(roadX){
  }
  return actors;
 }
-export function buildTherinsford(T,root,M,ground,roadX,notify=()=>{}){
+export function buildTherinsford(T,root,M,ground,roadX,notify=()=>{},renderer=null){
  const group=new T.Group();group.name="TEMPORARY Therinsford architectural blockout";root.add(group);group.visible=false;
- const geometries=new Set(),buildings=therinsfordBuildings(roadX),colliders=[],interactables=[],interiorZones=[],doors=[],floors=[];
+ const geometries=new Set(),buildings=therinsfordBuildings(roadX),colliders=[],interactables=[],interiorZones=[],doors=[],floors=[],placements={};
+ function place(key,point,fallback=null){const p=placements[key]||(placements[key]={points:[],fallback:[],...(key==="bed"?{longAxis:"z"}:{})});p.points.push(point);if(fallback)p.fallback.push(fallback);}
  function mesh(parent,g,mat,x,y,z){geometries.add(g);const o=new T.Mesh(g,mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
  function box(parent,x,y,z,w,h,d,mat){return mesh(parent,new T.BoxGeometry(w,h,d),mat,x,y,z);}
  function baseFor(b){let top=-Infinity;for(let x=-b.w/2;x<=b.w/2+.001;x+=.5)for(let z=-b.d/2;z<=b.d/2+.001;z+=.5)top=Math.max(top,ground(b.x+x,b.z+z));return top+.015;}
@@ -76,7 +78,15 @@ export function buildTherinsford(T,root,M,ground,roadX,notify=()=>{}){
   for(const k of [-1,1]){
    const g=new T.BufferGeometry(),xx=x+k*w/2;g.setAttribute("position",new T.Float32BufferAttribute([xx,y+h,z-d/2,xx,y+h,z+d/2,xx,y+h+rise,z,xx,y+h,z+d/2,xx,y+h,z-d/2,xx,y+h+rise,z],3));g.setAttribute("uv",new T.Float32BufferAttribute([0,0,1,0,.5,1,1,0,0,0,.5,1],2));g.computeVertexNormals();mesh(p,g,wall,0,0,0);
   }
-  for(const f of b.furniture){if(f.id==="millstone")mesh(p,new T.CylinderGeometry(f.w/2,f.w/2,f.h,20),M.stone,x+f.a,y+f.h/2,z+f.b);else box(p,x+f.a,y+f.h/2,z+f.b,f.w,f.h,f.d,M[f.mat]||M.wood);}
+  for(const f of b.furniture){
+ const xx=x+f.a,zz=z+f.b;
+ if(f.id==="millstone"){mesh(p,new T.CylinderGeometry(f.w/2,f.w/2,f.h,20),M.stone,xx,y+f.h/2,zz);continue;}
+ const fallback=box(p,xx,y+f.h/2,zz,f.w,f.h,f.d,M[f.mat]||M.wood);
+ const key=b.kind==="home"?({bed:"bed",table:"table",storage:"dresser"}[f.id]):null;
+ if(key)place(key,{x:xx,y,z:zz,limits:[f.w,f.h,f.d],yaw:0},fallback);
+ if(b.kind==="mill"&&f.id==="grain-storage")for(const dx of [-.38,.38])place("sack",{x:xx+dx,y:y+f.h,z:zz,limits:[.50,.65,.55],yaw:0});
+ if(b.kind==="smith"&&f.id==="workbench")place("hammer",{x:xx,y:y+f.h,z:zz,limits:[.32,.16,.32],yaw:.5});
+ }
   if(b.kind==="home"){
    const pivot=new T.Group();pivot.position.set(x+side*w/2,y,z-door/2);p.add(pivot);box(pivot,0,dh/2,door/2,.14,dh,door,M.darkWood);
    const c={id:b.id+"-door-collider",minX:x+side*w/2-.10,maxX:x+side*w/2+.10,minZ:z-door/2,maxZ:z+door/2,active:true};colliders.push(c);
@@ -91,9 +101,18 @@ export function buildTherinsford(T,root,M,ground,roadX,notify=()=>{}){
  }
  const floorHeight=(x,z)=>{if(z<26760||z>27160)return ground(x,z);const f=floors.find(b=>Math.abs(x-b.x)<=b.w/2&&Math.abs(z-b.z)<=b.d/2);return f?Math.max(ground(x,z),f.y):ground(x,z);};
  const testDestinations=[["mill",19],["stable",20],["smith",21]].map(([id,key])=>{const b=buildings.find(v=>v.id==="therinsford-"+id),[x,z]=b.entry;return {key,id:b.id+"-entrance",label:b.label+" · entrada (blockout)",position:[x,floorHeight(x,z),z],yaw:b.side*Math.PI/2,technical:true};});
- const status={state:"technical-blockout",buildings:buildings.length,homes:buildings.filter(b=>b.kind==="home").length,finalAssets:0,visible:false};
+ const props=renderer?createInteriorProps(T,group,placements,renderer):null;
+ const status={state:"technical-blockout-with-approved-interior-reuse",buildings:buildings.length,homes:buildings.filter(b=>b.kind==="home").length,finalAssets:0,visible:false,approvedPropInstances:Object.values(placements).reduce((a,p)=>a+p.points.length,0),furniture:props?.status||{}};
  return {heightAt:floorHeight,colliders,interactables,interiorZones,testDestinations,status,
- update(dt,context){const pos=context.player?.root?.position;group.visible=!!pos&&Math.abs(pos.z-26960)<1200;status.visible=group.visible;for(const d of doors)if(!d.target.enabled){d.pivot.rotation.y=d.side*Math.min(Math.PI/2,Math.abs(d.pivot.rotation.y)+Math.max(0,dt)*2.8);if(Math.abs(d.pivot.rotation.y)>1.42)d.c.active=false;}},
- dispose(){root.remove(group);for(const g of geometries)g.dispose();group.clear();}
+ update(dt,context){const pos=context.player?.root?.position;group.visible=!!pos&&Math.abs(pos.z-26960)<1200;status.visible=group.visible;props?.update(!!pos&&Math.abs(pos.z-26960)<340&&Math.abs(pos.x-buildings[0].x)<300);for(const d of doors)if(!d.target.enabled){d.pivot.rotation.y=d.side*Math.min(Math.PI/2,Math.abs(d.pivot.rotation.y)+Math.max(0,dt)*2.8);if(Math.abs(d.pivot.rotation.y)>1.42)d.c.active=false;}},
+ dispose(){props?.dispose();root.remove(group);for(const g of geometries)g.dispose();group.clear();}
  };
+}
+
+// Generic horse previews, not final representations of the named horses or coats.
+export function haberthHorseCandidates(roadX){
+ const b=therinsfordBuildings(roadX).find(v=>v.kind==="stable");
+ return [[-5.4,-9.3],[-2.4,9.3],[.6,-9.3]].map(([dx,dz],i)=>{
+ const x=b.x+dx,z=b.z+dz,route=[[x,z],[x,z+.4],[x,z-.4]].map(([x,z])=>({position:[x,0,z],terrain:true,dwell:16+i*3,mode:"idle"}));
+ return {id:"haberth-horse-preview-"+(i+1),kind:"animal",species:"horse",visualKey:"animal:horse",displayName:"Cavalo de Haberth (prévia)",zone:"therinsford",wild:false,radius:.85,speed:.35,fleeSpeed:.35,scale:1,territory:{x,z,radius:.60},route,visualStatus:"generic-temporary-not-named-coat",evidence:"Eragon, Therinsford: Snowfire white stallion, light bay, roan. Earlier occupancy and coats require visual review."};});
 }

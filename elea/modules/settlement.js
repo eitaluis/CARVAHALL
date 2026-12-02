@@ -1,9 +1,10 @@
+import {buildBridgeStructure} from "./therinsford-bridge.js";
 import {buildTherinsford} from "./therinsford-blockout.js";
 import {fetchSpineRelief} from "./spine-relief.js";
 import {southDestinations} from "./south-palancar.js";
 import {upperDestinations,upperFlightRoute} from "./upper-spine.js";
 import {loadPolyHavenEnvironment} from "./polyhaven.js";
-import {REGION_BOUNDS,setPreparedTerrain,setSpineRelief,roadX,riverX} from "./topography.js";
+import {REGION_BOUNDS,setPreparedTerrain,setSpineRelief,roadX,riverX,heightAt as terrainHeightAt} from "./topography.js";
 import {fetchPreparedTerrain,PREPARED_BASE,PREPARED_SHA} from "./prepared-palancar.js";
 import {createGarrowFarm,farmTestDestinations} from "./garrow-farm.js";
 import { createCarvahallMaterials } from "./materials.js";
@@ -40,10 +41,11 @@ export async function buildCarvahallBlockout(THREE, root, notify = () => {}, ren
 
   const architecture = buildCarvahallArchitecture(THREE, root, materials, notify, landscape.heightAt,renderer);
   const garrow=createGarrowFarm(THREE,root,landscape.heightAt,renderer,notify);
-  const therinsford=buildTherinsford(THREE,root,materials,landscape.heightAt,roadX,notify);
+  const therinsford=buildTherinsford(THREE,root,materials,landscape.heightAt,roadX,notify,renderer);
+  const bridge=buildBridgeStructure(THREE,root,materials,roadX,landscape.heightAt,terrainHeightAt);
 
   return {
-    colliders: [...architecture.colliders,...garrow.colliders,...therinsford.colliders],
+    colliders: [...architecture.colliders,...garrow.colliders,...therinsford.colliders,...bridge.colliders],
     interactables: [...architecture.interactables,...garrow.interactables,...therinsford.interactables],
     combatItems:architecture.combatItems,
     getNpcActionObjects:()=>[...architecture.getNpcActionObjects(),...garrow.getNpcActionObjects()],
@@ -55,7 +57,7 @@ export async function buildCarvahallBlockout(THREE, root, notify = () => {}, ren
       { id: "palancar-valley-rolling-ground", type: "terrain", bounds: [...REGION_BOUNDS], heightAt: therinsford.heightAt }
     ],
     heightAt: therinsford.heightAt,
-    assetStatus: {spineRelief:{status:spine.status,sourceCommit:spine.sourceCommit,reason:spine.reason??null},preparedPackage:{sha:PREPARED_SHA,terrain:prepared.status,foam:foamStatus},...naturalAssets.status,polyHaven:poly.status,polyHavenFiles:poly.metrics,topography:landscape.stats,garrow:garrow.status,therinsford:therinsford.status,villageFurniture:architecture.furnitureStatus,get ruralVegetation(){return naturalAssets.status.ruralVegetation;},get regionalForest(){return naturalAssets.status.ruralVegetation?.trees;}},
+    assetStatus: {spineRelief:{status:spine.status,sourceCommit:spine.sourceCommit,reason:spine.reason??null},preparedPackage:{sha:PREPARED_SHA,terrain:prepared.status,foam:foamStatus},...naturalAssets.status,polyHaven:poly.status,polyHavenFiles:poly.metrics,topography:landscape.stats,garrow:garrow.status,therinsford:therinsford.status,therinsfordBridge:bridge.status,villageFurniture:architecture.furnitureStatus,get ruralVegetation(){return naturalAssets.status.ruralVegetation;},get regionalForest(){return naturalAssets.status.ruralVegetation?.trees;}},
     skyFile: poly.skyFile,
     update(dt, context = {}) {
       landscape.update(dt, context);
@@ -65,6 +67,7 @@ export async function buildCarvahallBlockout(THREE, root, notify = () => {}, ren
       naturalAssets.update(context.camera, dt);
     },
     dispose() {
+      bridge.dispose();
       therinsford.dispose();
       garrow.dispose();
       architecture.dispose();

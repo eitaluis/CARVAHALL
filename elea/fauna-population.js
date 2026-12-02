@@ -1,3 +1,4 @@
+import {haberthHorseCandidates} from "./modules/therinsford-blockout.js";
 import { FARM, fieldMask, ruralSpots } from "./modules/rural-layout.js";
 import { roadX, riverX, riverHalfWidth, slopeAt, REGION_BOUNDS, PADS } from "./modules/topography.js";
 import { forestSpots } from "./modules/forest-layout.js";
@@ -61,3 +62,5 @@ for(const g of groups)for(let i=0;i<g.count;i++){
     territory:{x:p[0],z:p[2],radius:g.species==="deer"?75:24},route,
     evidence:g.canonStatus||"population inferred from regional canon; production placement"});
 }
+
+PALANCAR_ANIMALS.push(...haberthHorseCandidates(roadX));
