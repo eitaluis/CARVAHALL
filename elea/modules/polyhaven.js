@@ -33,6 +33,6 @@ export async function loadPolyHavenEnvironment(T,root,renderer,quality,onProgres
   status[key]=channels.every(v=>v.status==="fulfilled")?"loaded-pbr":"loaded-albedo-partial-pbr";
  }}
  }catch(e){status[key]="fallback: "+String(e.message||e);console.warn("CARVAHALL Poly Haven",id,e);}}
- onProgress("PREPARANDO MATERIAIS POLY HAVEN",.84);await Promise.all(Object.entries(APPROVED_POLYHAVEN).map(([k,id])=>job(k,id)));
+ onProgress("PREPARANDO MATERIAIS POLY HAVEN",.84);const entries=Object.entries(APPROVED_POLYHAVEN);if(quality==='mobile'){for(const [k,id] of entries)await job(k,id);}else await Promise.all(entries.map(([k,id])=>job(k,id)));
  return {status,surfaceMaterials,skyFile,metrics,rocksLoaded:status.rocks==="loaded",dispose(){root.remove(...instances);geos.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());models.forEach(disposeModel);}};
 }

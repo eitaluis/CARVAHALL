@@ -69,7 +69,7 @@ export async function loadApprovedLandscape(T,root,loader,mobile){
  const status={},models=[],instances=[],geometries=[],placements=assetPlacements();
  let faceSurface=null;
  // Low LOD for large silhouettes on both profiles, higher only on small local assets.
- await Promise.all(Object.entries(APPROVED_MODELS).map(async ([key,entry])=>{
+ const loadOne=async ([key,entry])=>{
   if(spineReliefActive()&&["cliff","mountainside","peak","ridge"].includes(key)){status[key]={state:"retired-as-dominant-surface",reason:"real DTM now owns mountain geometry",instances:0};return;}
   let source=null,owned=[],batches=[];
   const url=modelUrl(entry,mobile?Math.max(1,entry.lod):entry.lod);
@@ -100,6 +100,7 @@ export async function loadApprovedLandscape(T,root,loader,mobile){
    root.add(...batches);instances.push(...batches);geometries.push(...owned);models.push(source);
    status[key]={...status[key],state:"loaded-runtime-validated-bounds",url,instances:spots.length,rejectedUnsupported:placements[key].length-spots.length,grounding:"actual GLB footprint and terrain sampler",trianglesPerModel:triangles,dimensions:size.toArray()};
   }catch(e){root.remove(...batches);batches.forEach(m=>m.dispose?.());owned.forEach(g=>g.dispose());if(source)releaseModel(source);status[key]={state:"not-loaded",url,reason:String(e.message||e)};console.warn("Approved landscape",key,e);}
- }));
+ };
+ const entries=Object.entries(APPROVED_MODELS);if(mobile){for(const entry of entries)await loadOne(entry);}else await Promise.all(entries.map(loadOne));
  return {status,dispose(){root.remove(...instances);instances.forEach(m=>m.dispose?.());geometries.forEach(g=>g.dispose());models.forEach(releaseModel);}};
 }

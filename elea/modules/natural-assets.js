@@ -284,15 +284,17 @@ export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt,
     ]);
     ktx2 = new KTX2Loader()
       .setTranscoderPath("https://unpkg.com/three@0.160.0/examples/jsm/libs/basis/")
+      .setWorkerLimit(isMobile?1:4)
       .detectSupport(renderer);
     const loader = new GLTFLoader()
       .setKTX2Loader(ktx2)
       .setMeshoptDecoder(MeshoptDecoder);
 
-    const [meadowResult, forestResult, roadResult] = await Promise.allSettled([
-      loadPbrMaterial(THREE, ktx2, ASSETS.meadow, 1, 1, resolution, maxAnisotropy),
-      loadPbrMaterial(THREE, ktx2, ASSETS.forest, 1, 1, resolution, maxAnisotropy),
-      loadPbrMaterial(THREE, ktx2, ASSETS.road, 1, 1, resolution, maxAnisotropy)
+    const settle=async jobs=>{if(!isMobile)return Promise.allSettled(jobs.map(job=>job()));const results=[];for(const job of jobs){try{results.push({status:"fulfilled",value:await job()});}catch(reason){results.push({status:"rejected",reason});}}return results;};
+    const [meadowResult, forestResult, roadResult] = await settle([
+      ()=>loadPbrMaterial(THREE, ktx2, ASSETS.meadow, 1, 1, resolution, maxAnisotropy),
+      ()=>loadPbrMaterial(THREE, ktx2, ASSETS.forest, 1, 1, resolution, maxAnisotropy),
+      ()=>loadPbrMaterial(THREE, ktx2, ASSETS.road, 1, 1, resolution, maxAnisotropy)
     ]);
 
     if (meadowResult.status === "fulfilled") {
@@ -314,10 +316,12 @@ export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt,
       status.roadPbr = true;
     } else console.warn("Carvahall: Forest Gravel Road PBR falhou.", roadResult.reason);
 
-    const approvedPromise=loadApprovedLandscape(THREE,root,loader,isMobile);
-    const surfacePromise=Promise.allSettled([
-      loadPbrMaterial(THREE,ktx2,ASSETS.granite,1,1,resolution,maxAnisotropy),
-      loadPbrMaterial(THREE,ktx2,ASSETS.frost,1,1,resolution,maxAnisotropy)]);
+    const loadApproved=()=>loadApprovedLandscape(THREE,root,loader,isMobile);
+    const loadSurfaces=()=>settle([
+      ()=>loadPbrMaterial(THREE,ktx2,ASSETS.granite,1,1,resolution,maxAnisotropy),
+      ()=>loadPbrMaterial(THREE,ktx2,ASSETS.frost,1,1,resolution,maxAnisotropy)]);
+    const approvedPromise=isMobile?null:loadApproved();
+    const surfacePromise=isMobile?null:loadSurfaces();
     onProgress("CARREGANDO ÁRVORES E VEGETAÇÃO", 0.38);
     const treeLevelIndices = isMobile ? [1, 2] : [0, 1, 2];
     try {
@@ -385,8 +389,8 @@ export async function addCarvahallNaturalAssets(THREE, root, renderer, heightAt,
       console.warn("Carvahall: Wild Grass Clump não carregou.", error);
     }
 
-    approvedLandscape=await approvedPromise;status.approvedLandscape=approvedLandscape.status;
-    const [graniteResult,frostResult]=await surfacePromise;
+    approvedLandscape=await (approvedPromise||loadApproved());status.approvedLandscape=approvedLandscape.status;
+    const [graniteResult,frostResult]=await (surfacePromise||loadSurfaces());
     if(graniteResult.status==="fulfilled"){graniteMaterial=graniteResult.value;disposables.push(graniteMaterial);status.graniteRock="loaded-pbr";}else status.graniteRock="not-loaded: "+String(graniteResult.reason);
     if(frostResult.status==="fulfilled"){frostMaterial=frostResult.value;disposables.push(frostMaterial);status.frostGrass="loaded-pbr";}else status.frostGrass="not-loaded: "+String(frostResult.reason);
     status.ridge=approvedLandscape.status.ridge?.state==="retired-as-dominant-surface"?"real-dem-terrain":approvedLandscape.status.ridge?.state==="loaded-runtime-validated-bounds"?"asset-enhanced-continuous-terrain":"continuous-procedural-fallback";

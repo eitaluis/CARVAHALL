@@ -26,7 +26,8 @@ export async function buildCarvahallBlockout(THREE, root, notify = () => {}, ren
   }
   const landscape = buildCarvahallLandscape(THREE, root, materials,foamTexture);
   const mobile=typeof navigator!=="undefined"&&(navigator.maxTouchPoints>0||(typeof window!=="undefined"&&window.matchMedia("(max-width: 760px)").matches));
-  const [naturalAssets,poly]=renderer?await Promise.all([addCarvahallNaturalAssets(THREE,root,renderer,landscape.heightAt,onProgress,worldScene),loadPolyHavenEnvironment(THREE,root,renderer,mobile?"mobile":"desktop",onProgress)]):[{status:{},update(){},dispose(){}},{status:{},surfaceMaterials:{},metrics:{},skyFile:null,dispose(){}}];
+  const loadNatural=()=>addCarvahallNaturalAssets(THREE,root,renderer,landscape.heightAt,onProgress,worldScene),loadPoly=()=>loadPolyHavenEnvironment(THREE,root,renderer,mobile?"mobile":"desktop",onProgress);
+  const [naturalAssets,poly]=renderer?(mobile?[await loadNatural(),await loadPoly()]:await Promise.all([loadNatural(),loadPoly()])):[{status:{},update(){},dispose(){}},{status:{},surfaceMaterials:{},metrics:{},skyFile:null,dispose(){}}];
   const granite=naturalAssets.graniteMaterial,frost=naturalAssets.frostMaterial;
   landscape.setSurfaceMaterials({...poly.surfaceMaterials,...(!poly.surfaceMaterials.cliff?.map&&granite?{cliff:{map:granite.map,normalMap:granite.normalMap,roughnessMap:granite.roughnessMap,orm:true,tile:2}}:{}),...(poly.surfaceMaterials.cliff?.map&&granite?{granite:{map:granite.map}}:{}),...(frost?{frost:{map:frost.map}}:{})});
   if(poly.rocksLoaded)landscape.disableFallbackRocks();
