@@ -14,6 +14,9 @@ on:
       - "elea/modules/igualda-cliff-composition.js"
       - "tests/igualda-cliff-composition.mjs"
       - "elea/modules/terrain-materials.js"
+      - "elea/modules/mountain-exposure.js"
+      - "elea/modules/autumn.js"
+      - "tests/mountain-exposure.mjs"
       - "elea/modules/landscape.js"
       - "tests/terrain-materials.mjs"
       - "elea/modules/approved-landscape-assets.js"
@@ -42,4 +45,5 @@ jobs:
           node --experimental-default-type=module tests/asset-environment.mjs
           node --experimental-default-type=module tests/igualda-cliff-composition.mjs
           node --experimental-default-type=module tests/terrain-materials.mjs
+          node --experimental-default-type=module tests/mountain-exposure.mjs
           node --experimental-default-type=module tests/real-spine-relief.mjs spine-source/assets/prepared/spine-v2 prepared-source/assets/prepared/palancar-v1

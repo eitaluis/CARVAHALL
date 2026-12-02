@@ -1526,5 +1526,11 @@
     "assets": "Approved Foam001 mask and existing water pipeline; no new source assets",
     "changes": "Shared river/fall seam vertices, denser fall rows, accelerated time-of-fall UV advection, multiscale foam breakup. Terrain, fall planform, water heights and population unchanged.",
     "limitations": "Free-fall flow shader is a visual approximation, not a fluid simulation. Actual appearance and GPU cost pending."
+  },
+  "spineMaterialRevisionV8": {
+    "status": "integrated-pending-browser-and-visual-QA",
+    "source": "Approved Mossy Rock, Granite Rock Face and autumn lighting; QA capture 46677285125",
+    "changes": "Three scales of photographic triplanar mapping, rotated macro sampling, distance-faded normals, bounded terrain-horizon visibility from existing heightfield, cooler lower-intensity approved light profile",
+    "limits": "Horizon visibility modulates terrain albedo as approximate ambient exposure, not a full shadow map. No new assets, geometry or population changes."
   }
 }

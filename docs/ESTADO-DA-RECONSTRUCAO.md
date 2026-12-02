@@ -163,3 +163,6 @@ As ondulações, alturas e depressões são interpretação de produção para d
 
 ### Igualda — continuidade da água e QA real
 - Capturas Browser QA 46595440175 abertas: DTM carregado, mas enquadramento anterior cortava o topo e o véu tinha faixas muito longas. Ajuste do sistema de água aprovado: vértices de junção compartilhados, tesselação local, advecção em função do tempo de queda e espuma Foam001 em múltiplas escalas. Não altera relevo, leito, alturas ou destinos. Sem assets novos. Inspeção do novo render pendente.
+
+### Espinha — material e iluminação V8
+- QA 46677285125 passou nos dois perfis e confirmou DTM/água V7. Captura elevada mostrou repetição fina e falta de diferenciação rochosa de longe. Composição triplanar em três escalas dos mesmos mapas aprovados, amostra intermediária rotacionada, variação geológica em escala ampla e normal fina reduzida à distância. Visibilidade aproximada do horizonte solar calculada a partir do relevo em grade de 50 m, atributo normalizado de 1 byte por vértice, sem novo sampler; sem mudar alturas, água, árvores ou colisões. Perfil de luz aprovado recalibrado para reduzir saturação quente/altas luzes. QA visual pendente.
